@@ -1,0 +1,999 @@
+{
+  "bases": {
+    "diff_map": "artifacts",
+    "reference": "artifacts"
+  },
+  "candidate": {
+    "base": "project",
+    "file": ".mozi/artifacts/2026-10-27-screen-truth/html-demo.png",
+    "mode": "RGB",
+    "sha256": "4d51c2338b2af79965f47218c5403cf4ecb739eb87edc7250fdb75e52f0c6e36",
+    "size": [
+      750,
+      1334
+    ],
+    "source": "file"
+  },
+  "deltas": [
+    {
+      "differing": 232292,
+      "ratio": 0.2322,
+      "threshold": 0
+    },
+    {
+      "differing": 82244,
+      "ratio": 0.0822,
+      "threshold": 4
+    },
+    {
+      "differing": 79112,
+      "ratio": 0.0791,
+      "threshold": 8
+    },
+    {
+      "differing": 74553,
+      "ratio": 0.0745,
+      "threshold": 16
+    },
+    {
+      "differing": 67893,
+      "ratio": 0.0679,
+      "threshold": 32
+    },
+    {
+      "differing": 50057,
+      "ratio": 0.05,
+      "threshold": 64
+    }
+  ],
+  "diff_map": "screen/demo-diff.png",
+  "reference": {
+    "crop": [
+      0,
+      0,
+      750,
+      1334
+    ],
+    "file": "screen/reference.png",
+    "mode": "RGB",
+    "sha256": "c40e74546fed6a0aba836e9d935383296146b0b7c2c3a7f0b2679aed8785cb76",
+    "size": [
+      750,
+      1334
+    ],
+    "source": "psd_preview",
+    "source_mode": "RGB"
+  },
+  "regions": [
+    {
+      "area": 21824,
+      "assigned": 21824,
+      "bbox": [
+        187,
+        526,
+        539,
+        588
+      ],
+      "differing": 17977,
+      "effects": [
+        "Stroke"
+      ],
+      "kind": "type",
+      "max_delta": 201,
+      "name": "Scroll View Title",
+      "ratio": 0.8237,
+      "ratio_area": 0.8237,
+      "uid": "psd/demo:layer:365"
+    },
+    {
+      "area": 12430,
+      "assigned": 12430,
+      "bbox": [
+        374,
+        242,
+        600,
+        297
+      ],
+      "differing": 9933,
+      "effects": [
+        "GradientOverlay"
+      ],
+      "kind": "type",
+      "max_delta": 197,
+      "name": "Gradient.tmptxt",
+      "ratio": 0.7991,
+      "ratio_area": 0.7991,
+      "uid": "psd/demo:layer:563"
+    },
+    {
+      "area": 14740,
+      "assigned": 14740,
+      "bbox": [
+        120,
+        176,
+        388,
+        231
+      ],
+      "differing": 6686,
+      "effects": [
+        "InnerGlow"
+      ],
+      "kind": "type",
+      "max_delta": 198,
+      "name": "InnerGlow.tmptxt",
+      "ratio": 0.4536,
+      "ratio_area": 0.4536,
+      "uid": "psd/demo:layer:522"
+    },
+    {
+      "area": 7722,
+      "assigned": 7722,
+      "bbox": [
+        454,
+        183,
+        597,
+        237
+      ],
+      "differing": 6174,
+      "effects": [
+        "BevelEmboss"
+      ],
+      "kind": "type",
+      "max_delta": 198,
+      "name": "Bevel.tmptxt",
+      "ratio": 0.7995,
+      "ratio_area": 0.7995,
+      "uid": "psd/demo:layer:523"
+    },
+    {
+      "area": 1000500,
+      "assigned": 480307,
+      "bbox": [
+        0,
+        0,
+        750,
+        1334
+      ],
+      "differing": 5489,
+      "effects": [],
+      "kind": "pixel",
+      "max_delta": 255,
+      "name": "BgColor.fillcolor",
+      "ratio": 0.0114,
+      "ratio_area": 0.0055,
+      "uid": "psd/demo:layer:13"
+    },
+    {
+      "area": 10230,
+      "assigned": 10230,
+      "bbox": [
+        412,
+        109,
+        598,
+        164
+      ],
+      "differing": 2970,
+      "effects": [
+        "Stroke"
+      ],
+      "kind": "type",
+      "max_delta": 255,
+      "name": "Outline",
+      "ratio": 0.2903,
+      "ratio_area": 0.2903,
+      "uid": "psd/demo:layer:337"
+    },
+    {
+      "area": 7040,
+      "assigned": 7040,
+      "bbox": [
+        120,
+        242,
+        248,
+        297
+      ],
+      "differing": 2831,
+      "effects": [
+        "OuterGlow"
+      ],
+      "kind": "type",
+      "max_delta": 158,
+      "name": "Glow.tmptxt",
+      "ratio": 0.4021,
+      "ratio_area": 0.4021,
+      "uid": "psd/demo:layer:524"
+    },
+    {
+      "area": 4264,
+      "assigned": 4264,
+      "bbox": [
+        426,
+        1197,
+        590,
+        1223
+      ],
+      "differing": 2684,
+      "effects": [
+        "GradientOverlay"
+      ],
+      "kind": "type",
+      "max_delta": 254,
+      "name": "TMPButton",
+      "ratio": 0.6295,
+      "ratio_area": 0.6295,
+      "uid": "psd/demo:layer:424"
+    },
+    {
+      "area": 8112,
+      "assigned": 8112,
+      "bbox": [
+        303,
+        328,
+        459,
+        380
+      ],
+      "differing": 2351,
+      "effects": [
+        "DropShadow"
+      ],
+      "kind": "type",
+      "max_delta": 255,
+      "name": "ToggleLabel.label",
+      "ratio": 0.2898,
+      "ratio_area": 0.2898,
+      "uid": "psd/demo:layer:358"
+    },
+    {
+      "area": 153450,
+      "assigned": 121737,
+      "bbox": [
+        149,
+        394,
+        599,
+        735
+      ],
+      "differing": 2293,
+      "effects": [],
+      "kind": "pixel",
+      "max_delta": 163,
+      "name": "Panel.bg",
+      "ratio": 0.0188,
+      "ratio_area": 0.0149,
+      "uid": "psd/demo:layer:21"
+    },
+    {
+      "area": 9139,
+      "assigned": 9139,
+      "bbox": [
+        227,
+        916,
+        474,
+        953
+      ],
+      "differing": 2168,
+      "effects": [],
+      "kind": "type",
+      "max_delta": 207,
+      "name": "ToggleLabel.label",
+      "ratio": 0.2372,
+      "ratio_area": 0.2372,
+      "uid": "psd/demo:layer:360"
+    },
+    {
+      "area": 11495,
+      "assigned": 11495,
+      "bbox": [
+        119,
+        108,
+        328,
+        163
+      ],
+      "differing": 2038,
+      "effects": [
+        "DropShadow"
+      ],
+      "kind": "type",
+      "max_delta": 255,
+      "name": "Shadow",
+      "ratio": 0.1773,
+      "ratio_area": 0.1773,
+      "uid": "psd/demo:layer:317"
+    },
+    {
+      "area": 5776,
+      "assigned": 3275,
+      "bbox": [
+        216,
+        310,
+        292,
+        386
+      ],
+      "differing": 2014,
+      "effects": [],
+      "kind": "pixel",
+      "max_delta": 127,
+      "name": "ToggleBg.bg",
+      "ratio": 0.615,
+      "ratio_area": 0.3487,
+      "uid": "psd/demo:layer:51"
+    },
+    {
+      "area": 2052,
+      "assigned": 2052,
+      "bbox": [
+        169,
+        773,
+        245,
+        800
+      ],
+      "differing": 1557,
+      "effects": [],
+      "kind": "type",
+      "max_delta": 215,
+      "name": "Label.iptlb",
+      "ratio": 0.7588,
+      "ratio_area": 0.7588,
+      "uid": "psd/demo:layer:374"
+    },
+    {
+      "area": 6327,
+      "assigned": 6327,
+      "bbox": [
+        168,
+        845,
+        339,
+        882
+      ],
+      "differing": 1483,
+      "effects": [],
+      "kind": "type",
+      "max_delta": 216,
+      "name": "DropdownLabel.label",
+      "ratio": 0.2344,
+      "ratio_area": 0.2344,
+      "uid": "psd/demo:layer:377"
+    },
+    {
+      "area": 5216,
+      "assigned": 3164,
+      "bbox": [
+        166,
+        772,
+        329,
+        804
+      ],
+      "differing": 1466,
+      "effects": [],
+      "kind": "type",
+      "max_delta": 215,
+      "name": "Placeholder.tips",
+      "ratio": 0.4633,
+      "ratio_area": 0.2811,
+      "uid": "psd/demo:layer:371"
+    },
+    {
+      "area": 2496,
+      "assigned": 2496,
+      "bbox": [
+        194,
+        1201,
+        290,
+        1227
+      ],
+      "differing": 1280,
+      "effects": [],
+      "kind": "type",
+      "max_delta": 255,
+      "name": "ButtonTxt",
+      "ratio": 0.5128,
+      "ratio_area": 0.5128,
+      "uid": "psd/demo:layer:362"
+    },
+    {
+      "area": 2496,
+      "assigned": 2496,
+      "bbox": [
+        325,
+        1267,
+        421,
+        1293
+      ],
+      "differing": 1280,
+      "effects": [],
+      "kind": "type",
+      "max_delta": 255,
+      "name": "ButtonTxt",
+      "ratio": 0.5128,
+      "ratio_area": 0.5128,
+      "uid": "psd/demo:layer:363"
+    },
+    {
+      "area": 2187,
+      "assigned": 2187,
+      "bbox": [
+        310,
+        1103,
+        391,
+        1130
+      ],
+      "differing": 958,
+      "effects": [],
+      "kind": "type",
+      "max_delta": 145,
+      "name": "SliderTitle.tmptxt",
+      "ratio": 0.438,
+      "ratio_area": 0.438,
+      "uid": "psd/demo:layer:367"
+    },
+    {
+      "area": 18468,
+      "assigned": 4580,
+      "bbox": [
+        216,
+        310,
+        459,
+        386
+      ],
+      "differing": 499,
+      "effects": [],
+      "kind": "group",
+      "max_delta": 255,
+      "name": "Toggle.tg",
+      "ratio": 0.109,
+      "ratio_area": 0.027,
+      "uid": "psd/demo:layer:46"
+    },
+    {
+      "area": 1023,
+      "assigned": 1023,
+      "bbox": [
+        168,
+        919,
+        201,
+        950
+      ],
+      "differing": 263,
+      "effects": [],
+      "kind": "pixel",
+      "max_delta": 199,
+      "name": "Mark.img.mark",
+      "ratio": 0.2571,
+      "ratio_area": 0.2571,
+      "uid": "psd/demo:layer:361"
+    },
+    {
+      "area": 2501,
+      "assigned": 2501,
+      "bbox": [
+        232,
+        319,
+        273,
+        380
+      ],
+      "differing": 68,
+      "effects": [],
+      "kind": "pixel",
+      "max_delta": 127,
+      "name": "Mark.img.mark",
+      "ratio": 0.0272,
+      "ratio_area": 0.0272,
+      "uid": "psd/demo:layer:368"
+    },
+    {
+      "area": 27120,
+      "assigned": 19398,
+      "bbox": [
+        148,
+        832,
+        600,
+        892
+      ],
+      "differing": 45,
+      "effects": [],
+      "kind": "pixel",
+      "max_delta": 216,
+      "name": "DropdownBg.bg",
+      "ratio": 0.0023,
+      "ratio_area": 0.0017,
+      "uid": "psd/demo:layer:376"
+    },
+    {
+      "area": 90400,
+      "assigned": 72405,
+      "bbox": [
+        148,
+        892,
+        600,
+        1092
+      ],
+      "differing": 34,
+      "effects": [],
+      "kind": "pixel",
+      "max_delta": 201,
+      "name": "list.bg",
+      "ratio": 0.0005,
+      "ratio_area": 0.0004,
+      "uid": "psd/demo:layer:422"
+    },
+    {
+      "area": 13995,
+      "assigned": 2831,
+      "bbox": [
+        163,
+        909,
+        474,
+        954
+      ],
+      "differing": 9,
+      "effects": [],
+      "kind": "group",
+      "max_delta": 207,
+      "name": "DropdownItem.tg",
+      "ratio": 0.0032,
+      "ratio_area": 0.0006,
+      "uid": "psd/demo:layer:75"
+    },
+    {
+      "area": 27694,
+      "assigned": 14611,
+      "bbox": [
+        148,
+        1103,
+        602,
+        1164
+      ],
+      "differing": 3,
+      "effects": [],
+      "kind": "group",
+      "max_delta": 28,
+      "name": "Slider.sld",
+      "ratio": 0.0002,
+      "ratio_area": 0.0001,
+      "uid": "psd/demo:layer:37"
+    },
+    {
+      "area": 9231,
+      "assigned": 0,
+      "bbox": [
+        149,
+        1186,
+        330,
+        1237
+      ],
+      "differing": 0,
+      "effects": [],
+      "kind": "group",
+      "max_delta": 0,
+      "name": "BlueBt.btn",
+      "ratio": 0.0,
+      "ratio_area": 0.0,
+      "uid": "psd/demo:layer:11"
+    },
+    {
+      "area": 54120,
+      "assigned": 26427,
+      "bbox": [
+        149,
+        1183,
+        600,
+        1303
+      ],
+      "differing": 0,
+      "effects": [],
+      "kind": "group",
+      "max_delta": 0,
+      "name": "Buttons",
+      "ratio": 0.0,
+      "ratio_area": 0.0,
+      "uid": "psd/demo:layer:16"
+    },
+    {
+      "area": 4000,
+      "assigned": 3600,
+      "bbox": [
+        580,
+        892,
+        600,
+        1092
+      ],
+      "differing": 0,
+      "effects": [],
+      "kind": "pixel",
+      "max_delta": 1,
+      "name": "ref VbarBG.vbarbg",
+      "ratio": 0.0,
+      "ratio_area": 0.0,
+      "uid": "psd/demo:layer:233"
+    },
+    {
+      "area": 400,
+      "assigned": 400,
+      "bbox": [
+        666,
+        864,
+        686,
+        884
+      ],
+      "differing": 0,
+      "effects": [],
+      "kind": "pixel",
+      "max_delta": 0,
+      "name": "VbarBG.sliced",
+      "ratio": 0.0,
+      "ratio_area": 0.0,
+      "uid": "psd/demo:layer:255"
+    },
+    {
+      "area": 9231,
+      "assigned": 6735,
+      "bbox": [
+        280,
+        1252,
+        461,
+        1303
+      ],
+      "differing": 0,
+      "effects": [],
+      "kind": "pixel",
+      "max_delta": 1,
+      "name": "ref ButtonBule",
+      "ratio": 0.0,
+      "ratio_area": 0.0,
+      "uid": "psd/demo:layer:258"
+    },
+    {
+      "area": 9231,
+      "assigned": 0,
+      "bbox": [
+        280,
+        1252,
+        461,
+        1303
+      ],
+      "differing": 0,
+      "effects": [],
+      "kind": "group",
+      "max_delta": 0,
+      "name": "RefBlueBt.btn",
+      "ratio": 0.0,
+      "ratio_area": 0.0,
+      "uid": "psd/demo:layer:260"
+    },
+    {
+      "area": 400,
+      "assigned": 0,
+      "bbox": [
+        666,
+        864,
+        686,
+        884
+      ],
+      "differing": 0,
+      "effects": [],
+      "kind": "group",
+      "max_delta": 0,
+      "name": "Common",
+      "ratio": 0.0,
+      "ratio_area": 0.0,
+      "uid": "psd/demo:layer:279"
+    },
+    {
+      "area": 10896,
+      "assigned": 10296,
+      "bbox": [
+        148,
+        1140,
+        602,
+        1164
+      ],
+      "differing": 0,
+      "effects": [],
+      "kind": "pixel",
+      "max_delta": 1,
+      "name": "SliderBg",
+      "ratio": 0.0,
+      "ratio_area": 0.0,
+      "uid": "psd/demo:layer:32"
+    },
+    {
+      "area": 600,
+      "assigned": 600,
+      "bbox": [
+        150,
+        1142,
+        180,
+        1162
+      ],
+      "differing": 0,
+      "effects": [],
+      "kind": "pixel",
+      "max_delta": 1,
+      "name": "SliderFill.fill",
+      "ratio": 0.0,
+      "ratio_area": 0.0,
+      "uid": "psd/demo:layer:34"
+    },
+    {
+      "area": 40262,
+      "assigned": 40262,
+      "bbox": [
+        117,
+        14,
+        608,
+        96
+      ],
+      "differing": 0,
+      "effects": [],
+      "kind": "pixel",
+      "max_delta": 1,
+      "name": "Logo.img",
+      "ratio": 0.0,
+      "ratio_area": 0.0,
+      "uid": "psd/demo:layer:359"
+    },
+    {
+      "area": 27120,
+      "assigned": 21904,
+      "bbox": [
+        148,
+        755,
+        600,
+        815
+      ],
+      "differing": 0,
+      "effects": [],
+      "kind": "pixel",
+      "max_delta": 1,
+      "name": "Input.bg",
+      "ratio": 0.0,
+      "ratio_area": 0.0,
+      "uid": "psd/demo:layer:369"
+    },
+    {
+      "area": 1395,
+      "assigned": 1395,
+      "bbox": [
+        553,
+        843,
+        584,
+        888
+      ],
+      "differing": 0,
+      "effects": [],
+      "kind": "pixel",
+      "max_delta": 1,
+      "name": "Arrow.img.dpdicon",
+      "ratio": 0.0,
+      "ratio_area": 0.0,
+      "uid": "psd/demo:layer:378"
+    },
+    {
+      "area": 9231,
+      "assigned": 4967,
+      "bbox": [
+        419,
+        1183,
+        600,
+        1234
+      ],
+      "differing": 0,
+      "effects": [],
+      "kind": "pixel",
+      "max_delta": 1,
+      "name": "ButtonBlack",
+      "ratio": 0.0,
+      "ratio_area": 0.0,
+      "uid": "psd/demo:layer:4"
+    },
+    {
+      "area": 153791,
+      "assigned": 0,
+      "bbox": [
+        149,
+        394,
+        600,
+        735
+      ],
+      "differing": 0,
+      "effects": [],
+      "kind": "group",
+      "max_delta": 0,
+      "name": "ScrollView.sv",
+      "ratio": 0.0,
+      "ratio_area": 0.0,
+      "uid": "psd/demo:layer:41"
+    },
+    {
+      "area": 400,
+      "assigned": 400,
+      "bbox": [
+        580,
+        892,
+        600,
+        912
+      ],
+      "differing": 0,
+      "effects": [],
+      "kind": "pixel",
+      "max_delta": 1,
+      "name": "VbarFill.vbar",
+      "ratio": 0.0,
+      "ratio_area": 0.0,
+      "uid": "psd/demo:layer:420"
+    },
+    {
+      "area": 10230,
+      "assigned": 9330,
+      "bbox": [
+        570,
+        394,
+        600,
+        735
+      ],
+      "differing": 0,
+      "effects": [],
+      "kind": "pixel",
+      "max_delta": 2,
+      "name": "ref VbarBG.vbarbg",
+      "ratio": 0.0,
+      "ratio_area": 0.0,
+      "uid": "psd/demo:layer:44"
+    },
+    {
+      "area": 900,
+      "assigned": 900,
+      "bbox": [
+        570,
+        394,
+        600,
+        424
+      ],
+      "differing": 0,
+      "effects": [],
+      "kind": "pixel",
+      "max_delta": 2,
+      "name": "ref VbarFill.vbar",
+      "ratio": 0.0,
+      "ratio_area": 0.0,
+      "uid": "psd/demo:layer:45"
+    },
+    {
+      "area": 9231,
+      "assigned": 6735,
+      "bbox": [
+        149,
+        1186,
+        330,
+        1237
+      ],
+      "differing": 0,
+      "effects": [],
+      "kind": "pixel",
+      "max_delta": 1,
+      "name": "ButtonBule",
+      "ratio": 0.0,
+      "ratio_area": 0.0,
+      "uid": "psd/demo:layer:5"
+    },
+    {
+      "area": 27120,
+      "assigned": 0,
+      "bbox": [
+        148,
+        755,
+        600,
+        815
+      ],
+      "differing": 0,
+      "effects": [],
+      "kind": "group",
+      "max_delta": 0,
+      "name": "InputField.ipt",
+      "ratio": 0.0,
+      "ratio_area": 0.0,
+      "uid": "psd/demo:layer:55"
+    },
+    {
+      "area": 117520,
+      "assigned": 0,
+      "bbox": [
+        148,
+        832,
+        600,
+        1092
+      ],
+      "differing": 0,
+      "effects": [],
+      "kind": "group",
+      "max_delta": 0,
+      "name": "Dropdown.dpd",
+      "ratio": 0.0,
+      "ratio_area": 0.0,
+      "uid": "psd/demo:layer:60"
+    },
+    {
+      "area": 17161,
+      "assigned": 17161,
+      "bbox": [
+        612,
+        604,
+        743,
+        735
+      ],
+      "differing": 0,
+      "effects": [],
+      "kind": "pixel",
+      "max_delta": 1,
+      "name": "CircleFilled.filled",
+      "ratio": 0.0,
+      "ratio_area": 0.0,
+      "uid": "psd/demo:layer:646"
+    },
+    {
+      "area": 90400,
+      "assigned": 0,
+      "bbox": [
+        148,
+        892,
+        600,
+        1092
+      ],
+      "differing": 0,
+      "effects": [],
+      "kind": "group",
+      "max_delta": 0,
+      "name": "DropdownListView.sv",
+      "ratio": 0.0,
+      "ratio_area": 0.0,
+      "uid": "psd/demo:layer:66"
+    },
+    {
+      "area": 9231,
+      "assigned": 0,
+      "bbox": [
+        419,
+        1183,
+        600,
+        1234
+      ],
+      "differing": 0,
+      "effects": [],
+      "kind": "group",
+      "max_delta": 0,
+      "name": "BlackBt.tmpbtn",
+      "ratio": 0.0,
+      "ratio_area": 0.0,
+      "uid": "psd/demo:layer:7"
+    },
+    {
+      "area": 2025,
+      "assigned": 1002,
+      "bbox": [
+        163,
+        909,
+        208,
+        954
+      ],
+      "differing": 0,
+      "effects": [],
+      "kind": "pixel",
+      "max_delta": 0,
+      "name": "ToggleBg.bg",
+      "ratio": 0.0,
+      "ratio_area": 0.0,
+      "uid": "psd/demo:layer:72"
+    }
+  ],
+  "schema": "psd2ui.screen/1",
+  "screen": "demo",
+  "threshold": 16,
+  "totals": {
+    "covered": 1000500,
+    "differing": 74553,
+    "max_delta": 255,
+    "mean_delta": 8.249,
+    "pixels": 1000500,
+    "ratio": 0.0745,
+    "unattributed": 0
+  }
+}

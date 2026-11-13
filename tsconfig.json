@@ -1,0 +1,15 @@
+{
+  // Photoshop ExtendScript is not JavaScript or TypeScript: `#target photoshop`
+  // is a preprocessor directive the TS parser reports as "';' expected"
+  // (measured on Tools/PSScripts/LayerTagMarker.jsx:7 and FGUIZeroNaming.jsx:18).
+  // Declaring them here with checking off keeps the editor from reporting a
+  // dialect error as a defect.  Nothing in this project is type-checked as JS:
+  // the browser checks under pyproject/tests/html are run by node, not by tsc.
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "target": "ES3"
+  },
+  "include": ["Tools/PSScripts/**/*.jsx"]
+}

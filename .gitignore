@@ -1,0 +1,77 @@
+# ============================================================
+# 忽略策略：只忽略「环境 / 缓存 / 编辑器」噪音、FairyGUI 编辑器本地状态，
+# 以及指向外部仓库的代理工具链符号链接。
+# art/screens 与 art/library 下的 PSD 是唯一事实来源；fguiproject/、artifacts/ 下的
+# 生成产物按当前决策保留入库，不要在此处添加忽略规则。
+# 详见 docs/mozi/agent-notes/implemented/process/
+#      2026-09-10-gitignore-ignore-policy.md
+# ============================================================
+
+# ---------- 操作系统噪音 ----------
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+Thumbs.db
+desktop.ini
+
+# ---------- 编辑器 / IDE ----------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ---------- 代理工具链接线（指向外部 mozi checkout 的符号链接）----------
+# .agents/skills/ 与 .claude/skills/ 下的条目都是指向 moziv2 checkout 的
+# 绝对路径符号链接，非本项目内容；入库后在别的机器上必然断链，由工具链
+# 重新部署（`link -t .agents|.claude --profile core`）。
+.agents/
+.claude/
+
+# ---------- Python（psd-tools 解析链路）----------
+# 用 `uv sync --project pyproject` 建 pyproject/.venv，不要用系统 pip 直装。
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv*/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+
+# ---------- 本地环境变量 / 密钥 ----------
+.env
+.env.*
+
+# ---------- FairyGUI 编辑器本地状态（fguiproject/ 下的工程）----------
+# 工程本体（.fairy、assets/、settings/）保留入库，只忽略编辑器每次打开
+# 都会重写的界面状态：.objs/workspace.json 记录列宽、图标缩放、展开节点
+# 与打开过的文档，按机器与个人习惯变化，入库只会制造无意义的 diff。
+fguiproject/.objs/
+
+# ---------- 仓库内工作副本（本地试验用）----------
+# 只有本仓库的 .gitignore 说了算，不得依赖任何本机全局忽略配置：
+# 换一台机器克隆本仓库时，.tmp/ 下的临时试验产物同样不应入库。
+.tmp/
+.bak/
+
+# ---------- 代码索引工具的本地数据 ----------
+# codegraph 在仓库根建一个 .codegraph/ 存放索引数据库与守护进程状态；
+# 它按机器建立、按仓库内容重建，且其自带的 .gitignore 已声明「local to
+# each machine, not for committing」。数据库为二进制且体积在 MB 级，入库
+# 只会制造无意义的二进制 diff。目录本身不需要保留骨架：工具会自动重建。
+.codegraph/
+
+# ---------- npm 工程（ofgui/ 下的 @openfairygui 工具链）----------
+# ofgui/ 只放 @openfairygui 工具链的 package.json、package-lock.json 与
+# 依赖树；依赖按本机重建，不入库，package.json 与 package-lock.json 保持
+# 入库，不在此处忽略。
+ofgui/node_modules/
+ofgui/.npm/
+ofgui/npm-debug.log*

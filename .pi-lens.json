@@ -1,0 +1,3 @@
+{
+  "ignore": ["Tools/PSScripts/**/*.jsx"]
+}

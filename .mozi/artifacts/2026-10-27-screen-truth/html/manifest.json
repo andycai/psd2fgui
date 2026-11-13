@@ -1,0 +1,29 @@
+{
+  "backend": "psd_tools",
+  "blocked": false,
+  "diagnostics": {
+    "error": 0,
+    "warning": 0
+  },
+  "docs": {
+    "psd/demo": {
+      "path": "psd/demo.psd",
+      "sha256": "a989ff10ea5b4390fcd3bfdb565ddd139ab3b9f0a721b8a5e8053a4f27ac3f08"
+    }
+  },
+  "input": {
+    "path": "psd/demo.psd",
+    "sha256": "a989ff10ea5b4390fcd3bfdb565ddd139ab3b9f0a721b8a5e8053a4f27ac3f08"
+  },
+  "ok": true,
+  "owners": {},
+  "packages": [
+    "demo"
+  ],
+  "renames": [],
+  "schema": "psd2ui.uiir-manifest/1",
+  "tool": {
+    "name": "psd2ui",
+    "version": "0.1.0"
+  }
+}

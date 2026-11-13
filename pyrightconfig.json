@@ -1,0 +1,10 @@
+{
+  "venvPath": "pyproject",
+  "venv": ".venv",
+  "include": [
+    "scripts"
+  ],
+  "extraPaths": [
+    "pyproject/src"
+  ]
+}
