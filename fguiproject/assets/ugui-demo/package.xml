@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<packageDescription id="c33b08b3">
+  <resources>
+    <component id="n000002" name="Buttons.xml" path="/components/"/>
+    <component id="n000003" name="BlackBt_tmpbtn.xml" path="/components/"/>
+    <component id="n000006" name="BlueBt_btn.xml" path="/components/"/>
+    <component id="n000009" name="RefBlueBt_btn.xml" path="/components/"/>
+    <component id="n000012" name="ScrollView_sv.xml" path="/components/"/>
+    <component id="n000017" name="Slider_sld.xml" path="/components/"/>
+    <component id="n000028" name="Toggle_tg.xml" path="/components/"/>
+    <component id="n000032" name="InputField_ipt.xml" path="/components/"/>
+    <component id="n000036" name="Dropdown_dpd.xml" path="/components/"/>
+    <component id="n000040" name="DropdownListView_sv.xml" path="/components/"/>
+    <component id="n000044" name="DropdownItem_tg.xml" path="/components/"/>
+    <component id="n000048" name="Common.xml" path="/components/"/>
+    <component id="screen" name="Screen.xml" path="/" exported="true"/>
+    <image id="r0226d366" name="r0226d366.png" path="/images/"/>
+    <image id="r0c3c7984" name="r0c3c7984.png" path="/images/"/>
+    <image id="r19b60ca8" name="r19b60ca8.png" path="/images/" scale="9grid" scale9grid="10,10,25,25"/>
+    <image id="r1cbe6120" name="r1cbe6120.png" path="/images/"/>
+    <image id="r2bb528aa" name="r2bb528aa.png" path="/images/" scale="9grid" scale9grid="5,5,442,50"/>
+    <image id="r51a21db8" name="r51a21db8.png" path="/images/" scale="9grid" scale9grid="10,10,10,10"/>
+    <image id="r52cc7e3b" name="r52cc7e3b.png" path="/images/"/>
+    <image id="r56c8ebbe" name="r56c8ebbe.png" path="/images/" scale="9grid" scale9grid="9,9,12,323"/>
+    <image id="r5adbf950" name="r5adbf950.png" path="/images/" scale="9grid" scale9grid="10,10,430,321"/>
+    <image id="r86ef8b72" name="r86ef8b72.png" path="/images/"/>
+    <image id="r89176be7" name="r89176be7.png" path="/images/"/>
+    <image id="r930f96f9" name="r930f96f9.png" path="/images/"/>
+    <image id="r9c41e9e9" name="r9c41e9e9.png" path="/images/"/>
+    <image id="r9d932b06" name="r9d932b06.png" path="/images/"/>
+    <image id="rbe0d1f76" name="rbe0d1f76.png" path="/images/"/>
+    <image id="rc74b9fa5" name="rc74b9fa5.png" path="/images/" scale="9grid" scale9grid="5,5,10,10"/>
+    <image id="rd9c34090" name="rd9c34090.png" path="/images/" scale="9grid" scale9grid="5,5,10,10"/>
+    <image id="rec29b1d8" name="rec29b1d8.png" path="/images/" scale="9grid" scale9grid="11,11,159,29"/>
+    <image id="rec3f6134" name="rec3f6134.png" path="/images/" scale="9grid" scale9grid="13,13,50,50"/>
+    <image id="rf14bd4ee" name="rf14bd4ee.png" path="/images/"/>
+  </resources>
+  <publish name="ugui-demo"/>
+</packageDescription>

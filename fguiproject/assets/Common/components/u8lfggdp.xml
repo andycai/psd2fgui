@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="240,140">
+  <displayList>
+    <image id="vzz9ehud" name="卡底" src="re949b362" xy="0,0" size="240,140"/>
+    <text id="6ut9rlk6" name="卡标题" xy="19,40" size="50,23" font="Hiragino Sans GB" fontSize="24" color="#ffffff" vAlign="middle" autoSize="none" singleLine="true" text="标题"/>
+  </displayList>
+</component>

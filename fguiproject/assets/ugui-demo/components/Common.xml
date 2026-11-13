@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="20,20">
+  <displayList>
+    <image id="n000049" name="VbarBG_sliced" src="rd9c34090" xy="0,0" size="20,20">
+      <relation target="" sidePair="width-width,height-height"/>
+    </image>
+  </displayList>
+</component>

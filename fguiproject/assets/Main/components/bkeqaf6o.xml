@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="220,120">
+  <displayList>
+    <image id="ghx75wen" name="组件底图" src="rb5e1de31" xy="0,0" size="220,120"/>
+    <text id="4jvzbddy" name="组件文字" xy="20,51" size="45,22" font="Hiragino Sans GB" fontSize="22" color="#ffffff" vAlign="middle" autoSize="none" singleLine="true" text="组件"/>
+  </displayList>
+</component>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="454,61" extention="Slider">
+  <displayList>
+    <image id="n000018" name="SliderBg" src="r52cc7e3b" xy="0,37" size="454,24"/>
+    <image id="n000019" name="SliderFill_fill" src="r930f96f9" xy="2,39" size="30,20"/>
+    <text id="n000020" name="SliderTitle_tmptxt" xy="162,0" size="81,27" font="Helvetica" fontSize="33" color="#00f42e" align="center" vAlign="middle" autoSize="none" singleLine="true" text="Slider"/>
+  </displayList>
+  <Slider/>
+</component>

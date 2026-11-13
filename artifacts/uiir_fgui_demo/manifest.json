@@ -1,0 +1,287 @@
+{
+  "artifacts": [
+    {
+      "path": "01-parse/colors.json",
+      "sha256": "7f68e538d46ad1986243b41f1c485c97427973da8b8c53db3a5e6ba97faf827b"
+    },
+    {
+      "path": "01-parse/effects.json",
+      "sha256": "e36dd04d6de00753ee7445eeaa04f87d59c2634e8a9b373c869a56f9180a0b84"
+    },
+    {
+      "path": "01-parse/features.json",
+      "sha256": "c4b0877ce330b474c78debc45eee7ad134a42c7ddecb08c627a776f9c2bfb522"
+    },
+    {
+      "path": "01-parse/layers.json",
+      "sha256": "4cbe48952578efcd5622cd9d6285320c51995dd296fe73283b723b2885dccc63"
+    },
+    {
+      "path": "01-parse/text.json",
+      "sha256": "17e0f517ee5b2b5fb265cd871b825465299527434349e548dd8e7cde8d395bf2"
+    },
+    {
+      "path": "02-classify/classification.json",
+      "sha256": "b9a610db2f117917a2772725450afbe56bdf01c54935632b9274d577a19c6538"
+    },
+    {
+      "path": "02-classify/component-tree.json",
+      "sha256": "b7c68a1ae517207177387101a68d11f6cd4b432afb1b7c1a366be4a7408cfcf1"
+    },
+    {
+      "path": "02-classify/unknown-components.json",
+      "sha256": "3dac0cbf9f3ac060ddf77c3ab302a7f7c171dcccd9156354b9876feeb98669c5"
+    },
+    {
+      "path": "03-assets/dedup.json",
+      "sha256": "c926cc4ed06278b9160933d0ca00e0fb750deecd276950b1e388ff938979244a"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r04df40bd.png",
+      "sha256": "bf78e653457b5f75d1dc20f6834a7939163eb86ba6471765bb073783d1922dbd"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r29b55abe.png",
+      "sha256": "09f9b668f336f98e2241872860c2d9e68a48f8db44ca40b70bbe7ff6295737dd"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r2f79ed72.png",
+      "sha256": "bd748ecc5fb4836d35471f9ddf791e8c03874a3316143e985b8d144f27a3db26"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r3160a378.png",
+      "sha256": "a15a01cbc8e0cd03eb397d7f86656be9096f39c36ea1c35b8f5b9ca88e4f9ead"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r34fe4059.png",
+      "sha256": "f823b0217a4c64d4c53b82ec5eb07fd1540494c62319ee3d3f182008b5c11a6f"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r3a79e406.png",
+      "sha256": "c7c7f5dcf89b686c48d1e42301894868b0859a0cff6466a8583a7443fc9bae16"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r43116fe6.png",
+      "sha256": "f767491b7650df73ec7bd27de108a0bbc169987ba8d9d2d940ae39757dbb0f18"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r4d042ccc.png",
+      "sha256": "1ea882d0f8574b6892df7984d828759ff097e1387511eb72e0411f691a648c65"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r5bac63b1.png",
+      "sha256": "4f42e0b80eecb9cba7bce9fa5b1889fbe7e81c19fd478ba41b86a5e72677f221"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r5e3b85f2.png",
+      "sha256": "07406da831e902b6f13a5b9942c32747cb646eddfb6d285ff2475c2455c42ef1"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r63c59c20.png",
+      "sha256": "c155059f5d51254f9ca9275d96687c560042cbab22ebd41bacb288ded79032ee"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r7d8952a2.png",
+      "sha256": "ec8b6555c6bb893e394f1f71ae9b25efbe03fe2ec0c8bf2fd5783d94aea778e8"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r8044b77f.png",
+      "sha256": "656a82b2aaf81741fc56a69ff7c1a2d96c540fb812fedfa284ed08d983bc0d14"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r89fdf22f.png",
+      "sha256": "3190ef1e0687adf327b98b238debe71156ba7385a2a4ff5945b32c4a0e76aa70"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r9064304f.png",
+      "sha256": "80d6261e3c7d185ccfde7ec3a2061cf5a5262f6c63f231495f75d680e7b3c43c"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/rb4f03368.png",
+      "sha256": "7f6d32474cbeb25f9f734c2844a7762a3be45e23d4706432d050f8687b6993d6"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/rb5e1de31.png",
+      "sha256": "6536d7fdf21c9e67e82c320972fca6136b237e99e94a88035c4a4a5bef9147d6"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/rb9187544.png",
+      "sha256": "1e981bc046b5dba8b5a7a3abd61307fb5377eb3020568c23677b08caaebd87ce"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/rc10aed66.png",
+      "sha256": "538b6295dfba1115804cc8e773f204233b4243e2c19901030c568c2a6d121847"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/rc2592145.png",
+      "sha256": "31ee81025049b0cfb8bfd074d49a55b55e780360ee58b0ac94770475075a1852"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/rc8a15d74.png",
+      "sha256": "532fe8f57bb860aa1c1536f77bca8329fcd697b80f2ccaa9957de7049bed7966"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/rc9ae6703.png",
+      "sha256": "70beea5856016c8f82eb0bf0f4d81f51eea0a9a3380a15c0162043f10eab637e"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/rcaf3a68c.png",
+      "sha256": "6d37754a65b51d2912e69de838af901ada7c67c4d8f68ff10f75ee5a9e2c75fb"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/rdaadb149.png",
+      "sha256": "6fd6ec06e378e1ead9f5952ddd11b9c39be2efebb708b5684ca25756fe81e511"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/rdfd6eac9.png",
+      "sha256": "761c1cd2cea6049c39cfb46d728fe7ee5125522b32657b4f472423066d4d6b72"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/re62042cf.png",
+      "sha256": "924e001b1bed697e35ac7675c2b20c943835be777ea9ae00ff06eb3d8ec46e96"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/re7ff0ac2.png",
+      "sha256": "07953c944cc7a74db0ef4b523ff1afb86a4287d114e3603a5a1b7ae08a46b37b"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/re949b362.png",
+      "sha256": "622cd30af0f4eecac2b45e5b5f781b5d9e0335b4605205260ecbb59e0521037b"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/re977fc08.png",
+      "sha256": "9e10ee7093afc656de698ae5c8add2142bfc8033882e7ecdcf49bd1cf9a24d64"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/rf7981e68.png",
+      "sha256": "1219a98c4a168396a005bd0f29a77911660024eb75ecfe5c42f7c5c770e01d03"
+    },
+    {
+      "path": "03-assets/slice.json",
+      "sha256": "41784656e6c6c374c26fd5bd85c8530e91d3738c3f9685c48e084a223e504f79"
+    },
+    {
+      "path": "06-fgui/report.json",
+      "sha256": "5c0ecde8b00a490e4c31f61f8985a24e4a932701e1f696d775ef7fbce82bacce"
+    }
+  ],
+  "degraded_nodes": [
+    {
+      "name": "矢量形状",
+      "node": "n000037",
+      "reason": "fill_layer",
+      "source_kind": "solidcolorfill"
+    },
+    {
+      "name": "卡片源",
+      "node": "n000045",
+      "reason": "smart_object",
+      "source_kind": "smartobject"
+    },
+    {
+      "name": "卡片源",
+      "node": "n000046",
+      "reason": "smart_object",
+      "source_kind": "smartobject"
+    }
+  ],
+  "entries": {
+    "fgui": {
+      "kind": "component",
+      "path": "fguiproject/assets/Main/Screen.xml"
+    }
+  },
+  "input": {
+    "path": "art/screens/uiir_fgui_demo.psd",
+    "sha256": "220324cc16db33cecca9db7d74cd6f997030c7f5435dde8da0b7c52ec5d82f7d"
+  },
+  "missing_fonts": [
+    {
+      "fallback_font": "Helvetica",
+      "requested_font": "Inter"
+    }
+  ],
+  "outputs": {
+    "fgui": [
+      "fguiproject/assets/Common/components/7tf7bgmv.xml",
+      "fguiproject/assets/Common/components/u8lfggdp.xml",
+      "fguiproject/assets/Common/images/rc2592145.png",
+      "fguiproject/assets/Common/images/re949b362.png",
+      "fguiproject/assets/Common/images/rf85aab39.png",
+      "fguiproject/assets/Main/Screen.xml",
+      "fguiproject/assets/Main/components/3lckok9a.xml",
+      "fguiproject/assets/Main/components/48lliky2.xml",
+      "fguiproject/assets/Main/components/9nuziqia.xml",
+      "fguiproject/assets/Main/components/bkeqaf6o.xml",
+      "fguiproject/assets/Main/components/fj1uvwhd.xml",
+      "fguiproject/assets/Main/components/gae9eark.xml",
+      "fguiproject/assets/Main/components/iy748zyl.xml",
+      "fguiproject/assets/Main/components/lavz6os2.xml",
+      "fguiproject/assets/Main/components/sbeo8yoq.xml",
+      "fguiproject/assets/Main/components/tb3uriro.xml",
+      "fguiproject/assets/Main/components/u6x3ml1e.xml",
+      "fguiproject/assets/Main/components/usq10z6o.xml",
+      "fguiproject/assets/Main/images/bcb2izhi.jta",
+      "fguiproject/assets/Main/images/r04df40bd.png",
+      "fguiproject/assets/Main/images/r26cdc7ec.png",
+      "fguiproject/assets/Main/images/r28e873c7.png",
+      "fguiproject/assets/Main/images/r2f79ed72.png",
+      "fguiproject/assets/Main/images/r3160a378.png",
+      "fguiproject/assets/Main/images/r3a79e406.png",
+      "fguiproject/assets/Main/images/r44b11013.png",
+      "fguiproject/assets/Main/images/r44cc6714.png",
+      "fguiproject/assets/Main/images/r4d042ccc.png",
+      "fguiproject/assets/Main/images/r63c59c20.png",
+      "fguiproject/assets/Main/images/r7d8952a2.png",
+      "fguiproject/assets/Main/images/r8506aeb9.png",
+      "fguiproject/assets/Main/images/r89fdf22f.png",
+      "fguiproject/assets/Main/images/r8abd6763.png",
+      "fguiproject/assets/Main/images/r9064304f.png",
+      "fguiproject/assets/Main/images/rac561a12.png",
+      "fguiproject/assets/Main/images/rb4261c4b.png",
+      "fguiproject/assets/Main/images/rb4f03368.png",
+      "fguiproject/assets/Main/images/rb5e1de31.png",
+      "fguiproject/assets/Main/images/rb9187544.png",
+      "fguiproject/assets/Main/images/rc10aed66.png",
+      "fguiproject/assets/Main/images/rc8a15d74.png",
+      "fguiproject/assets/Main/images/rc9ae6703.png",
+      "fguiproject/assets/Main/images/rcaf3a68c.png",
+      "fguiproject/assets/Main/images/rd33e3f20.png",
+      "fguiproject/assets/Main/images/rdaadb149.png",
+      "fguiproject/assets/Main/images/rdd6946c1.png",
+      "fguiproject/assets/Main/images/rdfd6eac9.png",
+      "fguiproject/assets/Main/images/re62042cf.png",
+      "fguiproject/assets/Main/images/rf7981e68.png",
+      "fguiproject/assets/Main/images/rf9e95294.png",
+      "fguiproject/assets/Popup/Screen.xml",
+      "fguiproject/assets/Popup/images/r29b55abe.png",
+      "fguiproject/assets/Popup/images/r8044b77f.png",
+      "fguiproject/assets/UICommon/components/kk4dccle.xml",
+      "fguiproject/assets/UICommon/images/r5e3b85f2.png",
+      "fguiproject/assets/UICommon/images/r6fb65242.png",
+      "fguiproject/assets/UICommon/images/r9c3d4609.png",
+      "fguiproject/assets/UICommon/images/ra5b2ce93.png",
+      "fguiproject/assets/UICommon/images/raf737b4a.png",
+      "fguiproject/game.fairy"
+    ]
+  },
+  "skipped_hidden": [
+    "参考网格",
+    "底图@disabled",
+    "底图@down",
+    "底图@over",
+    "底图@selected",
+    "隐藏提示 #keep",
+    "页签 @page:pressed"
+  ],
+  "stages": {
+    "01-parse": "ok",
+    "02-classify": "ok",
+    "03-assets": "ok",
+    "06-fgui": "ok"
+  },
+  "tool": {
+    "name": "psd2ui",
+    "version": "0.1.0"
+  }
+}

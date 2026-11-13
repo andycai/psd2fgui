@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="452,60">
+  <displayList>
+    <image id="n000033" name="Input_bg" src="r0226d366" xy="0,0" size="452,60">
+      <relation target="" sidePair="width-width,height-height"/>
+    </image>
+    <text id="n000034" name="Placeholder_tips" xy="18,17" size="163,32" font="PingFang SC" fontSize="33" color="#fefefe" vAlign="middle" alpha="0.30" autoSize="none" singleLine="true" text="请输入账号"/>
+    <text id="n000035" name="Label_iptlb" xy="21,18" size="76,27" font="PingFang SC" fontSize="33" color="#ffffff" vAlign="middle" alpha="0.80" autoSize="none" singleLine="true" text="Label"/>
+    <text id="n000032" name="InputField_ipt" xy="0,0" size="452,60" font="PingFang SC" fontSize="33" color="#fefefe" vAlign="middle" alpha="0.30" autoSize="none" singleLine="true" text="" input="true"/>
+  </displayList>
+</component>

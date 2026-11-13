@@ -1,0 +1,78 @@
+{
+  "artifacts": [
+    {
+      "path": "01-parse/colors.json",
+      "sha256": "7f68e538d46ad1986243b41f1c485c97427973da8b8c53db3a5e6ba97faf827b"
+    },
+    {
+      "path": "01-parse/effects.json",
+      "sha256": "e36dd04d6de00753ee7445eeaa04f87d59c2634e8a9b373c869a56f9180a0b84"
+    },
+    {
+      "path": "01-parse/features.json",
+      "sha256": "c4b0877ce330b474c78debc45eee7ad134a42c7ddecb08c627a776f9c2bfb522"
+    },
+    {
+      "path": "01-parse/layers.json",
+      "sha256": "4cbe48952578efcd5622cd9d6285320c51995dd296fe73283b723b2885dccc63"
+    },
+    {
+      "path": "01-parse/text.json",
+      "sha256": "17e0f517ee5b2b5fb265cd871b825465299527434349e548dd8e7cde8d395bf2"
+    }
+  ],
+  "degraded_nodes": [
+    {
+      "name": "矢量形状",
+      "node": "n000037",
+      "reason": "fill_layer",
+      "source_kind": "solidcolorfill"
+    },
+    {
+      "name": "卡片源",
+      "node": "n000045",
+      "reason": "smart_object",
+      "source_kind": "smartobject"
+    },
+    {
+      "name": "卡片源",
+      "node": "n000046",
+      "reason": "smart_object",
+      "source_kind": "smartobject"
+    }
+  ],
+  "duplicate_sources": {},
+  "input": {
+    "path": "art/screens/uiir_fgui_demo.psd",
+    "sha256": "220324cc16db33cecca9db7d74cd6f997030c7f5435dde8da0b7c52ec5d82f7d"
+  },
+  "missing_fonts": [
+    {
+      "fallback_font": "Helvetica",
+      "requested_font": "Inter"
+    }
+  ],
+  "skipped_hidden": [
+    "底图@over",
+    "底图@down",
+    "底图@selected",
+    "底图@disabled",
+    "底图@over",
+    "底图@down",
+    "底图@selected",
+    "底图@disabled",
+    "隐藏提示 #keep",
+    "页签 @page:pressed",
+    "参考网格",
+    "底图@down",
+    "底图@over",
+    "底图@down",
+    "底图@selected",
+    "底图@disabled",
+    "底图@down",
+    "底图@down"
+  ],
+  "stage": "01-parse",
+  "status": "ok",
+  "variants": []
+}

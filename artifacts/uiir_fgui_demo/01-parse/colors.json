@@ -1,0 +1,195 @@
+{
+  "layers": {
+    "n000000": {
+      "alpha": 255,
+      "color": "#FFFFFF",
+      "pixels": 2073600
+    },
+    "n000002": {
+      "alpha": 255,
+      "color": "#14161C",
+      "pixels": 2073600
+    },
+    "n000003": {
+      "alpha": 255,
+      "color": "#232A35",
+      "pixels": 79200
+    },
+    "n000004": {
+      "alpha": 255,
+      "color": "#232A35",
+      "pixels": 28800
+    },
+    "n000009": {
+      "alpha": 255,
+      "color": "#2F6FD0",
+      "pixels": 14080
+    },
+    "n000011": {
+      "alpha": 255,
+      "color": "#FFE9A8",
+      "pixels": 1024
+    },
+    "n000013": {
+      "alpha": 255,
+      "color": "#4A4A4A",
+      "pixels": 14080
+    },
+    "n000015": {
+      "alpha": 255,
+      "color": "#2F6FD0",
+      "pixels": 4224
+    },
+    "n000017": {
+      "alpha": 255,
+      "color": "#333A45",
+      "pixels": 3600
+    },
+    "n000018": {
+      "alpha": 255,
+      "color": "#E8A13F",
+      "pixels": 768
+    },
+    "n000020": {
+      "alpha": 255,
+      "color": "#2A3140",
+      "pixels": 14400
+    },
+    "n000024": {
+      "alpha": 255,
+      "color": "#1C2230",
+      "pixels": 80000
+    },
+    "n000025": {
+      "alpha": 255,
+      "color": "#263043",
+      "pixels": 48000
+    },
+    "n000028": {
+      "alpha": 255,
+      "color": "#232A35",
+      "pixels": 16800
+    },
+    "n000029": {
+      "alpha": 255,
+      "color": "#3D5A80",
+      "pixels": 1936
+    },
+    "n000030": {
+      "alpha": 255,
+      "color": "#2F3A4A",
+      "pixels": 16800
+    },
+    "n000031": {
+      "alpha": 255,
+      "color": "#26303E",
+      "pixels": 16800
+    },
+    "n000033": {
+      "alpha": 255,
+      "color": "#2A3140",
+      "pixels": 14400
+    },
+    "n000035": {
+      "alpha": 255,
+      "color": "#2A3140",
+      "pixels": 14400
+    },
+    "n000036": {
+      "alpha": 255,
+      "color": "#343D4E",
+      "pixels": 14400
+    },
+    "n000037": {
+      "alpha": 255,
+      "color": "#4A9FE0",
+      "pixels": 24000
+    },
+    "n000039": {
+      "alpha": 255,
+      "color": "#2A3140",
+      "pixels": 20000
+    },
+    "n000041": {
+      "alpha": 255,
+      "color": "#2A3140",
+      "pixels": 26400
+    },
+    "n000043": {
+      "alpha": 255,
+      "color": "#333333",
+      "pixels": 7200
+    },
+    "n000044": {
+      "alpha": 255,
+      "color": "#333333",
+      "pixels": 7200
+    },
+    "n000045": {
+      "alpha": 255,
+      "color": "#2F6FD0",
+      "pixels": 41600
+    },
+    "n000046": {
+      "alpha": 255,
+      "color": "#2F6FD0",
+      "pixels": 41600
+    },
+    "n000048": {
+      "alpha": 255,
+      "color": "#2F6FD0",
+      "pixels": 14080
+    },
+    "n000049": {
+      "alpha": 255,
+      "color": "#333333",
+      "pixels": 7200
+    },
+    "n000051": {
+      "alpha": 255,
+      "color": "#B03030",
+      "pixels": 7680
+    },
+    "n000055": {
+      "alpha": 255,
+      "color": "#2F6FD0",
+      "pixels": 10080
+    },
+    "n000057": {
+      "alpha": 255,
+      "color": "#FFE9A8",
+      "pixels": 1024
+    },
+    "n000061": {
+      "alpha": 255,
+      "color": "#2F6FD0",
+      "pixels": 10080
+    },
+    "n000063": {
+      "alpha": 255,
+      "color": "#FFE9A8",
+      "pixels": 1024
+    },
+    "n000065": {
+      "alpha": 255,
+      "color": "#2A3140",
+      "pixels": 33600
+    },
+    "n000067": {
+      "alpha": 255,
+      "color": "#4A9FE0",
+      "pixels": 9216
+    },
+    "n000069": {
+      "alpha": 255,
+      "color": "#1C2230",
+      "pixels": 256000
+    },
+    "n000072": {
+      "alpha": 255,
+      "color": "#CC3333",
+      "pixels": 1024
+    }
+  },
+  "schema": "psd2ui.colors/1"
+}

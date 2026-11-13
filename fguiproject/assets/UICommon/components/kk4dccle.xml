@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="160,48" extention="Button">
+  <controller name="button" pages="0,up,1,down,2,over,3,selectedOver,4,disabled"/>
+  <displayList>
+    <image id="pe8qxfdq" name="底图" src="r5e3b85f2" xy="0,0" size="160,48">
+      <gearDisplay controller="button" pages="0"/>
+    </image>
+    <image id="tbpbpdyl" name="底图" src="raf737b4a" xy="2,2" size="156,44">
+      <gearDisplay controller="button" pages="2"/>
+    </image>
+    <image id="w3jrq5wt" name="底图" src="r6fb65242" xy="4,4" size="152,40">
+      <gearDisplay controller="button" pages="1"/>
+    </image>
+    <image id="txyvl9mz" name="底图" src="ra5b2ce93" xy="6,6" size="148,36">
+      <gearDisplay controller="button" pages="3"/>
+    </image>
+    <image id="gd6z0xys" name="底图" src="r9c3d4609" xy="8,8" size="144,32">
+      <gearDisplay controller="button" pages="4"/>
+    </image>
+    <text id="jiocelt3" name="title" xy="19,13" size="46,22" font="Helvetica" fontSize="22" color="#ffffff" vAlign="middle" autoSize="none" singleLine="true"/>
+  </displayList>
+  <Button/>
+</component>

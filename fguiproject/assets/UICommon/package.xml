@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<packageDescription id="e12af927">
+  <resources>
+    <component id="kk4dccle" name="kk4dccle.xml" path="/components/" exported="true"/>
+    <image id="r5e3b85f2" name="r5e3b85f2.png" path="/images/"/>
+    <image id="r6fb65242" name="r6fb65242.png" path="/images/"/>
+    <image id="r9c3d4609" name="r9c3d4609.png" path="/images/"/>
+    <image id="ra5b2ce93" name="ra5b2ce93.png" path="/images/"/>
+    <image id="raf737b4a" name="raf737b4a.png" path="/images/"/>
+  </resources>
+  <publish name="UICommon"/>
+</packageDescription>

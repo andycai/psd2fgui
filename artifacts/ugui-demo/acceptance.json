@@ -1,0 +1,37 @@
+{
+  "items": [
+    {
+      "id": "parse-fidelity",
+      "method": "automated",
+      "status": "passed"
+    },
+    {
+      "id": "dual-mode-consistency",
+      "method": "automated",
+      "status": "passed"
+    },
+    {
+      "id": "asset-dedup",
+      "method": "automated",
+      "status": "passed"
+    },
+    {
+      "backends": [
+        {
+          "backend": "fgui",
+          "entry": "fguiproject/assets/ugui-demo/Screen.xml",
+          "status": "passed"
+        }
+      ],
+      "id": "screen-assembly",
+      "method": "automated",
+      "status": "passed"
+    },
+    {
+      "id": "fgui-open",
+      "method": "manual",
+      "status": "pending"
+    }
+  ],
+  "schema": "psd2ui.acceptance/2"
+}

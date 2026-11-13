@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="400,380" overflow="scroll">
+  <displayList>
+    <image id="u841rx4m" name="内容" src="r2f79ed72" xy="0,0" size="400,200"/>
+    <image id="925f34c6" name="溢出行" src="r3160a378" xy="0,260" size="400,120"/>
+  </displayList>
+</component>

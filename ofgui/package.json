@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "@openfairygui/cli": "0.7.0",
+    "@openfairygui/mcp": "0.7.0"
+  }
+}

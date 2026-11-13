@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="311,45" extention="Button">
+  <displayList>
+    <image id="n000045" name="ToggleBg_bg_2" src="r19b60ca8" xy="0,0" size="45,45"/>
+    <image id="n000046" name="Mark_img_mark_2" src="r9d932b06" xy="5,10" size="33,31"/>
+    <text id="n000047" name="ToggleLabel_label_2" xy="64,7" size="247,37" font="Impact" fontSize="42" color="#ffffff" vAlign="middle" autoSize="none" singleLine="true" text="Dropdown Item"/>
+  </displayList>
+  <Button mode="Check"/>
+</component>

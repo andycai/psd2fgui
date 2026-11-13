@@ -1,0 +1,134 @@
+{
+  "layers": {
+    "n000006": {
+      "fill_color": "#FFFFFF",
+      "font": "Hiragino Sans GB",
+      "font_size": 44.0,
+      "font_source": "system",
+      "leading": 0.0,
+      "text": "界面示例",
+      "tracking": 0
+    },
+    "n000007": {
+      "fill_color": "#9FB0C8",
+      "font": "Hiragino Sans GB",
+      "font_size": 24.0,
+      "font_source": "system",
+      "leading": 0.0,
+      "text": "uiir 到 FairyGUI",
+      "tracking": 0
+    },
+    "n000010": {
+      "fill_color": "#FFFFFF",
+      "font": "Hiragino Sans GB",
+      "font_size": 26.0,
+      "font_source": "system",
+      "leading": 0.0,
+      "text": "开始",
+      "tracking": 0
+    },
+    "n000021": {
+      "fill_color": "#FFFFFF",
+      "font": "Hiragino Sans GB",
+      "font_size": 22.0,
+      "font_source": "system",
+      "leading": 0.0,
+      "text": "选项",
+      "tracking": 0
+    },
+    "n000022": {
+      "fill_color": "#C8D4E4",
+      "font": "Hiragino Sans GB",
+      "font_size": 22.0,
+      "font_source": "system",
+      "leading": 0.0,
+      "text": "点击输入",
+      "tracking": 0
+    },
+    "n000042": {
+      "fill_color": "#FFFFFF",
+      "font": "Hiragino Sans GB",
+      "font_size": 22.0,
+      "font_source": "system",
+      "leading": 0.0,
+      "text": "组件",
+      "tracking": 0
+    },
+    "n000052": {
+      "fill_color": "#FFFFFF",
+      "font": "Helvetica",
+      "font_size": 22.0,
+      "font_source": "fallback",
+      "leading": 0.0,
+      "requested_font": "Inter",
+      "text": "删除",
+      "tracking": 0
+    },
+    "n000053": {
+      "fill_color": "#FFFFFF",
+      "font": "Helvetica",
+      "font_size": 22.0,
+      "font_source": "fallback",
+      "leading": 0.0,
+      "requested_font": "Inter",
+      "text": "删除",
+      "tracking": 0
+    },
+    "n000056": {
+      "fill_color": "#FFFFFF",
+      "font": "Hiragino Sans GB",
+      "font_size": 24.0,
+      "font_source": "system",
+      "leading": 0.0,
+      "text": "按钮",
+      "tracking": 0
+    },
+    "n000058": {
+      "fill_color": "#FFFFFF",
+      "font": "Helvetica",
+      "font_size": 24.0,
+      "font_source": "fallback",
+      "leading": 0.0,
+      "requested_font": "Inter",
+      "text": "复制",
+      "tracking": 0
+    },
+    "n000062": {
+      "fill_color": "#FFFFFF",
+      "font": "Hiragino Sans GB",
+      "font_size": 24.0,
+      "font_source": "system",
+      "leading": 0.0,
+      "text": "按钮",
+      "tracking": 0
+    },
+    "n000066": {
+      "fill_color": "#FFFFFF",
+      "font": "Hiragino Sans GB",
+      "font_size": 24.0,
+      "font_source": "system",
+      "leading": 0.0,
+      "text": "标题",
+      "tracking": 0
+    },
+    "n000070": {
+      "fill_color": "#FFFFFF",
+      "font": "Hiragino Sans GB",
+      "font_size": 32.0,
+      "font_source": "system",
+      "leading": 0.0,
+      "text": "提示",
+      "tracking": 0
+    },
+    "n000074": {
+      "fill_color": "#888888",
+      "font": "Hiragino Sans GB",
+      "font_size": 20.0,
+      "font_source": "system",
+      "leading": 0.0,
+      "text": "这一组没有包标记，导出时应被忽略",
+      "tracking": 0
+    }
+  },
+  "schema": "psd2ui.text/1"
+}

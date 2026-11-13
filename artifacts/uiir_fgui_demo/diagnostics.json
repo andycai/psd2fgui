@@ -1,0 +1,47 @@
+{
+  "counts": {
+    "error": 0,
+    "warning": 4
+  },
+  "items": [
+    {
+      "code": "MARKER_DUPLICATE",
+      "message": "同一标记重复出现，已按第一个处理：keep",
+      "severity": "warning",
+      "where": "art/screens/uiir_fgui_demo:layer:55"
+    },
+    {
+      "code": "PACKAGE_CONTENT_IGNORED",
+      "detail": {
+        "count": 3,
+        "layers": [
+          "Background",
+          "临时参考",
+          "备注"
+        ]
+      },
+      "message": "文档声明了包，但有 3 个图层不在任何包内（Background、临时参考、备注）；导出时会被忽略。要导出就把它们放进 #screen / #lib 组，是临时层就删掉",
+      "severity": "warning",
+      "where": ""
+    },
+    {
+      "code": "PACKAGE_NESTED",
+      "message": "`内层库 #lib` 位于包 `Main` 内部，导出时按普通组处理；标记不生效，内容仍属于外层包",
+      "severity": "warning",
+      "where": "art/screens/uiir_fgui_demo:layer:49"
+    },
+    {
+      "code": "UNKNOWN_MARKER",
+      "detail": {
+        "retired": {},
+        "tokens": [
+          "#bnt"
+        ]
+      },
+      "message": "无法识别的标记，已按普通名字处理：#bnt",
+      "severity": "warning",
+      "where": "art/screens/uiir_fgui_demo:layer:54"
+    }
+  ],
+  "schema": "psd2ui.diagnostics/1"
+}

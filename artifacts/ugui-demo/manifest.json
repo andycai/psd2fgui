@@ -1,0 +1,210 @@
+{
+  "artifacts": [
+    {
+      "path": "01-parse/colors.json",
+      "sha256": "cde711c9f28d1015626c6b5536cdbc098860b578f0c66882c183b14e64b1214a"
+    },
+    {
+      "path": "01-parse/effects.json",
+      "sha256": "8135902e545eb1b7133ba95fff5f8bd5011ce1553ea3a8afd3e5c07b2f715eb5"
+    },
+    {
+      "path": "01-parse/features.json",
+      "sha256": "f601b14ba5cd7e52edc282df3c755a14577c47ea8eef6a8e12e962d80207b02c"
+    },
+    {
+      "path": "01-parse/layers.json",
+      "sha256": "cf31760bcaef4812b9a61fec92131a9ca2c9d0de8e95c53b00e191c9cfb26215"
+    },
+    {
+      "path": "01-parse/text.json",
+      "sha256": "36a90a820de5ad2f2d20bee09020fd9e5090f7ffa793cca63f0c63cfb9acc34f"
+    },
+    {
+      "path": "02-classify/classification.json",
+      "sha256": "560e9e6f0ea4c0cc5c9aa121a34f0053efe0ba2c8ccaec053b4e7a441c8769b2"
+    },
+    {
+      "path": "02-classify/component-tree.json",
+      "sha256": "bae32d7e091fd7c2931118b415a126e5e54b091e53e1b2d3ab85055f5342dfcb"
+    },
+    {
+      "path": "02-classify/unknown-components.json",
+      "sha256": "edda3b6dff62b6677a9f254353e93583a44ece753712fed5eeed643416f28da9"
+    },
+    {
+      "path": "03-assets/dedup.json",
+      "sha256": "071128540b506f81d511dc1c4efc7ae4b1aa90c424c97adff6d8d5397291389d"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r0226d366.png",
+      "sha256": "66c105423584044348d42bbe7f359b5e6f46431850ded8193a38da01d5571c26"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r0c3c7984.png",
+      "sha256": "e571e8e5783f29e72cda1337355919057eea6ede21909f04a7590b5f25ccb1f7"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r19b60ca8.png",
+      "sha256": "c89c40ed6ac83080bb84cec9c745bfde7687c2716dafa3d4a5d75262e2316bbe"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r1cbe6120.png",
+      "sha256": "edf68bc7455baadb51a3f4233b49e101d79aae20a6618057f6e183fde06daef9"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r2bb528aa.png",
+      "sha256": "9b0d67548d2517d0cfc63bdd11b835ca23cd72b7e2706e41351c471f45dfd159"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r51a21db8.png",
+      "sha256": "ddf64ca66db1dfd58659146e366576129c6e3ac7675720db342079791650cc5d"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r52cc7e3b.png",
+      "sha256": "daa0df0d5aa9232da3b0ab5ab2d278f7a5c9457afe59f0f3c1840c4f6ab4538c"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r56c8ebbe.png",
+      "sha256": "012a93176ea5df9dffeb13df9067aa1286a94d29f460ce21e232f46ba76de25b"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r5adbf950.png",
+      "sha256": "5f992d0f7357e72172be8683f2c54776ad3b285b5244beee06d0d3c4b8c209b4"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r86ef8b72.png",
+      "sha256": "2f76018cdcbad498d19750801d3f94df5f4d4ef94ca142d5d60c8edf24663d25"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r89176be7.png",
+      "sha256": "7c9e3f00e9de7a4ac8e037a2f77a9f4cafd4b1fb72983a6386387ad0dd7ec596"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r930f96f9.png",
+      "sha256": "8817cb095c803f993ef24b6ad2505c93eb51ac1d4f6573e697991b0da396f7ed"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r9c41e9e9.png",
+      "sha256": "e9fa9494490ebe45a430535aa54b1b0db8e8ab782ad0489e5c675df0f02b3bb4"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/r9d932b06.png",
+      "sha256": "8d341cd4167784c71cd3f69df96efd9d551066ed3252298127d7f1d9d7554b82"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/rbe0d1f76.png",
+      "sha256": "fbd0bb651315262782593ed278544cf88b49ece0284c1241a003f730494c67bf"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/rc74b9fa5.png",
+      "sha256": "137aa7848094b1cc2db260136da03ccde52489de567fa2755150d54a45de058e"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/rd9c34090.png",
+      "sha256": "74ce6a2b61ec3648ae4c0e990c59548b096ca874ec55ee29be880421ff3bc7e7"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/rec29b1d8.png",
+      "sha256": "11c6f451aa6f2fff397e2de4614fa0862be7a9fc909a6a0d620dfd5827b6d9bb"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/rec3f6134.png",
+      "sha256": "e3a868844b843af21c5defa335e9f779e94e72093d5bff40b7b4bba3042c22ab"
+    },
+    {
+      "path": "03-assets/psd2ui-assets/rf14bd4ee.png",
+      "sha256": "f0497845c2efa0c9377080fd52ed87be95939a28279d4b8f86eaac765b5946ba"
+    },
+    {
+      "path": "03-assets/slice.json",
+      "sha256": "a50995f0027513bbf7ee145fa8b96ff4c1f40996eb0a8539c09e18186d4cea4d"
+    },
+    {
+      "path": "06-fgui/closure.json",
+      "sha256": "1afc01ddabb97f2d0dfa22d3349a611fbd29e811c788c73e700b84aaefd03eb6"
+    },
+    {
+      "path": "06-fgui/report.json",
+      "sha256": "13bab18fc3f6ee3af4d288eb9491395a46d1b564c0af79476df5b52c57d6f891"
+    }
+  ],
+  "degraded_nodes": [],
+  "entries": {
+    "fgui": {
+      "kind": "component",
+      "path": "fguiproject/assets/ugui-demo/Screen.xml"
+    }
+  },
+  "input": {
+    "path": "art/screens/ugui-demo.psd",
+    "sha256": "a989ff10ea5b4390fcd3bfdb565ddd139ab3b9f0a721b8a5e8053a4f27ac3f08"
+  },
+  "missing_fonts": [
+    {
+      "fallback_font": "Helvetica",
+      "requested_font": "Adobe Heiti Std"
+    },
+    {
+      "fallback_font": "Helvetica",
+      "requested_font": "Adobe Invis Font"
+    },
+    {
+      "fallback_font": "PingFang SC",
+      "requested_font": "Microsoft YaHei UI"
+    },
+    {
+      "fallback_font": "Helvetica Neue",
+      "requested_font": "Myriad Pro"
+    }
+  ],
+  "outputs": {
+    "fgui": [
+      "fguiproject/assets/ugui-demo/Screen.xml",
+      "fguiproject/assets/ugui-demo/components/BlackBt_tmpbtn.xml",
+      "fguiproject/assets/ugui-demo/components/BlueBt_btn.xml",
+      "fguiproject/assets/ugui-demo/components/Buttons.xml",
+      "fguiproject/assets/ugui-demo/components/Common.xml",
+      "fguiproject/assets/ugui-demo/components/DropdownItem_tg.xml",
+      "fguiproject/assets/ugui-demo/components/DropdownListView_sv.xml",
+      "fguiproject/assets/ugui-demo/components/Dropdown_dpd.xml",
+      "fguiproject/assets/ugui-demo/components/InputField_ipt.xml",
+      "fguiproject/assets/ugui-demo/components/RefBlueBt_btn.xml",
+      "fguiproject/assets/ugui-demo/components/ScrollView_sv.xml",
+      "fguiproject/assets/ugui-demo/components/Slider_sld.xml",
+      "fguiproject/assets/ugui-demo/components/Toggle_tg.xml",
+      "fguiproject/assets/ugui-demo/images/r0226d366.png",
+      "fguiproject/assets/ugui-demo/images/r0c3c7984.png",
+      "fguiproject/assets/ugui-demo/images/r19b60ca8.png",
+      "fguiproject/assets/ugui-demo/images/r1cbe6120.png",
+      "fguiproject/assets/ugui-demo/images/r2bb528aa.png",
+      "fguiproject/assets/ugui-demo/images/r51a21db8.png",
+      "fguiproject/assets/ugui-demo/images/r52cc7e3b.png",
+      "fguiproject/assets/ugui-demo/images/r56c8ebbe.png",
+      "fguiproject/assets/ugui-demo/images/r5adbf950.png",
+      "fguiproject/assets/ugui-demo/images/r86ef8b72.png",
+      "fguiproject/assets/ugui-demo/images/r89176be7.png",
+      "fguiproject/assets/ugui-demo/images/r930f96f9.png",
+      "fguiproject/assets/ugui-demo/images/r9c41e9e9.png",
+      "fguiproject/assets/ugui-demo/images/r9d932b06.png",
+      "fguiproject/assets/ugui-demo/images/rbe0d1f76.png",
+      "fguiproject/assets/ugui-demo/images/rc74b9fa5.png",
+      "fguiproject/assets/ugui-demo/images/rd9c34090.png",
+      "fguiproject/assets/ugui-demo/images/rec29b1d8.png",
+      "fguiproject/assets/ugui-demo/images/rec3f6134.png",
+      "fguiproject/assets/ugui-demo/images/rf14bd4ee.png",
+      "fguiproject/game.fairy"
+    ]
+  },
+  "skipped_hidden": [],
+  "stages": {
+    "01-parse": "ok",
+    "02-classify": "ok",
+    "03-assets": "ok",
+    "06-fgui": "ok"
+  },
+  "tool": {
+    "name": "psd2ui",
+    "version": "0.1.0"
+  }
+}

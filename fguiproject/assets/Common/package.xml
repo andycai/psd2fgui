@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<packageDescription id="309955e0">
+  <resources>
+    <component id="7tf7bgmv" name="7tf7bgmv.xml" path="/components/" exported="true"/>
+    <component id="u8lfggdp" name="u8lfggdp.xml" path="/components/" exported="true"/>
+    <image id="rc2592145" name="rc2592145.png" path="/images/"/>
+    <image id="re949b362" name="re949b362.png" path="/images/"/>
+    <image id="rf85aab39" name="rf85aab39.png" path="/images/"/>
+  </resources>
+  <publish name="Common"/>
+</packageDescription>

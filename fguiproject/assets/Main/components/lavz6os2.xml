@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="89,22">
+  <displayList>
+    <text id="lavz6os2" name="输入框" xy="0,0" size="89,22" font="Hiragino Sans GB" fontSize="22" color="#c8d4e4" vAlign="middle" autoSize="none" singleLine="true" text="" input="true"/>
+  </displayList>
+</component>

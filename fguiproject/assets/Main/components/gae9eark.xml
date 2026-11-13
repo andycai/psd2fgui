@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="300,48" extention="ComboBox">
+  <displayList>
+    <image id="9ibh8kvr" name="框" src="r63c59c20" xy="0,0" size="300,48"/>
+    <text id="ma3v1b5j" name="文字" xy="19,13" size="46,22" font="Hiragino Sans GB" fontSize="22" color="#ffffff" vAlign="middle" autoSize="none" singleLine="true" text="选项"/>
+  </displayList>
+  <ComboBox/>
+</component>

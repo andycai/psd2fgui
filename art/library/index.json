@@ -1,0 +1,119 @@
+{
+  "components": {
+    "Button": {
+      "content_hash": "987f44f618b3810e7a18d970222c7c932135e94dd962fc0999880762b70e28d0",
+      "file": "art/library/Shared.psb",
+      "package": "Shared",
+      "size": [
+        180,
+        56
+      ],
+      "slots": [
+        "icon",
+        "title"
+      ],
+      "states": [
+        "up",
+        "down"
+      ],
+      "uid": "so:9271e659-064f-8441-bc5c-9f9e937c4c20"
+    },
+    "bt_common_szzd": {
+      "content_hash": "213f8a0961cf2d3cbe8e44386b084bebb99e142ba67c72dd396d6283c35ba46d",
+      "file": "art/library/通用按钮库.psd",
+      "package": "CommonButtons",
+      "size": [
+        174,
+        63
+      ],
+      "slots": [],
+      "states": [
+        "up",
+        "down",
+        "disabled"
+      ],
+      "uid": "so:ddfd2cf9-70b5-9c48-8fda-de0d15957693"
+    },
+    "btn_common_10": {
+      "content_hash": "de690adcbd248e718087daf51426b01b8bc0d7508b2e391ac31945b5ae22c6ce",
+      "file": "art/library/通用按钮库.psd",
+      "package": "CommonButtons",
+      "size": [
+        254,
+        78
+      ],
+      "slots": [],
+      "states": [],
+      "uid": "so:c0a1c1aa-5dd3-f845-ab92-ae2c063c65e8"
+    },
+    "btn_common_11": {
+      "content_hash": "456cd549ae6fd7f6bc9e9f8c9328168ce2a07399d3529f8bb7b16237ae48355b",
+      "file": "art/library/通用按钮库.psd",
+      "package": "CommonButtons",
+      "size": [
+        254,
+        78
+      ],
+      "slots": [],
+      "states": [],
+      "uid": "so:c29b2447-be8c-3347-bd79-804040fb7b0e"
+    },
+    "btn_common_11_0": {
+      "content_hash": "9bf2f4ee2cdc29f39de4a43fd85a8460b20a80b9d892bcff957216a59c9adbd5",
+      "file": "art/library/通用按钮库.psd",
+      "package": "CommonButtons",
+      "size": [
+        256,
+        83
+      ],
+      "slots": [],
+      "states": [],
+      "uid": "so:b7b51428-ea25-9040-9c74-9d2e554f27c9"
+    },
+    "btn_common_33": {
+      "content_hash": "6f373988dd509adc9442ac4cbe7bb66a123b28bc8c9ea33912f9c5cb6ef67867",
+      "file": "art/library/通用按钮库.psd",
+      "package": "CommonButtons",
+      "size": [
+        256,
+        73
+      ],
+      "slots": [],
+      "states": [],
+      "uid": "so:3ce206ff-c5b8-9a4a-b851-f98d9a42d3d4"
+    },
+    "btn_common_36": {
+      "content_hash": "427393395a38c47be000888dbf1d52710cac95c3290dd69d2a428ab0d69b6526",
+      "file": "art/library/通用按钮库.psd",
+      "package": "CommonButtons",
+      "size": [
+        250,
+        73
+      ],
+      "slots": [],
+      "states": [],
+      "uid": "so:8a7c1524-6c00-1943-82f3-28f69280ed0b"
+    },
+    "危险按钮": {
+      "content_hash": "8201362acb613d5a96e0a32310cee43f5594fcca73675fbeddaef92f9d3f4469",
+      "file": "art/library/UICommon.psd",
+      "package": "UICommon",
+      "size": [
+        160,
+        48
+      ],
+      "slots": [
+        "title"
+      ],
+      "states": [
+        "up",
+        "over",
+        "down",
+        "selected",
+        "disabled"
+      ]
+    }
+  },
+  "problems": [],
+  "schema": "psd2ui.library/1"
+}

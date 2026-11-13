@@ -1,0 +1,1907 @@
+{
+  "canvas": {
+    "height": 1080,
+    "scale": 2,
+    "width": 1920
+  },
+  "mode": "auto",
+  "nodes": {
+    "n000000": {
+      "bbox": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "Background",
+      "name": "Background",
+      "type": "image"
+    },
+    "n000001": {
+      "bbox": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "children": [
+        "n000002",
+        "n000003",
+        "n000004",
+        "n000005",
+        "n000008",
+        "n000012",
+        "n000014",
+        "n000016",
+        "n000019",
+        "n000022",
+        "n000023",
+        "n000026",
+        "n000032",
+        "n000034",
+        "n000037",
+        "n000038",
+        "n000040",
+        "n000043",
+        "n000044",
+        "n000045",
+        "n000046",
+        "n000047",
+        "n000049",
+        "n000050",
+        "n000054"
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 1.0
+        },
+        {
+          "feature": "child_image_count",
+          "value": 31,
+          "weight": 1.0
+        },
+        {
+          "feature": "child_count",
+          "value": 25,
+          "weight": 1.0
+        }
+      ],
+      "layer": "Main #screen",
+      "name": "Main_screen",
+      "type": "dropdown"
+    },
+    "n000002": {
+      "bbox": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "bg",
+      "name": "bg",
+      "type": "image"
+    },
+    "n000003": {
+      "bbox": [
+        48,
+        48,
+        408,
+        268
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "面板 #9",
+      "name": "9",
+      "type": "image"
+    },
+    "n000004": {
+      "bbox": [
+        48,
+        300,
+        288,
+        420
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "十字九宫格 #9",
+      "name": "9_2",
+      "type": "image"
+    },
+    "n000005": {
+      "bbox": [
+        80,
+        303,
+        256,
+        391
+      ],
+      "children": [
+        "n000006",
+        "n000007"
+      ],
+      "confidence": 0.6,
+      "degraded": true,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 0.6
+        }
+      ],
+      "layer": "Header",
+      "name": "Header",
+      "type": "container"
+    },
+    "n000006": {
+      "bbox": [
+        80,
+        303,
+        254,
+        345
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "标题",
+      "name": "label",
+      "type": "label"
+    },
+    "n000007": {
+      "bbox": [
+        80,
+        364,
+        256,
+        391
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "副标题",
+      "name": "label_2",
+      "type": "label"
+    },
+    "n000008": {
+      "bbox": [
+        80,
+        430,
+        300,
+        494
+      ],
+      "children": [
+        "n000009",
+        "n000010",
+        "n000011"
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 1.0
+        },
+        {
+          "feature": "child_text_count",
+          "value": 1,
+          "weight": 1.0
+        },
+        {
+          "feature": "child_image_count",
+          "value": 2,
+          "weight": 1.0
+        },
+        {
+          "feature": "aspect_ratio",
+          "value": 3.4375,
+          "weight": 1.0
+        },
+        {
+          "feature": "area_ratio",
+          "value": 0.0068,
+          "weight": 1.0
+        }
+      ],
+      "layer": "主按钮 #btn",
+      "name": "btn",
+      "type": "toggle"
+    },
+    "n000009": {
+      "bbox": [
+        80,
+        430,
+        300,
+        494
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "底图@up",
+      "name": "up",
+      "states": [
+        "up"
+      ],
+      "type": "image"
+    },
+    "n000010": {
+      "bbox": [
+        136,
+        450,
+        188,
+        475
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "文字 #slot=title",
+      "name": "slot_title",
+      "slot": "title",
+      "type": "label"
+    },
+    "n000011": {
+      "bbox": [
+        94,
+        446,
+        126,
+        478
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "图标 #slot=icon",
+      "name": "slot_icon",
+      "slot": "icon",
+      "type": "image"
+    },
+    "n000012": {
+      "bbox": [
+        80,
+        520,
+        300,
+        584
+      ],
+      "children": [
+        "n000013"
+      ],
+      "confidence": 0.6,
+      "degraded": true,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 0.6
+        }
+      ],
+      "layer": "无态按钮 #btn",
+      "name": "btn_2",
+      "type": "container"
+    },
+    "n000013": {
+      "bbox": [
+        80,
+        520,
+        300,
+        584
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "底板",
+      "name": "image",
+      "type": "image"
+    },
+    "n000014": {
+      "bbox": [
+        80,
+        610,
+        176,
+        654
+      ],
+      "children": [
+        "n000015"
+      ],
+      "confidence": 0.6,
+      "degraded": true,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 0.6
+        }
+      ],
+      "layer": "开关 #toggle",
+      "name": "toggle",
+      "type": "container"
+    },
+    "n000015": {
+      "bbox": [
+        80,
+        610,
+        176,
+        654
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "底图@up",
+      "name": "up_2",
+      "states": [
+        "up"
+      ],
+      "type": "image"
+    },
+    "n000016": {
+      "bbox": [
+        80,
+        690,
+        380,
+        722
+      ],
+      "children": [
+        "n000017",
+        "n000018"
+      ],
+      "confidence": 0.6,
+      "degraded": true,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 0.6
+        }
+      ],
+      "layer": "滑条 #slider",
+      "name": "slider",
+      "type": "container"
+    },
+    "n000017": {
+      "bbox": [
+        80,
+        700,
+        380,
+        712
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "轨道",
+      "name": "image_2",
+      "type": "image"
+    },
+    "n000018": {
+      "bbox": [
+        160,
+        690,
+        184,
+        722
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "滑块",
+      "name": "image_3",
+      "type": "image"
+    },
+    "n000019": {
+      "bbox": [
+        80,
+        760,
+        380,
+        808
+      ],
+      "children": [
+        "n000020",
+        "n000021"
+      ],
+      "confidence": 0.6,
+      "degraded": true,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 0.6
+        }
+      ],
+      "layer": "下拉 #combo",
+      "name": "combo",
+      "type": "container"
+    },
+    "n000020": {
+      "bbox": [
+        80,
+        760,
+        380,
+        808
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "框",
+      "name": "image_4",
+      "type": "image"
+    },
+    "n000021": {
+      "bbox": [
+        99,
+        773,
+        145,
+        795
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "文字 #slot=title",
+      "name": "slot_title_2",
+      "slot": "title",
+      "type": "label"
+    },
+    "n000022": {
+      "bbox": [
+        80,
+        851,
+        169,
+        873
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "输入框 #input",
+      "name": "input",
+      "type": "label"
+    },
+    "n000023": {
+      "bbox": [
+        420,
+        700,
+        820,
+        1080
+      ],
+      "children": [
+        "n000024",
+        "n000025"
+      ],
+      "confidence": 0.6,
+      "degraded": true,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 0.6
+        }
+      ],
+      "layer": "滚动 #scroll",
+      "name": "scroll",
+      "type": "container"
+    },
+    "n000024": {
+      "bbox": [
+        420,
+        700,
+        820,
+        900
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "内容",
+      "name": "image_5",
+      "type": "image"
+    },
+    "n000025": {
+      "bbox": [
+        420,
+        960,
+        820,
+        1080
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "溢出行",
+      "name": "image_6",
+      "type": "image"
+    },
+    "n000026": {
+      "bbox": [
+        880,
+        430,
+        1180,
+        552
+      ],
+      "children": [
+        "n000027",
+        "n000030",
+        "n000031"
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 1.0
+        },
+        {
+          "feature": "child_text_count",
+          "value": 0,
+          "weight": 1.0
+        },
+        {
+          "feature": "child_image_count",
+          "value": 4,
+          "weight": 1.0
+        },
+        {
+          "feature": "aspect_ratio",
+          "value": 2.459,
+          "weight": 1.0
+        }
+      ],
+      "layer": "列表 #list",
+      "name": "list",
+      "type": "scrollview"
+    },
+    "n000027": {
+      "bbox": [
+        880,
+        430,
+        1180,
+        486
+      ],
+      "children": [
+        "n000028",
+        "n000029"
+      ],
+      "confidence": 0.6,
+      "degraded": true,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 0.6
+        }
+      ],
+      "layer": "行模板 #item",
+      "name": "item",
+      "type": "container"
+    },
+    "n000028": {
+      "bbox": [
+        880,
+        430,
+        1180,
+        486
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "底板",
+      "name": "image_7",
+      "type": "image"
+    },
+    "n000029": {
+      "bbox": [
+        884,
+        434,
+        928,
+        478
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "行图 #slot=icon",
+      "name": "slot_icon_2",
+      "slot": "icon",
+      "type": "image"
+    },
+    "n000030": {
+      "bbox": [
+        880,
+        430,
+        1180,
+        486
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "行一",
+      "name": "image_8",
+      "type": "image"
+    },
+    "n000031": {
+      "bbox": [
+        880,
+        496,
+        1180,
+        552
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "行二",
+      "name": "image_9",
+      "type": "image"
+    },
+    "n000032": {
+      "bbox": [
+        880,
+        580,
+        1000,
+        700
+      ],
+      "children": [
+        "n000033"
+      ],
+      "confidence": 0.6,
+      "degraded": true,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 0.6
+        }
+      ],
+      "layer": "加载器 #loader",
+      "name": "loader",
+      "type": "container"
+    },
+    "n000033": {
+      "bbox": [
+        880,
+        580,
+        1000,
+        700
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "占位",
+      "name": "image_10",
+      "type": "image"
+    },
+    "n000034": {
+      "bbox": [
+        1040,
+        580,
+        1300,
+        700
+      ],
+      "children": [
+        "n000035",
+        "n000036"
+      ],
+      "confidence": 0.6,
+      "degraded": true,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 0.6
+        }
+      ],
+      "layer": "动画 #movie",
+      "name": "movie",
+      "type": "container"
+    },
+    "n000035": {
+      "bbox": [
+        1040,
+        580,
+        1160,
+        700
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "帧一",
+      "name": "image_11",
+      "type": "image"
+    },
+    "n000036": {
+      "bbox": [
+        1180,
+        580,
+        1300,
+        700
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "帧二",
+      "name": "image_12",
+      "type": "image"
+    },
+    "n000037": {
+      "bbox": [
+        880,
+        760,
+        1080,
+        880
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "矢量形状",
+      "name": "image_13",
+      "type": "image"
+    },
+    "n000038": {
+      "bbox": [
+        1300,
+        430,
+        1500,
+        530
+      ],
+      "children": [
+        "n000039"
+      ],
+      "confidence": 0.6,
+      "degraded": true,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 0.6
+        }
+      ],
+      "layer": "内层库 #lib",
+      "name": "lib",
+      "type": "container"
+    },
+    "n000039": {
+      "bbox": [
+        1300,
+        430,
+        1500,
+        530
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "内层内容",
+      "name": "image_14",
+      "type": "image"
+    },
+    "n000040": {
+      "bbox": [
+        1300,
+        570,
+        1520,
+        690
+      ],
+      "children": [
+        "n000041",
+        "n000042"
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 1.0
+        },
+        {
+          "feature": "child_text_count",
+          "value": 1,
+          "weight": 1.0
+        },
+        {
+          "feature": "child_image_count",
+          "value": 1,
+          "weight": 1.0
+        },
+        {
+          "feature": "aspect_ratio",
+          "value": 1.8333,
+          "weight": 1.0
+        }
+      ],
+      "layer": "组件组 #comp",
+      "name": "comp",
+      "type": "button"
+    },
+    "n000041": {
+      "bbox": [
+        1300,
+        570,
+        1520,
+        690
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "组件底图",
+      "name": "image_15",
+      "type": "image"
+    },
+    "n000042": {
+      "bbox": [
+        1320,
+        621,
+        1365,
+        643
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "组件文字",
+      "name": "label_3",
+      "type": "label"
+    },
+    "n000043": {
+      "bbox": [
+        1300,
+        730,
+        1420,
+        790
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "错标记 #bnt",
+      "name": "bnt",
+      "type": "image"
+    },
+    "n000044": {
+      "bbox": [
+        1300,
+        810,
+        1420,
+        870
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "重复 #keep #keep",
+      "name": "keep_keep",
+      "type": "image"
+    },
+    "n000045": {
+      "bbox": [
+        1540,
+        430,
+        1800,
+        590
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "卡片源",
+      "name": "image_16",
+      "type": "image"
+    },
+    "n000046": {
+      "bbox": [
+        1540,
+        430,
+        1800,
+        590
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "卡片源",
+      "name": "image_17",
+      "type": "image"
+    },
+    "n000047": {
+      "bbox": [
+        560,
+        990,
+        780,
+        1054
+      ],
+      "children": [
+        "n000048"
+      ],
+      "confidence": 0.6,
+      "degraded": true,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 0.6
+        }
+      ],
+      "layer": "两态按钮 #btn",
+      "name": "btn_3",
+      "type": "container"
+    },
+    "n000048": {
+      "bbox": [
+        560,
+        990,
+        780,
+        1054
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "底图@up",
+      "name": "up_3",
+      "states": [
+        "up"
+      ],
+      "type": "image"
+    },
+    "n000049": {
+      "bbox": [
+        420,
+        990,
+        540,
+        1050
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "停靠角 #pin=1,0,1,0",
+      "name": "pin_1_0_1_0",
+      "type": "image"
+    },
+    "n000050": {
+      "bbox": [
+        1560,
+        760,
+        1720,
+        808
+      ],
+      "children": [
+        "n000051",
+        "n000052",
+        "n000053"
+      ],
+      "confidence": 0.6,
+      "degraded": true,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 0.6
+        }
+      ],
+      "layer": "危险按钮 #btn",
+      "name": "btn_4",
+      "type": "container"
+    },
+    "n000051": {
+      "bbox": [
+        1560,
+        760,
+        1720,
+        808
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "底图@up",
+      "name": "up_4",
+      "states": [
+        "up"
+      ],
+      "type": "image"
+    },
+    "n000052": {
+      "bbox": [
+        1579,
+        773,
+        1625,
+        795
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "文字 #slot=title",
+      "name": "slot_title_3",
+      "slot": "title",
+      "type": "label"
+    },
+    "n000053": {
+      "bbox": [
+        1579,
+        773,
+        1625,
+        795
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "覆盖文案 #override=title",
+      "name": "override_title",
+      "type": "label"
+    },
+    "n000054": {
+      "bbox": [
+        1560,
+        640,
+        1740,
+        696
+      ],
+      "children": [
+        "n000055",
+        "n000056",
+        "n000057",
+        "n000058"
+      ],
+      "confidence": 0.6,
+      "degraded": true,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 0.6
+        }
+      ],
+      "layer": "图标按钮引用 #btn",
+      "name": "btn_5",
+      "type": "container"
+    },
+    "n000055": {
+      "bbox": [
+        1560,
+        640,
+        1740,
+        696
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "底图@up",
+      "name": "up_5",
+      "states": [
+        "up"
+      ],
+      "type": "image"
+    },
+    "n000056": {
+      "bbox": [
+        1603,
+        656,
+        1653,
+        679
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "文字 #slot=title",
+      "name": "slot_title_4",
+      "slot": "title",
+      "type": "label"
+    },
+    "n000057": {
+      "bbox": [
+        1568,
+        652,
+        1600,
+        684
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "图标 #slot=icon",
+      "name": "slot_icon_3",
+      "slot": "icon",
+      "type": "image"
+    },
+    "n000058": {
+      "bbox": [
+        1580,
+        651,
+        1628,
+        675
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "覆盖文案 #override=title",
+      "name": "override_title_2",
+      "type": "label"
+    },
+    "n000059": {
+      "bbox": [
+        0,
+        0,
+        240,
+        140
+      ],
+      "children": [
+        "n000060",
+        "n000064",
+        "n000067"
+      ],
+      "confidence": 0.6,
+      "degraded": true,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 0.6
+        }
+      ],
+      "layer": "Common #lib",
+      "name": "Common_lib",
+      "type": "container"
+    },
+    "n000060": {
+      "bbox": [
+        0,
+        0,
+        180,
+        56
+      ],
+      "children": [
+        "n000061",
+        "n000062",
+        "n000063"
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 1.0
+        },
+        {
+          "feature": "child_text_count",
+          "value": 1,
+          "weight": 1.0
+        },
+        {
+          "feature": "child_image_count",
+          "value": 2,
+          "weight": 1.0
+        },
+        {
+          "feature": "aspect_ratio",
+          "value": 3.2143,
+          "weight": 1.0
+        },
+        {
+          "feature": "area_ratio",
+          "value": 0.0049,
+          "weight": 1.0
+        }
+      ],
+      "layer": "图标按钮 #btn",
+      "name": "btn_6",
+      "type": "toggle"
+    },
+    "n000061": {
+      "bbox": [
+        0,
+        0,
+        180,
+        56
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "底图@up",
+      "name": "up_6",
+      "states": [
+        "up"
+      ],
+      "type": "image"
+    },
+    "n000062": {
+      "bbox": [
+        43,
+        16,
+        93,
+        39
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "文字 #slot=title",
+      "name": "slot_title_5",
+      "slot": "title",
+      "type": "label"
+    },
+    "n000063": {
+      "bbox": [
+        8,
+        12,
+        40,
+        44
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "图标 #slot=icon",
+      "name": "slot_icon_4",
+      "slot": "icon",
+      "type": "image"
+    },
+    "n000064": {
+      "bbox": [
+        0,
+        0,
+        240,
+        140
+      ],
+      "children": [
+        "n000065",
+        "n000066"
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 1.0
+        },
+        {
+          "feature": "child_text_count",
+          "value": 1,
+          "weight": 1.0
+        },
+        {
+          "feature": "child_image_count",
+          "value": 1,
+          "weight": 1.0
+        },
+        {
+          "feature": "aspect_ratio",
+          "value": 1.7143,
+          "weight": 1.0
+        }
+      ],
+      "layer": "卡片",
+      "name": "button",
+      "type": "button"
+    },
+    "n000065": {
+      "bbox": [
+        0,
+        0,
+        240,
+        140
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "卡底",
+      "name": "image_18",
+      "type": "image"
+    },
+    "n000066": {
+      "bbox": [
+        19,
+        40,
+        69,
+        63
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "卡标题",
+      "name": "label_4",
+      "type": "label"
+    },
+    "n000067": {
+      "bbox": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "纯图",
+      "name": "image_19",
+      "type": "image"
+    },
+    "n000068": {
+      "bbox": [
+        0,
+        0,
+        640,
+        400
+      ],
+      "children": [
+        "n000069",
+        "n000070",
+        "n000071"
+      ],
+      "confidence": 0.6,
+      "degraded": true,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 0.6
+        }
+      ],
+      "layer": "Popup #screen",
+      "name": "Popup_screen",
+      "type": "container"
+    },
+    "n000069": {
+      "bbox": [
+        0,
+        0,
+        640,
+        400
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "弹窗底",
+      "name": "image_20",
+      "type": "image"
+    },
+    "n000070": {
+      "bbox": [
+        40,
+        43,
+        103,
+        74
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "弹窗标题",
+      "name": "label_5",
+      "type": "label"
+    },
+    "n000071": {
+      "bbox": [
+        580,
+        30,
+        612,
+        62
+      ],
+      "children": [
+        "n000072"
+      ],
+      "confidence": 0.6,
+      "degraded": true,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 0.6
+        }
+      ],
+      "layer": "关闭按钮",
+      "name": "container",
+      "type": "container"
+    },
+    "n000072": {
+      "bbox": [
+        580,
+        30,
+        612,
+        62
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "叉",
+      "name": "image_21",
+      "type": "image"
+    },
+    "n000073": {
+      "bbox": [
+        39,
+        1002,
+        361,
+        1024
+      ],
+      "children": [
+        "n000074"
+      ],
+      "confidence": 0.6,
+      "degraded": true,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 0.6
+        }
+      ],
+      "layer": "临时参考",
+      "name": "container_2",
+      "type": "container"
+    },
+    "n000074": {
+      "bbox": [
+        39,
+        1002,
+        361,
+        1024
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "备注",
+      "name": "label_6",
+      "type": "label"
+    },
+    "screen": {
+      "bbox": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "children": [
+        "n000000",
+        "n000001",
+        "n000059",
+        "n000068",
+        "n000073"
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "derived": true,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "canvas",
+          "weight": 1.0
+        }
+      ],
+      "layer": "",
+      "name": "Screen",
+      "type": "container"
+    }
+  },
+  "root": [
+    "screen"
+  ],
+  "schema": "psd2ui.component-tree/3"
+}

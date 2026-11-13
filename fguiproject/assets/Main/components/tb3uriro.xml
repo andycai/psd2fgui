@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="220,64" extention="Button">
+  <controller name="button" pages="0,up,1,down,2,over,3,selectedOver,4,disabled"/>
+  <displayList>
+    <image id="5mdaw1dn" name="底图" src="rdaadb149" xy="0,0" size="220,64">
+      <gearDisplay controller="button" pages="0,2,4"/>
+    </image>
+    <image id="womi9hk2" name="底图" src="rb4261c4b" xy="2,2" size="216,60">
+      <gearDisplay controller="button" pages="1,3"/>
+    </image>
+  </displayList>
+  <Button/>
+</component>

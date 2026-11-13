@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="452,260" extention="ComboBox">
+  <displayList>
+    <image id="n000037" name="DropdownBg_bg" src="r2bb528aa" xy="0,0" size="452,60"/>
+    <text id="n000038" name="DropdownLabel_label" xy="20,13" size="171,37" font="Impact" fontSize="42" color="#ffffff" align="center" vAlign="middle" autoSize="none" singleLine="true" text="Dropdown"/>
+    <image id="n000039" name="Arrow_img_dpdicon" src="r89176be7" xy="405,11" size="31,45"/>
+    <component id="n000040" name="DropdownListView_sv" src="n000040" xy="0,60" size="452,200"/>
+    <component id="n000044" name="DropdownItem_tg" src="n000044" xy="15,77" size="311,45">
+      <Button checked="true"/>
+    </component>
+  </displayList>
+  <ComboBox/>
+</component>

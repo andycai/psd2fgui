@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="96,44" extention="Button">
+  <controller name="button" pages="0,up,1,down,2,over,3,selectedOver,4,disabled"/>
+  <displayList>
+    <image id="v2fndyt2" name="底图" src="rc9ae6703" xy="0,0" size="96,44">
+      <gearDisplay controller="button" pages="0"/>
+    </image>
+    <image id="3wzwv06y" name="底图" src="r8506aeb9" xy="2,2" size="92,40">
+      <gearDisplay controller="button" pages="2"/>
+    </image>
+    <image id="misqwg34" name="底图" src="r8abd6763" xy="4,4" size="88,36">
+      <gearDisplay controller="button" pages="1"/>
+    </image>
+    <image id="8eng0vgm" name="底图" src="rac561a12" xy="6,6" size="84,32">
+      <gearDisplay controller="button" pages="3"/>
+    </image>
+    <image id="idd40xn3" name="底图" src="rdd6946c1" xy="8,8" size="80,28">
+      <gearDisplay controller="button" pages="4"/>
+    </image>
+  </displayList>
+  <Button mode="Check"/>
+</component>

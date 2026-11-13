@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<packageDescription id="4c142892">
+  <resources>
+    <component id="plpaf2sg" name="Screen.xml" path="/" exported="true"/>
+    <image id="r29b55abe" name="r29b55abe.png" path="/images/"/>
+    <image id="r8044b77f" name="r8044b77f.png" path="/images/" scale="9grid" scale9grid="10,10,620,380"/>
+  </resources>
+  <publish name="Popup"/>
+</packageDescription>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="300,56" extention="Button">
+  <displayList>
+    <image id="n27xu1e3" name="底板" src="r9064304f" xy="0,0" size="300,56"/>
+    <loader id="dssbnw9t" name="icon" xy="4,4" size="44,44"/>
+  </displayList>
+  <Button/>
+</component>

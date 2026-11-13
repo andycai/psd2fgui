@@ -1,0 +1,135 @@
+{
+  "layers": {
+    "n000005": [
+      {
+        "angle": 90.0,
+        "enabled": true,
+        "opacity": 1.0,
+        "stops": [
+          {
+            "color": "#D10000",
+            "midpoint": 0.5,
+            "position": 0.0
+          },
+          {
+            "color": "#00FFB4",
+            "midpoint": 0.5,
+            "position": 1.0
+          }
+        ],
+        "type": "gradient_overlay"
+      }
+    ],
+    "n000016": [
+      {
+        "color": "#FFFFFF",
+        "enabled": true,
+        "opacity": 1.0,
+        "position": "SClr",
+        "size": 7.0,
+        "type": "stroke"
+      }
+    ],
+    "n000021": [
+      {
+        "angle": 90.0,
+        "enabled": true,
+        "opacity": 1.0,
+        "stops": [
+          {
+            "color": "#FF0000",
+            "midpoint": 0.5,
+            "position": 0.0
+          },
+          {
+            "color": "#00FF18",
+            "midpoint": 0.5,
+            "position": 1.0
+          }
+        ],
+        "type": "gradient_overlay"
+      }
+    ],
+    "n000022": [
+      {
+        "color": "#FFFF00",
+        "enabled": true,
+        "opacity": 1.0,
+        "size": 5.0,
+        "type": "outer_glow"
+      }
+    ],
+    "n000023": [
+      {
+        "altitude": 30.0,
+        "angle": 90.0,
+        "depth": 70.0,
+        "enabled": true,
+        "highlight_color": "#FFFFFF",
+        "shadow_color": "#000000",
+        "size": 8.0,
+        "type": "bevel_emboss"
+      }
+    ],
+    "n000024": [
+      {
+        "angle": 90.0,
+        "color": "#000000",
+        "distance": 3.0,
+        "enabled": false,
+        "opacity": 0.35,
+        "size": 7.0,
+        "type": "inner_shadow"
+      },
+      {
+        "color": "#FFFFFF",
+        "enabled": true,
+        "opacity": 1.0,
+        "size": 8.0,
+        "type": "inner_glow"
+      }
+    ],
+    "n000025": [
+      {
+        "angle": 90.0,
+        "color": "#000000",
+        "distance": 5.0,
+        "enabled": true,
+        "opacity": 1.0,
+        "size": 0.0,
+        "type": "drop_shadow"
+      }
+    ],
+    "n000026": [
+      {
+        "angle": 90.0,
+        "color": "#000000",
+        "distance": 5.0,
+        "enabled": false,
+        "opacity": 1.0,
+        "size": 0.0,
+        "type": "drop_shadow"
+      },
+      {
+        "color": "#000000",
+        "enabled": true,
+        "opacity": 1.0,
+        "position": "SClr",
+        "size": 4.0,
+        "type": "stroke"
+      }
+    ],
+    "n000031": [
+      {
+        "angle": 45.0,
+        "color": "#000000",
+        "distance": 5.0,
+        "enabled": true,
+        "opacity": 1.0,
+        "size": 0.0,
+        "type": "drop_shadow"
+      }
+    ]
+  },
+  "schema": "psd2ui.effects/1"
+}

@@ -1,0 +1,1249 @@
+{
+  "canvas": {
+    "color_mode": "RGB",
+    "depth": 8,
+    "height": 1080,
+    "scale": 2,
+    "width": 1920
+  },
+  "nodes": {
+    "n000000": {
+      "bbox": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "Background",
+      "opacity": 255,
+      "parent": null,
+      "visible": true
+    },
+    "n000001": {
+      "bbox": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "blend_mode": "pass_through",
+      "children": [
+        "n000002",
+        "n000003",
+        "n000004",
+        "n000005",
+        "n000008",
+        "n000012",
+        "n000014",
+        "n000016",
+        "n000019",
+        "n000022",
+        "n000023",
+        "n000026",
+        "n000032",
+        "n000034",
+        "n000037",
+        "n000038",
+        "n000040",
+        "n000043",
+        "n000044",
+        "n000045",
+        "n000046",
+        "n000047",
+        "n000049",
+        "n000050",
+        "n000054"
+      ],
+      "kind": "group",
+      "name": "Main #screen",
+      "opacity": 255,
+      "parent": null,
+      "visible": true
+    },
+    "n000002": {
+      "bbox": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "bg",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000003": {
+      "bbox": [
+        48,
+        48,
+        408,
+        268
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "面板 #9",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000004": {
+      "bbox": [
+        48,
+        300,
+        288,
+        420
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "十字九宫格 #9",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000005": {
+      "bbox": [
+        80,
+        303,
+        256,
+        391
+      ],
+      "blend_mode": "pass_through",
+      "children": [
+        "n000006",
+        "n000007"
+      ],
+      "kind": "group",
+      "name": "Header",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000006": {
+      "bbox": [
+        80,
+        303,
+        254,
+        345
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "type",
+      "name": "标题",
+      "opacity": 255,
+      "parent": "n000005",
+      "visible": true
+    },
+    "n000007": {
+      "bbox": [
+        80,
+        364,
+        256,
+        391
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "type",
+      "name": "副标题",
+      "opacity": 255,
+      "parent": "n000005",
+      "visible": true
+    },
+    "n000008": {
+      "bbox": [
+        80,
+        430,
+        300,
+        494
+      ],
+      "blend_mode": "pass_through",
+      "children": [
+        "n000009",
+        "n000010",
+        "n000011"
+      ],
+      "kind": "group",
+      "name": "主按钮 #btn",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000009": {
+      "bbox": [
+        80,
+        430,
+        300,
+        494
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "底图@up",
+      "opacity": 255,
+      "parent": "n000008",
+      "visible": true
+    },
+    "n000010": {
+      "bbox": [
+        136,
+        450,
+        188,
+        475
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "type",
+      "name": "文字 #slot=title",
+      "opacity": 255,
+      "parent": "n000008",
+      "visible": true
+    },
+    "n000011": {
+      "bbox": [
+        94,
+        446,
+        126,
+        478
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "图标 #slot=icon",
+      "opacity": 255,
+      "parent": "n000008",
+      "visible": true
+    },
+    "n000012": {
+      "bbox": [
+        80,
+        520,
+        300,
+        584
+      ],
+      "blend_mode": "pass_through",
+      "children": [
+        "n000013"
+      ],
+      "kind": "group",
+      "name": "无态按钮 #btn",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000013": {
+      "bbox": [
+        80,
+        520,
+        300,
+        584
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "底板",
+      "opacity": 255,
+      "parent": "n000012",
+      "visible": true
+    },
+    "n000014": {
+      "bbox": [
+        80,
+        610,
+        176,
+        654
+      ],
+      "blend_mode": "pass_through",
+      "children": [
+        "n000015"
+      ],
+      "kind": "group",
+      "name": "开关 #toggle",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000015": {
+      "bbox": [
+        80,
+        610,
+        176,
+        654
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "底图@up",
+      "opacity": 255,
+      "parent": "n000014",
+      "visible": true
+    },
+    "n000016": {
+      "bbox": [
+        80,
+        690,
+        380,
+        722
+      ],
+      "blend_mode": "pass_through",
+      "children": [
+        "n000017",
+        "n000018"
+      ],
+      "kind": "group",
+      "name": "滑条 #slider",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000017": {
+      "bbox": [
+        80,
+        700,
+        380,
+        712
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "轨道",
+      "opacity": 255,
+      "parent": "n000016",
+      "visible": true
+    },
+    "n000018": {
+      "bbox": [
+        160,
+        690,
+        184,
+        722
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "滑块",
+      "opacity": 255,
+      "parent": "n000016",
+      "visible": true
+    },
+    "n000019": {
+      "bbox": [
+        80,
+        760,
+        380,
+        808
+      ],
+      "blend_mode": "pass_through",
+      "children": [
+        "n000020",
+        "n000021"
+      ],
+      "kind": "group",
+      "name": "下拉 #combo",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000020": {
+      "bbox": [
+        80,
+        760,
+        380,
+        808
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "框",
+      "opacity": 255,
+      "parent": "n000019",
+      "visible": true
+    },
+    "n000021": {
+      "bbox": [
+        99,
+        773,
+        145,
+        795
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "type",
+      "name": "文字 #slot=title",
+      "opacity": 255,
+      "parent": "n000019",
+      "visible": true
+    },
+    "n000022": {
+      "bbox": [
+        80,
+        851,
+        169,
+        873
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "type",
+      "name": "输入框 #input",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000023": {
+      "bbox": [
+        420,
+        700,
+        820,
+        1080
+      ],
+      "blend_mode": "pass_through",
+      "children": [
+        "n000024",
+        "n000025"
+      ],
+      "kind": "group",
+      "name": "滚动 #scroll",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000024": {
+      "bbox": [
+        420,
+        700,
+        820,
+        900
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "内容",
+      "opacity": 255,
+      "parent": "n000023",
+      "visible": true
+    },
+    "n000025": {
+      "bbox": [
+        420,
+        960,
+        820,
+        1080
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "溢出行",
+      "opacity": 255,
+      "parent": "n000023",
+      "visible": true
+    },
+    "n000026": {
+      "bbox": [
+        880,
+        430,
+        1180,
+        552
+      ],
+      "blend_mode": "pass_through",
+      "children": [
+        "n000027",
+        "n000030",
+        "n000031"
+      ],
+      "kind": "group",
+      "name": "列表 #list",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000027": {
+      "bbox": [
+        880,
+        430,
+        1180,
+        486
+      ],
+      "blend_mode": "pass_through",
+      "children": [
+        "n000028",
+        "n000029"
+      ],
+      "kind": "group",
+      "name": "行模板 #item",
+      "opacity": 255,
+      "parent": "n000026",
+      "visible": true
+    },
+    "n000028": {
+      "bbox": [
+        880,
+        430,
+        1180,
+        486
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "底板",
+      "opacity": 255,
+      "parent": "n000027",
+      "visible": true
+    },
+    "n000029": {
+      "bbox": [
+        884,
+        434,
+        928,
+        478
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "行图 #slot=icon",
+      "opacity": 255,
+      "parent": "n000027",
+      "visible": true
+    },
+    "n000030": {
+      "bbox": [
+        880,
+        430,
+        1180,
+        486
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "行一",
+      "opacity": 255,
+      "parent": "n000026",
+      "visible": true
+    },
+    "n000031": {
+      "bbox": [
+        880,
+        496,
+        1180,
+        552
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "行二",
+      "opacity": 255,
+      "parent": "n000026",
+      "visible": true
+    },
+    "n000032": {
+      "bbox": [
+        880,
+        580,
+        1000,
+        700
+      ],
+      "blend_mode": "pass_through",
+      "children": [
+        "n000033"
+      ],
+      "kind": "group",
+      "name": "加载器 #loader",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000033": {
+      "bbox": [
+        880,
+        580,
+        1000,
+        700
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "占位",
+      "opacity": 255,
+      "parent": "n000032",
+      "visible": true
+    },
+    "n000034": {
+      "bbox": [
+        1040,
+        580,
+        1300,
+        700
+      ],
+      "blend_mode": "pass_through",
+      "children": [
+        "n000035",
+        "n000036"
+      ],
+      "kind": "group",
+      "name": "动画 #movie",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000035": {
+      "bbox": [
+        1040,
+        580,
+        1160,
+        700
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "帧一",
+      "opacity": 255,
+      "parent": "n000034",
+      "visible": true
+    },
+    "n000036": {
+      "bbox": [
+        1180,
+        580,
+        1300,
+        700
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "帧二",
+      "opacity": 255,
+      "parent": "n000034",
+      "visible": true
+    },
+    "n000037": {
+      "bbox": [
+        880,
+        760,
+        1080,
+        880
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "degraded": {
+        "reason": "fill_layer",
+        "source_kind": "solidcolorfill"
+      },
+      "kind": "pixel",
+      "name": "矢量形状",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000038": {
+      "bbox": [
+        1300,
+        430,
+        1500,
+        530
+      ],
+      "blend_mode": "pass_through",
+      "children": [
+        "n000039"
+      ],
+      "kind": "group",
+      "name": "内层库 #lib",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000039": {
+      "bbox": [
+        1300,
+        430,
+        1500,
+        530
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "内层内容",
+      "opacity": 255,
+      "parent": "n000038",
+      "visible": true
+    },
+    "n000040": {
+      "bbox": [
+        1300,
+        570,
+        1520,
+        690
+      ],
+      "blend_mode": "pass_through",
+      "children": [
+        "n000041",
+        "n000042"
+      ],
+      "kind": "group",
+      "name": "组件组 #comp",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000041": {
+      "bbox": [
+        1300,
+        570,
+        1520,
+        690
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "组件底图",
+      "opacity": 255,
+      "parent": "n000040",
+      "visible": true
+    },
+    "n000042": {
+      "bbox": [
+        1320,
+        621,
+        1365,
+        643
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "type",
+      "name": "组件文字",
+      "opacity": 255,
+      "parent": "n000040",
+      "visible": true
+    },
+    "n000043": {
+      "bbox": [
+        1300,
+        730,
+        1420,
+        790
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "错标记 #bnt",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000044": {
+      "bbox": [
+        1300,
+        810,
+        1420,
+        870
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "重复 #keep #keep",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000045": {
+      "bbox": [
+        1540,
+        430,
+        1800,
+        590
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "degraded": {
+        "reason": "smart_object",
+        "source_kind": "smartobject"
+      },
+      "kind": "pixel",
+      "name": "卡片源",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000046": {
+      "bbox": [
+        1540,
+        430,
+        1800,
+        590
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "degraded": {
+        "reason": "smart_object",
+        "source_kind": "smartobject"
+      },
+      "kind": "pixel",
+      "name": "卡片源",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000047": {
+      "bbox": [
+        560,
+        990,
+        780,
+        1054
+      ],
+      "blend_mode": "pass_through",
+      "children": [
+        "n000048"
+      ],
+      "kind": "group",
+      "name": "两态按钮 #btn",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000048": {
+      "bbox": [
+        560,
+        990,
+        780,
+        1054
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "底图@up",
+      "opacity": 255,
+      "parent": "n000047",
+      "visible": true
+    },
+    "n000049": {
+      "bbox": [
+        420,
+        990,
+        540,
+        1050
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "停靠角 #pin=1,0,1,0",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000050": {
+      "bbox": [
+        1560,
+        760,
+        1720,
+        808
+      ],
+      "blend_mode": "pass_through",
+      "children": [
+        "n000051",
+        "n000052",
+        "n000053"
+      ],
+      "kind": "group",
+      "name": "危险按钮 #btn",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000051": {
+      "bbox": [
+        1560,
+        760,
+        1720,
+        808
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "底图@up",
+      "opacity": 255,
+      "parent": "n000050",
+      "visible": true
+    },
+    "n000052": {
+      "bbox": [
+        1579,
+        773,
+        1625,
+        795
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "type",
+      "name": "文字 #slot=title",
+      "opacity": 255,
+      "parent": "n000050",
+      "visible": true
+    },
+    "n000053": {
+      "bbox": [
+        1579,
+        773,
+        1625,
+        795
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "type",
+      "name": "覆盖文案 #override=title",
+      "opacity": 255,
+      "parent": "n000050",
+      "visible": true
+    },
+    "n000054": {
+      "bbox": [
+        1560,
+        640,
+        1740,
+        696
+      ],
+      "blend_mode": "pass_through",
+      "children": [
+        "n000055",
+        "n000056",
+        "n000057",
+        "n000058"
+      ],
+      "kind": "group",
+      "name": "图标按钮引用 #btn",
+      "opacity": 255,
+      "parent": "n000001",
+      "visible": true
+    },
+    "n000055": {
+      "bbox": [
+        1560,
+        640,
+        1740,
+        696
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "底图@up",
+      "opacity": 255,
+      "parent": "n000054",
+      "visible": true
+    },
+    "n000056": {
+      "bbox": [
+        1603,
+        656,
+        1653,
+        679
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "type",
+      "name": "文字 #slot=title",
+      "opacity": 255,
+      "parent": "n000054",
+      "visible": true
+    },
+    "n000057": {
+      "bbox": [
+        1568,
+        652,
+        1600,
+        684
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "图标 #slot=icon",
+      "opacity": 255,
+      "parent": "n000054",
+      "visible": true
+    },
+    "n000058": {
+      "bbox": [
+        1580,
+        651,
+        1628,
+        675
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "type",
+      "name": "覆盖文案 #override=title",
+      "opacity": 255,
+      "parent": "n000054",
+      "visible": true
+    },
+    "n000059": {
+      "bbox": [
+        0,
+        0,
+        240,
+        140
+      ],
+      "blend_mode": "pass_through",
+      "children": [
+        "n000060",
+        "n000064",
+        "n000067"
+      ],
+      "kind": "group",
+      "name": "Common #lib",
+      "opacity": 255,
+      "parent": null,
+      "visible": true
+    },
+    "n000060": {
+      "bbox": [
+        0,
+        0,
+        180,
+        56
+      ],
+      "blend_mode": "pass_through",
+      "children": [
+        "n000061",
+        "n000062",
+        "n000063"
+      ],
+      "kind": "group",
+      "name": "图标按钮 #btn",
+      "opacity": 255,
+      "parent": "n000059",
+      "visible": true
+    },
+    "n000061": {
+      "bbox": [
+        0,
+        0,
+        180,
+        56
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "底图@up",
+      "opacity": 255,
+      "parent": "n000060",
+      "visible": true
+    },
+    "n000062": {
+      "bbox": [
+        43,
+        16,
+        93,
+        39
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "type",
+      "name": "文字 #slot=title",
+      "opacity": 255,
+      "parent": "n000060",
+      "visible": true
+    },
+    "n000063": {
+      "bbox": [
+        8,
+        12,
+        40,
+        44
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "图标 #slot=icon",
+      "opacity": 255,
+      "parent": "n000060",
+      "visible": true
+    },
+    "n000064": {
+      "bbox": [
+        0,
+        0,
+        240,
+        140
+      ],
+      "blend_mode": "pass_through",
+      "children": [
+        "n000065",
+        "n000066"
+      ],
+      "kind": "group",
+      "name": "卡片",
+      "opacity": 255,
+      "parent": "n000059",
+      "visible": true
+    },
+    "n000065": {
+      "bbox": [
+        0,
+        0,
+        240,
+        140
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "卡底",
+      "opacity": 255,
+      "parent": "n000064",
+      "visible": true
+    },
+    "n000066": {
+      "bbox": [
+        19,
+        40,
+        69,
+        63
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "type",
+      "name": "卡标题",
+      "opacity": 255,
+      "parent": "n000064",
+      "visible": true
+    },
+    "n000067": {
+      "bbox": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "纯图",
+      "opacity": 255,
+      "parent": "n000059",
+      "visible": true
+    },
+    "n000068": {
+      "bbox": [
+        0,
+        0,
+        640,
+        400
+      ],
+      "blend_mode": "pass_through",
+      "children": [
+        "n000069",
+        "n000070",
+        "n000071"
+      ],
+      "kind": "group",
+      "name": "Popup #screen",
+      "opacity": 255,
+      "parent": null,
+      "visible": true
+    },
+    "n000069": {
+      "bbox": [
+        0,
+        0,
+        640,
+        400
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "弹窗底",
+      "opacity": 255,
+      "parent": "n000068",
+      "visible": true
+    },
+    "n000070": {
+      "bbox": [
+        40,
+        43,
+        103,
+        74
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "type",
+      "name": "弹窗标题",
+      "opacity": 255,
+      "parent": "n000068",
+      "visible": true
+    },
+    "n000071": {
+      "bbox": [
+        580,
+        30,
+        612,
+        62
+      ],
+      "blend_mode": "pass_through",
+      "children": [
+        "n000072"
+      ],
+      "kind": "group",
+      "name": "关闭按钮",
+      "opacity": 255,
+      "parent": "n000068",
+      "visible": true
+    },
+    "n000072": {
+      "bbox": [
+        580,
+        30,
+        612,
+        62
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "pixel",
+      "name": "叉",
+      "opacity": 255,
+      "parent": "n000071",
+      "visible": true
+    },
+    "n000073": {
+      "bbox": [
+        39,
+        1002,
+        361,
+        1024
+      ],
+      "blend_mode": "pass_through",
+      "children": [
+        "n000074"
+      ],
+      "kind": "group",
+      "name": "临时参考",
+      "opacity": 255,
+      "parent": null,
+      "visible": true
+    },
+    "n000074": {
+      "bbox": [
+        39,
+        1002,
+        361,
+        1024
+      ],
+      "blend_mode": "normal",
+      "children": [],
+      "kind": "type",
+      "name": "备注",
+      "opacity": 255,
+      "parent": "n000073",
+      "visible": true
+    }
+  },
+  "root": [
+    "n000000",
+    "n000001",
+    "n000059",
+    "n000068",
+    "n000073"
+  ],
+  "schema": "psd2ui.layers/1"
+}

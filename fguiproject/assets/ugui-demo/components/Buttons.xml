@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="451,120">
+  <displayList>
+    <component id="n000003" name="BlackBt_tmpbtn" src="n000003" xy="270,0" size="181,51"/>
+    <component id="n000006" name="BlueBt_btn" src="n000006" xy="0,3" size="181,51"/>
+    <component id="n000009" name="RefBlueBt_btn" src="n000009" xy="131,69" size="181,51"/>
+  </displayList>
+</component>

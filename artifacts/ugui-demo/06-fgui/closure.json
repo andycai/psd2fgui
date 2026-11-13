@@ -1,0 +1,7 @@
+{
+  "editor_version": "6.1.4",
+  "notes": "FairyGUI Editor cannot be driven unattended, so schema closure is a human step: build the sample package with pyproject/scripts/fgui_minimal_closure.py, open the project it prints in the editor, confirm that no parse failure or missing resource is reported, then set verified to true and record what was observed. False means the closure has not been confirmed yet.",
+  "sample_path": "fguiproject/assets/minimal",
+  "schema": "psd2ui.fgui-closure/1",
+  "verified": false
+}

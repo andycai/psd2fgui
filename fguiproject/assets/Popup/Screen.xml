@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="640,400">
+  <displayList>
+    <image id="zn7m6qok" name="弹窗底" src="r8044b77f" xy="0,0" size="640,400"/>
+    <text id="hffogjfo" name="弹窗标题" xy="40,43" size="63,31" font="Hiragino Sans GB" fontSize="32" color="#ffffff" vAlign="middle" autoSize="none" singleLine="true" text="提示"/>
+    <image id="648y5xzp" name="叉" src="r29b55abe" xy="580,30" size="32,32"/>
+  </displayList>
+</component>

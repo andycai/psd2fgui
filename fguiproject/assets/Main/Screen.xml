@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1920,1080">
+  <displayList>
+    <image id="hujp9vap" name="bg" src="r89fdf22f" xy="0,0" size="1920,1080"/>
+    <image id="qfanup1c" name="面板 #9" src="rb9187544" xy="48,48" size="360,220"/>
+    <image id="gqdt7m8j" name="十字九宫格 #9" src="r04df40bd" xy="48,300" size="240,120"/>
+    <text id="dxqd0ovn" name="标题" xy="80,303" size="174,42" font="Hiragino Sans GB" fontSize="44" color="#ffffff" vAlign="middle" autoSize="none" singleLine="true" text="界面示例"/>
+    <text id="5mjgpj8r" name="副标题" xy="80,364" size="176,27" font="Hiragino Sans GB" fontSize="24" color="#9fb0c8" vAlign="middle" autoSize="none" singleLine="true" text="uiir 到 FairyGUI"/>
+    <component id="48lliky2" name="主按钮" src="48lliky2" xy="80,430" size="220,64">
+      <Button title="开始" icon="ui://eb814be3rc8a15d74"/>
+    </component>
+    <component id="usq10z6o" name="无态按钮" src="usq10z6o" xy="80,520" size="220,64"/>
+    <component id="sbeo8yoq" name="开关" src="sbeo8yoq" xy="80,610" size="96,44">
+      <Button checked="true"/>
+    </component>
+    <component id="fj1uvwhd" name="滑条" src="fj1uvwhd" xy="80,690" size="300,32"/>
+    <component id="gae9eark" name="下拉" src="gae9eark" xy="80,760" size="300,48"/>
+    <component id="lavz6os2" name="输入框" src="lavz6os2" xy="80,851" size="89,22"/>
+    <component id="9nuziqia" name="滚动" src="9nuziqia" xy="420,700" size="400,380"/>
+    <list id="84ius17m" name="列表" xy="880,430" size="300,122" overflow="scroll" defaultItem="ui://eb814be33lckok9a">
+      <item icon="ui://eb814be3r4d042ccc"/>
+      <item icon="ui://eb814be3r3a79e406"/>
+    </list>
+    <component id="iy748zyl" name="加载器" src="iy748zyl" xy="880,580" size="120,120"/>
+    <jta id="bcb2izhi" name="动画" src="bcb2izhi" xy="1040,580" size="260,120"/>
+    <image id="a9wh4jh6" name="隐藏提示" src="rf9e95294" xy="880,900" size="200,60" visible="false"/>
+    <image id="n8l2lmph" name="页签" src="r28e873c7" xy="1120,900" size="120,60" visible="false"/>
+    <image id="8jjhjrbf" name="内层内容" src="r7d8952a2" xy="1300,430" size="200,100"/>
+    <component id="bkeqaf6o" name="组件组" src="bkeqaf6o" xy="1300,570" size="220,120"/>
+    <image id="kc6x8qo8" name="错标记 #bnt" src="rf7981e68" xy="1300,730" size="120,60"/>
+    <image id="6h8r4kcq" name="重复" src="rf7981e68" xy="1300,810" size="120,60"/>
+    <component id="834urxc7" name="卡片源" src="u6x3ml1e" xy="1540,430" size="260,160"/>
+    <component id="7evx6zxt" name="卡片源2" src="u6x3ml1e" xy="1540,430" size="260,160"/>
+    <component id="tb3uriro" name="两态按钮" src="tb3uriro" xy="560,990" size="220,64"/>
+    <image id="d29aky2h" name="停靠角" src="rf7981e68" xy="420,990" size="120,60"/>
+    <component id="nwxqke9x" name="危险按钮" src="kk4dccle" fileName="components/kk4dccle.xml" pkg="e12af927" xy="1560,760" size="160,48">
+      <Button title="删除"/>
+    </component>
+    <component id="yv0zyeg2" name="图标按钮引用" src="7tf7bgmv" fileName="components/7tf7bgmv.xml" pkg="309955e0" xy="1560,640" size="180,56">
+      <Button title="复制"/>
+    </component>
+  </displayList>
+</component>

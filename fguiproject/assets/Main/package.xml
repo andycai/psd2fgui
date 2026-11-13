@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<packageDescription id="eb814be3">
+  <resources>
+    <component id="3lckok9a" name="3lckok9a.xml" path="/components/"/>
+    <component id="48lliky2" name="48lliky2.xml" path="/components/"/>
+    <component id="9nuziqia" name="9nuziqia.xml" path="/components/"/>
+    <component id="bkeqaf6o" name="bkeqaf6o.xml" path="/components/"/>
+    <component id="c5qsieyr" name="Screen.xml" path="/" exported="true"/>
+    <component id="fj1uvwhd" name="fj1uvwhd.xml" path="/components/"/>
+    <component id="gae9eark" name="gae9eark.xml" path="/components/"/>
+    <component id="iy748zyl" name="iy748zyl.xml" path="/components/"/>
+    <component id="lavz6os2" name="lavz6os2.xml" path="/components/"/>
+    <component id="sbeo8yoq" name="sbeo8yoq.xml" path="/components/"/>
+    <component id="tb3uriro" name="tb3uriro.xml" path="/components/"/>
+    <component id="u6x3ml1e" name="u6x3ml1e.xml" path="/components/"/>
+    <component id="usq10z6o" name="usq10z6o.xml" path="/components/"/>
+    <image id="r04df40bd" name="r04df40bd.png" path="/images/" scale="9grid" scale9grid="12,12,216,96"/>
+    <image id="r26cdc7ec" name="r26cdc7ec.png" path="/images/"/>
+    <image id="r28e873c7" name="r28e873c7.png" path="/images/"/>
+    <image id="r2f79ed72" name="r2f79ed72.png" path="/images/"/>
+    <image id="r3160a378" name="r3160a378.png" path="/images/"/>
+    <image id="r3a79e406" name="r3a79e406.png" path="/images/"/>
+    <image id="r44b11013" name="r44b11013.png" path="/images/"/>
+    <image id="r44cc6714" name="r44cc6714.png" path="/images/"/>
+    <image id="r4d042ccc" name="r4d042ccc.png" path="/images/"/>
+    <image id="r63c59c20" name="r63c59c20.png" path="/images/"/>
+    <image id="r7d8952a2" name="r7d8952a2.png" path="/images/"/>
+    <image id="r8506aeb9" name="r8506aeb9.png" path="/images/"/>
+    <image id="r89fdf22f" name="r89fdf22f.png" path="/images/"/>
+    <image id="r8abd6763" name="r8abd6763.png" path="/images/"/>
+    <image id="r9064304f" name="r9064304f.png" path="/images/"/>
+    <image id="rac561a12" name="rac561a12.png" path="/images/"/>
+    <image id="rb4261c4b" name="rb4261c4b.png" path="/images/"/>
+    <image id="rb4f03368" name="rb4f03368.png" path="/images/"/>
+    <image id="rb5e1de31" name="rb5e1de31.png" path="/images/"/>
+    <image id="rb9187544" name="rb9187544.png" path="/images/" scale="9grid" scale9grid="12,12,336,196"/>
+    <image id="rc10aed66" name="rc10aed66.png" path="/images/"/>
+    <image id="rc8a15d74" name="rc8a15d74.png" path="/images/"/>
+    <image id="rc9ae6703" name="rc9ae6703.png" path="/images/"/>
+    <image id="rcaf3a68c" name="rcaf3a68c.png" path="/images/"/>
+    <image id="rd33e3f20" name="rd33e3f20.png" path="/images/"/>
+    <image id="rdaadb149" name="rdaadb149.png" path="/images/"/>
+    <image id="rdd6946c1" name="rdd6946c1.png" path="/images/"/>
+    <image id="rdfd6eac9" name="rdfd6eac9.png" path="/images/"/>
+    <image id="re62042cf" name="re62042cf.png" path="/images/"/>
+    <image id="rf7981e68" name="rf7981e68.png" path="/images/"/>
+    <image id="rf9e95294" name="rf9e95294.png" path="/images/"/>
+    <movieclip id="bcb2izhi" name="bcb2izhi.jta" path="/images/"/>
+  </resources>
+  <publish name="Main"/>
+</packageDescription>

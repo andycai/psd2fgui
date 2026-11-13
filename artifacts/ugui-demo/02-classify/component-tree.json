@@ -1,0 +1,1364 @@
+{
+  "canvas": {
+    "height": 1334,
+    "scale": 2,
+    "width": 750
+  },
+  "mode": "auto",
+  "nodes": {
+    "n000000": {
+      "bbox": [
+        0,
+        0,
+        750,
+        1334
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "BgColor.fillcolor",
+      "name": "BgColor_fillcolor",
+      "type": "image"
+    },
+    "n000001": {
+      "bbox": [
+        612,
+        604,
+        743,
+        735
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "CircleFilled.filled",
+      "name": "CircleFilled_filled",
+      "type": "image"
+    },
+    "n000002": {
+      "bbox": [
+        149,
+        1183,
+        600,
+        1303
+      ],
+      "children": [
+        "n000003",
+        "n000006",
+        "n000009"
+      ],
+      "confidence": 0.6,
+      "degraded": true,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 0.6
+        }
+      ],
+      "layer": "Buttons",
+      "name": "Buttons",
+      "type": "container"
+    },
+    "n000003": {
+      "bbox": [
+        419,
+        1183,
+        600,
+        1234
+      ],
+      "children": [
+        "n000004",
+        "n000005"
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 1.0
+        },
+        {
+          "feature": "child_text_count",
+          "value": 1,
+          "weight": 1.0
+        },
+        {
+          "feature": "child_image_count",
+          "value": 1,
+          "weight": 1.0
+        },
+        {
+          "feature": "aspect_ratio",
+          "value": 3.549,
+          "weight": 1.0
+        }
+      ],
+      "layer": "BlackBt.tmpbtn",
+      "name": "BlackBt_tmpbtn",
+      "type": "button"
+    },
+    "n000004": {
+      "bbox": [
+        419,
+        1183,
+        600,
+        1234
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "ButtonBlack",
+      "name": "ButtonBlack",
+      "type": "image"
+    },
+    "n000005": {
+      "bbox": [
+        426,
+        1197,
+        590,
+        1223
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "TMPButton",
+      "name": "TMPButton",
+      "type": "label"
+    },
+    "n000006": {
+      "bbox": [
+        149,
+        1186,
+        330,
+        1237
+      ],
+      "children": [
+        "n000007",
+        "n000008"
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 1.0
+        },
+        {
+          "feature": "child_text_count",
+          "value": 1,
+          "weight": 1.0
+        },
+        {
+          "feature": "child_image_count",
+          "value": 1,
+          "weight": 1.0
+        },
+        {
+          "feature": "aspect_ratio",
+          "value": 3.549,
+          "weight": 1.0
+        }
+      ],
+      "layer": "BlueBt.btn",
+      "name": "BlueBt_btn",
+      "type": "button"
+    },
+    "n000007": {
+      "bbox": [
+        149,
+        1186,
+        330,
+        1237
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "ButtonBule",
+      "name": "ButtonBule",
+      "type": "image"
+    },
+    "n000008": {
+      "bbox": [
+        194,
+        1201,
+        290,
+        1227
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "ButtonTxt",
+      "name": "ButtonTxt",
+      "type": "label"
+    },
+    "n000009": {
+      "bbox": [
+        280,
+        1252,
+        461,
+        1303
+      ],
+      "children": [
+        "n000010",
+        "n000011"
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 1.0
+        },
+        {
+          "feature": "child_text_count",
+          "value": 1,
+          "weight": 1.0
+        },
+        {
+          "feature": "child_image_count",
+          "value": 1,
+          "weight": 1.0
+        },
+        {
+          "feature": "aspect_ratio",
+          "value": 3.549,
+          "weight": 1.0
+        }
+      ],
+      "layer": "RefBlueBt.btn",
+      "name": "RefBlueBt_btn",
+      "type": "button"
+    },
+    "n000010": {
+      "bbox": [
+        280,
+        1252,
+        461,
+        1303
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "ref ButtonBule",
+      "name": "ref_ButtonBule",
+      "type": "image"
+    },
+    "n000011": {
+      "bbox": [
+        325,
+        1267,
+        421,
+        1293
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "ButtonTxt",
+      "name": "ButtonTxt_2",
+      "type": "label"
+    },
+    "n000012": {
+      "bbox": [
+        149,
+        394,
+        600,
+        735
+      ],
+      "children": [
+        "n000013",
+        "n000014",
+        "n000015",
+        "n000016"
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 1.0
+        },
+        {
+          "feature": "child_text_count",
+          "value": 1,
+          "weight": 1.0
+        },
+        {
+          "feature": "child_image_count",
+          "value": 3,
+          "weight": 1.0
+        },
+        {
+          "feature": "aspect_ratio",
+          "value": 1.3226,
+          "weight": 1.0
+        }
+      ],
+      "layer": "ScrollView.sv",
+      "name": "ScrollView_sv",
+      "type": "scrollview"
+    },
+    "n000013": {
+      "bbox": [
+        149,
+        394,
+        599,
+        735
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "Panel.bg",
+      "name": "Panel_bg",
+      "type": "image"
+    },
+    "n000014": {
+      "bbox": [
+        570,
+        394,
+        600,
+        735
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "ref VbarBG.vbarbg",
+      "name": "ref_VbarBG_vbarbg",
+      "type": "image"
+    },
+    "n000015": {
+      "bbox": [
+        570,
+        394,
+        600,
+        424
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "ref VbarFill.vbar",
+      "name": "ref_VbarFill_vbar",
+      "type": "image"
+    },
+    "n000016": {
+      "bbox": [
+        187,
+        526,
+        539,
+        588
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "Scroll View Title",
+      "name": "Scroll_View_Title",
+      "type": "label"
+    },
+    "n000017": {
+      "bbox": [
+        148,
+        1103,
+        602,
+        1164
+      ],
+      "children": [
+        "n000018",
+        "n000019",
+        "n000020"
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 1.0
+        },
+        {
+          "feature": "child_text_count",
+          "value": 1,
+          "weight": 1.0
+        },
+        {
+          "feature": "child_image_count",
+          "value": 2,
+          "weight": 1.0
+        },
+        {
+          "feature": "child_count",
+          "value": 3,
+          "weight": 1.0
+        },
+        {
+          "feature": "aspect_ratio",
+          "value": 7.4426,
+          "weight": 1.0
+        }
+      ],
+      "layer": "Slider.sld",
+      "name": "Slider_sld",
+      "type": "slider"
+    },
+    "n000018": {
+      "bbox": [
+        148,
+        1140,
+        602,
+        1164
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "SliderBg",
+      "name": "SliderBg",
+      "type": "image"
+    },
+    "n000019": {
+      "bbox": [
+        150,
+        1142,
+        180,
+        1162
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "SliderFill.fill",
+      "name": "SliderFill_fill",
+      "type": "image"
+    },
+    "n000020": {
+      "bbox": [
+        310,
+        1103,
+        391,
+        1130
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "SliderTitle.tmptxt",
+      "name": "SliderTitle_tmptxt",
+      "type": "label"
+    },
+    "n000021": {
+      "bbox": [
+        374,
+        242,
+        600,
+        297
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "Gradient.tmptxt",
+      "name": "Gradient_tmptxt",
+      "type": "label"
+    },
+    "n000022": {
+      "bbox": [
+        120,
+        242,
+        248,
+        297
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "Glow.tmptxt",
+      "name": "Glow_tmptxt",
+      "type": "label"
+    },
+    "n000023": {
+      "bbox": [
+        454,
+        183,
+        597,
+        237
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "Bevel.tmptxt",
+      "name": "Bevel_tmptxt",
+      "type": "label"
+    },
+    "n000024": {
+      "bbox": [
+        120,
+        176,
+        388,
+        231
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "InnerGlow.tmptxt",
+      "name": "InnerGlow_tmptxt",
+      "type": "label"
+    },
+    "n000025": {
+      "bbox": [
+        119,
+        108,
+        328,
+        163
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "Shadow",
+      "name": "Shadow",
+      "type": "label"
+    },
+    "n000026": {
+      "bbox": [
+        412,
+        109,
+        598,
+        164
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "Outline",
+      "name": "Outline",
+      "type": "label"
+    },
+    "n000027": {
+      "bbox": [
+        117,
+        14,
+        608,
+        96
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "Logo.img",
+      "name": "Logo_img",
+      "type": "image"
+    },
+    "n000028": {
+      "bbox": [
+        216,
+        310,
+        459,
+        386
+      ],
+      "children": [
+        "n000029",
+        "n000030",
+        "n000031"
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 1.0
+        },
+        {
+          "feature": "child_text_count",
+          "value": 1,
+          "weight": 1.0
+        },
+        {
+          "feature": "child_image_count",
+          "value": 2,
+          "weight": 1.0
+        },
+        {
+          "feature": "aspect_ratio",
+          "value": 3.1974,
+          "weight": 1.0
+        },
+        {
+          "feature": "area_ratio",
+          "value": 0.0185,
+          "weight": 1.0
+        }
+      ],
+      "layer": "Toggle.tg",
+      "name": "Toggle_tg",
+      "type": "toggle"
+    },
+    "n000029": {
+      "bbox": [
+        216,
+        310,
+        292,
+        386
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "ToggleBg.bg",
+      "name": "ToggleBg_bg",
+      "type": "image"
+    },
+    "n000030": {
+      "bbox": [
+        232,
+        319,
+        273,
+        380
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "Mark.img.mark",
+      "name": "Mark_img_mark",
+      "type": "image"
+    },
+    "n000031": {
+      "bbox": [
+        303,
+        328,
+        459,
+        380
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "ToggleLabel.label",
+      "name": "ToggleLabel_label",
+      "type": "label"
+    },
+    "n000032": {
+      "bbox": [
+        148,
+        755,
+        600,
+        815
+      ],
+      "children": [
+        "n000033",
+        "n000034",
+        "n000035"
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 1.0
+        },
+        {
+          "feature": "child_text_count",
+          "value": 2,
+          "weight": 1.0
+        },
+        {
+          "feature": "child_image_count",
+          "value": 1,
+          "weight": 1.0
+        },
+        {
+          "feature": "child_count",
+          "value": 3,
+          "weight": 1.0
+        },
+        {
+          "feature": "aspect_ratio",
+          "value": 7.5333,
+          "weight": 1.0
+        }
+      ],
+      "layer": "InputField.ipt",
+      "name": "InputField_ipt",
+      "type": "input"
+    },
+    "n000033": {
+      "bbox": [
+        148,
+        755,
+        600,
+        815
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "Input.bg",
+      "name": "Input_bg",
+      "type": "image"
+    },
+    "n000034": {
+      "bbox": [
+        166,
+        772,
+        329,
+        804
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "Placeholder.tips",
+      "name": "Placeholder_tips",
+      "type": "label"
+    },
+    "n000035": {
+      "bbox": [
+        169,
+        773,
+        245,
+        800
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "Label.iptlb",
+      "name": "Label_iptlb",
+      "type": "label"
+    },
+    "n000036": {
+      "bbox": [
+        148,
+        832,
+        600,
+        1092
+      ],
+      "children": [
+        "n000037",
+        "n000038",
+        "n000039",
+        "n000040",
+        "n000044"
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 1.0
+        },
+        {
+          "feature": "child_image_count",
+          "value": 7,
+          "weight": 1.0
+        },
+        {
+          "feature": "child_count",
+          "value": 5,
+          "weight": 1.0
+        }
+      ],
+      "layer": "Dropdown.dpd",
+      "name": "Dropdown_dpd",
+      "type": "dropdown"
+    },
+    "n000037": {
+      "bbox": [
+        148,
+        832,
+        600,
+        892
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "DropdownBg.bg",
+      "name": "DropdownBg_bg",
+      "type": "image"
+    },
+    "n000038": {
+      "bbox": [
+        168,
+        845,
+        339,
+        882
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "DropdownLabel.label",
+      "name": "DropdownLabel_label",
+      "type": "label"
+    },
+    "n000039": {
+      "bbox": [
+        553,
+        843,
+        584,
+        888
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "Arrow.img.dpdicon",
+      "name": "Arrow_img_dpdicon",
+      "type": "image"
+    },
+    "n000040": {
+      "bbox": [
+        148,
+        892,
+        600,
+        1092
+      ],
+      "children": [
+        "n000041",
+        "n000042",
+        "n000043"
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 1.0
+        },
+        {
+          "feature": "child_text_count",
+          "value": 0,
+          "weight": 1.0
+        },
+        {
+          "feature": "child_image_count",
+          "value": 3,
+          "weight": 1.0
+        },
+        {
+          "feature": "aspect_ratio",
+          "value": 2.26,
+          "weight": 1.0
+        }
+      ],
+      "layer": "DropdownListView.sv",
+      "name": "DropdownListView_sv",
+      "type": "scrollview"
+    },
+    "n000041": {
+      "bbox": [
+        148,
+        892,
+        600,
+        1092
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "list.bg",
+      "name": "list_bg",
+      "type": "image"
+    },
+    "n000042": {
+      "bbox": [
+        580,
+        892,
+        600,
+        1092
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "ref VbarBG.vbarbg",
+      "name": "ref_VbarBG_vbarbg_2",
+      "type": "image"
+    },
+    "n000043": {
+      "bbox": [
+        580,
+        892,
+        600,
+        912
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "VbarFill.vbar",
+      "name": "VbarFill_vbar",
+      "type": "image"
+    },
+    "n000044": {
+      "bbox": [
+        163,
+        909,
+        474,
+        954
+      ],
+      "children": [
+        "n000045",
+        "n000046",
+        "n000047"
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 1.0
+        },
+        {
+          "feature": "child_text_count",
+          "value": 1,
+          "weight": 1.0
+        },
+        {
+          "feature": "child_image_count",
+          "value": 2,
+          "weight": 1.0
+        },
+        {
+          "feature": "aspect_ratio",
+          "value": 6.9111,
+          "weight": 1.0
+        },
+        {
+          "feature": "area_ratio",
+          "value": 0.014,
+          "weight": 1.0
+        }
+      ],
+      "layer": "DropdownItem.tg",
+      "name": "DropdownItem_tg",
+      "type": "checkbox"
+    },
+    "n000045": {
+      "bbox": [
+        163,
+        909,
+        208,
+        954
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "ToggleBg.bg",
+      "name": "ToggleBg_bg_2",
+      "type": "image"
+    },
+    "n000046": {
+      "bbox": [
+        168,
+        919,
+        201,
+        950
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "Mark.img.mark",
+      "name": "Mark_img_mark_2",
+      "type": "image"
+    },
+    "n000047": {
+      "bbox": [
+        227,
+        916,
+        474,
+        953
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "type",
+          "weight": 0.6
+        }
+      ],
+      "layer": "ToggleLabel.label",
+      "name": "ToggleLabel_label_2",
+      "type": "label"
+    },
+    "n000048": {
+      "bbox": [
+        666,
+        864,
+        686,
+        884
+      ],
+      "children": [
+        "n000049"
+      ],
+      "confidence": 0.6,
+      "degraded": true,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "group",
+          "weight": 0.6
+        }
+      ],
+      "layer": "Common",
+      "name": "Common",
+      "type": "container"
+    },
+    "n000049": {
+      "bbox": [
+        666,
+        864,
+        686,
+        884
+      ],
+      "children": [],
+      "confidence": 0.6,
+      "degraded": false,
+      "derived": false,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "pixel",
+          "weight": 0.6
+        }
+      ],
+      "layer": "VbarBG.sliced",
+      "name": "VbarBG_sliced",
+      "type": "image"
+    },
+    "screen": {
+      "bbox": [
+        0,
+        0,
+        750,
+        1334
+      ],
+      "children": [
+        "n000000",
+        "n000001",
+        "n000002",
+        "n000012",
+        "n000017",
+        "n000021",
+        "n000022",
+        "n000023",
+        "n000024",
+        "n000025",
+        "n000026",
+        "n000027",
+        "n000028",
+        "n000032",
+        "n000036",
+        "n000048"
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "derived": true,
+      "evidence": [
+        {
+          "feature": "kind",
+          "value": "canvas",
+          "weight": 1.0
+        }
+      ],
+      "layer": "",
+      "name": "Screen",
+      "type": "container"
+    }
+  },
+  "root": [
+    "screen"
+  ],
+  "schema": "psd2ui.component-tree/3"
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="451,341" overflow="scroll">
+  <displayList>
+    <image id="n000013" name="Panel_bg" src="r5adbf950" xy="0,0" size="450,341"/>
+    <image id="n000014" name="ref_VbarBG_vbarbg" src="r56c8ebbe" xy="421,0" size="30,341"/>
+    <image id="n000015" name="ref_VbarFill_vbar" src="r51a21db8" xy="421,0" size="30,30"/>
+    <text id="n000016" name="Scroll_View_Title" xy="38,132" size="352,62" font="Helvetica" fontSize="75" color="#000000" align="center" vAlign="middle" alpha="0.30" autoSize="none" singleLine="true" text="Scroll View"/>
+  </displayList>
+</component>

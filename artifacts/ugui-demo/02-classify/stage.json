@@ -1,0 +1,25 @@
+{
+  "artifacts": [
+    {
+      "path": "02-classify/classification.json",
+      "sha256": "560e9e6f0ea4c0cc5c9aa121a34f0053efe0ba2c8ccaec053b4e7a441c8769b2"
+    },
+    {
+      "path": "02-classify/component-tree.json",
+      "sha256": "bae32d7e091fd7c2931118b415a126e5e54b091e53e1b2d3ab85055f5342dfcb"
+    },
+    {
+      "path": "02-classify/unknown-components.json",
+      "sha256": "edda3b6dff62b6677a9f254353e93583a44ece753712fed5eeed643416f28da9"
+    }
+  ],
+  "degraded_nodes": [],
+  "input": {
+    "path": "art/screens/ugui-demo.psd",
+    "sha256": "a989ff10ea5b4390fcd3bfdb565ddd139ab3b9f0a721b8a5e8053a4f27ac3f08"
+  },
+  "missing_fonts": [],
+  "skipped_hidden": [],
+  "stage": "02-classify",
+  "status": "ok"
+}

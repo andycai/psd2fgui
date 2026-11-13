@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="181,51" extention="Button">
+  <displayList>
+    <image id="n000004" name="ButtonBlack" src="rec29b1d8" xy="0,0" size="181,51">
+      <relation target="" sidePair="width-width,height-height"/>
+    </image>
+    <text id="n000005" name="TMPButton" xy="7,14" size="164,26" font="Helvetica" fontSize="33" color="#000000" align="center" vAlign="middle" autoSize="none" singleLine="true" text="TMPButton"/>
+  </displayList>
+  <Button/>
+</component>

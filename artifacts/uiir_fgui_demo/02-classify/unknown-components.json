@@ -1,0 +1,125 @@
+{
+  "entries": [
+    {
+      "best_guess": "container",
+      "confidence": 0.6,
+      "degraded_to": "container",
+      "node": "n000005",
+      "runner_up": null
+    },
+    {
+      "best_guess": "container",
+      "confidence": 0.6,
+      "degraded_to": "container",
+      "node": "n000012",
+      "runner_up": null
+    },
+    {
+      "best_guess": "container",
+      "confidence": 0.6,
+      "degraded_to": "container",
+      "node": "n000014",
+      "runner_up": null
+    },
+    {
+      "best_guess": "container",
+      "confidence": 0.6,
+      "degraded_to": "container",
+      "node": "n000016",
+      "runner_up": null
+    },
+    {
+      "best_guess": "container",
+      "confidence": 0.6,
+      "degraded_to": "container",
+      "node": "n000019",
+      "runner_up": null
+    },
+    {
+      "best_guess": "container",
+      "confidence": 0.6,
+      "degraded_to": "container",
+      "node": "n000023",
+      "runner_up": null
+    },
+    {
+      "best_guess": "container",
+      "confidence": 0.6,
+      "degraded_to": "container",
+      "node": "n000027",
+      "runner_up": null
+    },
+    {
+      "best_guess": "container",
+      "confidence": 0.6,
+      "degraded_to": "container",
+      "node": "n000032",
+      "runner_up": null
+    },
+    {
+      "best_guess": "container",
+      "confidence": 0.6,
+      "degraded_to": "container",
+      "node": "n000034",
+      "runner_up": null
+    },
+    {
+      "best_guess": "container",
+      "confidence": 0.6,
+      "degraded_to": "container",
+      "node": "n000038",
+      "runner_up": null
+    },
+    {
+      "best_guess": "container",
+      "confidence": 0.6,
+      "degraded_to": "container",
+      "node": "n000047",
+      "runner_up": null
+    },
+    {
+      "best_guess": "container",
+      "confidence": 0.6,
+      "degraded_to": "container",
+      "node": "n000050",
+      "runner_up": null
+    },
+    {
+      "best_guess": "container",
+      "confidence": 0.6,
+      "degraded_to": "container",
+      "node": "n000054",
+      "runner_up": null
+    },
+    {
+      "best_guess": "container",
+      "confidence": 0.6,
+      "degraded_to": "container",
+      "node": "n000059",
+      "runner_up": null
+    },
+    {
+      "best_guess": "container",
+      "confidence": 0.6,
+      "degraded_to": "container",
+      "node": "n000068",
+      "runner_up": null
+    },
+    {
+      "best_guess": "container",
+      "confidence": 0.6,
+      "degraded_to": "container",
+      "node": "n000071",
+      "runner_up": null
+    },
+    {
+      "best_guess": "container",
+      "confidence": 0.6,
+      "degraded_to": "container",
+      "node": "n000073",
+      "runner_up": null
+    }
+  ],
+  "schema": "psd2ui.unknown/1",
+  "threshold": 0.55
+}

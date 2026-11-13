@@ -1,0 +1,454 @@
+{
+  "components": [
+    {
+      "element": "container",
+      "extension": null,
+      "file": "assets/ugui-demo/components/Buttons.xml",
+      "node": "n000002",
+      "type": "container"
+    },
+    {
+      "element": "button",
+      "extension": "Button",
+      "file": "assets/ugui-demo/components/BlackBt_tmpbtn.xml",
+      "node": "n000003",
+      "type": "button"
+    },
+    {
+      "element": "button",
+      "extension": "Button",
+      "file": "assets/ugui-demo/components/BlueBt_btn.xml",
+      "node": "n000006",
+      "type": "button"
+    },
+    {
+      "element": "button",
+      "extension": "Button",
+      "file": "assets/ugui-demo/components/RefBlueBt_btn.xml",
+      "node": "n000009",
+      "type": "button"
+    },
+    {
+      "element": "scroll_container",
+      "extension": null,
+      "file": "assets/ugui-demo/components/ScrollView_sv.xml",
+      "node": "n000012",
+      "type": "scrollview"
+    },
+    {
+      "element": "slider",
+      "extension": "Slider",
+      "file": "assets/ugui-demo/components/Slider_sld.xml",
+      "node": "n000017",
+      "type": "slider"
+    },
+    {
+      "element": "toggle_button",
+      "extension": "Button",
+      "file": "assets/ugui-demo/components/Toggle_tg.xml",
+      "node": "n000028",
+      "type": "toggle"
+    },
+    {
+      "element": "input",
+      "extension": null,
+      "file": "assets/ugui-demo/components/InputField_ipt.xml",
+      "node": "n000032",
+      "type": "input"
+    },
+    {
+      "element": "dropdown",
+      "extension": "ComboBox",
+      "file": "assets/ugui-demo/components/Dropdown_dpd.xml",
+      "node": "n000036",
+      "type": "dropdown"
+    },
+    {
+      "element": "scroll_container",
+      "extension": null,
+      "file": "assets/ugui-demo/components/DropdownListView_sv.xml",
+      "node": "n000040",
+      "type": "scrollview"
+    },
+    {
+      "element": "toggle_button",
+      "extension": "Button",
+      "file": "assets/ugui-demo/components/DropdownItem_tg.xml",
+      "node": "n000044",
+      "type": "checkbox"
+    },
+    {
+      "element": "container",
+      "extension": null,
+      "file": "assets/ugui-demo/components/Common.xml",
+      "node": "n000048",
+      "type": "container"
+    },
+    {
+      "element": "container",
+      "extension": null,
+      "file": "assets/ugui-demo/Screen.xml",
+      "node": "screen",
+      "type": "container"
+    }
+  ],
+  "design_size": [
+    750,
+    1334
+  ],
+  "nine_slice_order": [
+    "left",
+    "bottom",
+    "right",
+    "top"
+  ],
+  "package": "ugui-demo",
+  "project": "fguiproject/game.fairy",
+  "resources": [
+    {
+      "file": "assets/ugui-demo/images/r0226d366.png",
+      "nine_slice": null,
+      "resource": "r0226d366"
+    },
+    {
+      "file": "assets/ugui-demo/images/r0c3c7984.png",
+      "nine_slice": null,
+      "resource": "r0c3c7984"
+    },
+    {
+      "file": "assets/ugui-demo/images/r19b60ca8.png",
+      "nine_slice": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "resource": "r19b60ca8"
+    },
+    {
+      "file": "assets/ugui-demo/images/r1cbe6120.png",
+      "nine_slice": null,
+      "resource": "r1cbe6120"
+    },
+    {
+      "file": "assets/ugui-demo/images/r2bb528aa.png",
+      "nine_slice": [
+        5,
+        5,
+        5,
+        5
+      ],
+      "resource": "r2bb528aa"
+    },
+    {
+      "file": "assets/ugui-demo/images/r51a21db8.png",
+      "nine_slice": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "resource": "r51a21db8"
+    },
+    {
+      "file": "assets/ugui-demo/images/r52cc7e3b.png",
+      "nine_slice": null,
+      "resource": "r52cc7e3b"
+    },
+    {
+      "file": "assets/ugui-demo/images/r56c8ebbe.png",
+      "nine_slice": [
+        9,
+        9,
+        9,
+        9
+      ],
+      "resource": "r56c8ebbe"
+    },
+    {
+      "file": "assets/ugui-demo/images/r5adbf950.png",
+      "nine_slice": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "resource": "r5adbf950"
+    },
+    {
+      "file": "assets/ugui-demo/images/r86ef8b72.png",
+      "nine_slice": null,
+      "resource": "r86ef8b72"
+    },
+    {
+      "file": "assets/ugui-demo/images/r89176be7.png",
+      "nine_slice": null,
+      "resource": "r89176be7"
+    },
+    {
+      "file": "assets/ugui-demo/images/r930f96f9.png",
+      "nine_slice": null,
+      "resource": "r930f96f9"
+    },
+    {
+      "file": "assets/ugui-demo/images/r9c41e9e9.png",
+      "nine_slice": null,
+      "resource": "r9c41e9e9"
+    },
+    {
+      "file": "assets/ugui-demo/images/r9d932b06.png",
+      "nine_slice": null,
+      "resource": "r9d932b06"
+    },
+    {
+      "file": "assets/ugui-demo/images/rbe0d1f76.png",
+      "nine_slice": null,
+      "resource": "rbe0d1f76"
+    },
+    {
+      "file": "assets/ugui-demo/images/rc74b9fa5.png",
+      "nine_slice": [
+        5,
+        5,
+        5,
+        5
+      ],
+      "resource": "rc74b9fa5"
+    },
+    {
+      "file": "assets/ugui-demo/images/rd9c34090.png",
+      "nine_slice": [
+        5,
+        5,
+        5,
+        5
+      ],
+      "resource": "rd9c34090"
+    },
+    {
+      "file": "assets/ugui-demo/images/rec29b1d8.png",
+      "nine_slice": [
+        11,
+        11,
+        11,
+        11
+      ],
+      "resource": "rec29b1d8"
+    },
+    {
+      "file": "assets/ugui-demo/images/rec3f6134.png",
+      "nine_slice": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "resource": "rec3f6134"
+    },
+    {
+      "file": "assets/ugui-demo/images/rf14bd4ee.png",
+      "nine_slice": null,
+      "resource": "rf14bd4ee"
+    }
+  ],
+  "schema": "psd2ui.fgui-report/1",
+  "schema_evidence": {
+    "closure_verified": false,
+    "editor_version": "6.1.4",
+    "path": "editor.d.ts",
+    "source": "editor-type-definitions+editor-generated-project",
+    "sources": [
+      {
+        "id": "editor-type-definitions",
+        "kind": "editor-type-definitions",
+        "path": "evidence/editor-type-definitions/editor.d.ts",
+        "sha256": "8be4d3cff89ad4a2f204e1f7900abe9b66385e17752fb85f0ae5f9636c340cd4"
+      },
+      {
+        "id": "editor-bundle-version",
+        "kind": "editor-bundle-version",
+        "path": "evidence/editor-bundle-version/Info.plist",
+        "sha256": "31011243e127414c03dc9e0a334f67ee08194c9fd0810b21e9330d2633204910"
+      },
+      {
+        "id": "editor-project-description",
+        "kind": "editor-generated-project",
+        "path": "evidence/editor-project-description/FairyGUI-Unity-Examples.fairy",
+        "sha256": "022cefdb0ecd38a87f05bda7c36febc5eeabc86356caea6bc4ca167f69b3d07a"
+      },
+      {
+        "id": "editor-settings-adaption",
+        "kind": "editor-generated-settings",
+        "path": "evidence/editor-settings-adaption/Adaptation.json",
+        "sha256": "816cffedbff3d7ba86e756dd67dc7646dcda31c26d47e88755d8955909303183"
+      },
+      {
+        "id": "editor-settings-common",
+        "kind": "editor-generated-settings",
+        "path": "evidence/editor-settings-common/Common.json",
+        "sha256": "be74cc4935fb54fe7f64706bc84595d315793d6dd0c6d255dbb93ddb7fdf89f0"
+      },
+      {
+        "id": "editor-settings-custom-properties",
+        "kind": "editor-generated-settings",
+        "path": "evidence/editor-settings-custom-properties/CustomProperties.json",
+        "sha256": "f8a5a26e3056eb6fb06deeb3dbccfd88ae74900200c98c70b5966bbb7ec9d4de"
+      },
+      {
+        "id": "editor-settings-publish",
+        "kind": "editor-generated-settings",
+        "path": "evidence/editor-settings-publish/Publish.json",
+        "sha256": "d45cb47c940c5cd9eef52ab089a1a22e84f92df294ff490869aa1d4b7cb57031"
+      },
+      {
+        "id": "editor-settings-i18n",
+        "kind": "editor-generated-settings",
+        "path": "evidence/editor-settings-i18n/i18n.json",
+        "sha256": "2236805b7eb7f49ed52393f8767f33361d8973846217a185d14ddae73b5f7077"
+      },
+      {
+        "id": "editor-package-description",
+        "kind": "editor-generated-package",
+        "path": "evidence/editor-package-description/package.xml",
+        "sha256": "915929ad9916a2f8673f849839a55e269b22cab2f3fd8a188547d474c1bb3eac"
+      },
+      {
+        "id": "editor-cross-package-component",
+        "kind": "editor-written-component",
+        "path": "evidence/editor-cross-package-component/HierarchyView.xml",
+        "sha256": "60f1756ac95cc9a57a6a4e89c2e6c9fdd8b20e5cf88d35a175c82985b74a18dc"
+      },
+      {
+        "id": "editor-component",
+        "kind": "editor-generated-component",
+        "path": "evidence/editor-component/Demo_Component.xml",
+        "sha256": "88a81f186951a93c536c44ae02401d1451fa7b2c75c133e6627a5ca8d86e75c9"
+      },
+      {
+        "id": "editor-component-text",
+        "kind": "editor-generated-component",
+        "path": "evidence/editor-component-text/Demo_Text.xml",
+        "sha256": "6b96ab6104031545602bf43043b3d998eb7fecdd409e9139fd63d4f2a7111920"
+      },
+      {
+        "id": "editor-component-extension",
+        "kind": "editor-generated-component",
+        "path": "evidence/editor-component-extension/ComboBox.xml",
+        "sha256": "3a17428869030c32d3d03d078a8793a6b7698f5c623eb1784a4666598068f3cd"
+      },
+      {
+        "id": "editor-component-button",
+        "kind": "editor-generated-component",
+        "path": "evidence/editor-component-button/Button1.xml",
+        "sha256": "260c94bd4e47395bb00598760f3f07604f5abf4c5a45ac7e8e1ada9a3b019e32"
+      },
+      {
+        "id": "editor-component-check-button",
+        "kind": "editor-generated-component",
+        "path": "evidence/editor-component-check-button/TreeExpandButton.xml",
+        "sha256": "bc940e84ecb52fd3fe45cc0575290cbc1a7660475219b2b05bc9428a6a342457"
+      },
+      {
+        "id": "editor-component-slider",
+        "kind": "editor-generated-component",
+        "path": "evidence/editor-component-slider/Slider2.xml",
+        "sha256": "8dbae8312b18776ce8cb838b220b8be2907b5bef7383e0ff2883357263460c90"
+      },
+      {
+        "id": "editor-component-button-states",
+        "kind": "editor-generated-component",
+        "path": "evidence/editor-component-button-states/Button1.xml",
+        "sha256": "8638e4929c224fcbdbb1870bf4ad7a21d2ef26b1cf3ca4609750eeca238775fb"
+      },
+      {
+        "id": "editor-component-button-instance",
+        "kind": "editor-generated-component",
+        "path": "evidence/editor-component-button-instance/Demo_Button.xml",
+        "sha256": "5755f5d86e7b117ba41b42b9f5da4612742f194bc4d186e01261b72c54ba36f7"
+      },
+      {
+        "id": "editor-component-text-right",
+        "kind": "editor-generated-component",
+        "path": "evidence/editor-component-text-right/Button3.xml",
+        "sha256": "5b07cd2a63cbbf64e4098caa8da1dc07985e064bfdc99c42548918e286a1474e"
+      },
+      {
+        "id": "editor-component-image-alpha",
+        "kind": "editor-generated-component",
+        "path": "evidence/editor-component-image-alpha/Demo_Image.xml",
+        "sha256": "864ed3c8ecb5ebc1571d74a1d802ecfaef132fab42898cee213d46368b587b78"
+      },
+      {
+        "id": "editor-component-list",
+        "kind": "editor-generated-component",
+        "path": "evidence/editor-component-list/Demo_List.xml",
+        "sha256": "c44a913db6f94b82bc40c9a76721838b4eeae3239d7ce01654f1d98f108736bb"
+      },
+      {
+        "id": "editor-component-movie",
+        "kind": "editor-generated-component",
+        "path": "evidence/editor-component-movie/BagButton.xml",
+        "sha256": "b36bcaf2843fe2da290676ce4a475c3d42f121b821c1fb7a4e2a78793c5dfc4a"
+      },
+      {
+        "id": "editor-component-button-children",
+        "kind": "editor-generated-component",
+        "path": "evidence/editor-component-button-children/PopupMenuItem.xml",
+        "sha256": "6b0ab6ed0f2e509f4754ff28bdf47d25f8539b6bdee9c87ed7852bc4c4bf662b"
+      }
+    ]
+  },
+  "screen": {
+    "children": [
+      "n000000",
+      "n000001",
+      "n000002",
+      "n000012",
+      "n000017",
+      "n000021",
+      "n000022",
+      "n000023",
+      "n000024",
+      "n000025",
+      "n000026",
+      "n000027",
+      "n000028",
+      "n000032",
+      "n000036",
+      "n000048"
+    ],
+    "component": "assets/ugui-demo/Screen.xml",
+    "id": "screen",
+    "name": "Screen"
+  },
+  "warnings": [
+    {
+      "code": "font-fallback",
+      "detail": "n000005: requested 'Adobe Heiti Std', used 'Helvetica'"
+    },
+    {
+      "code": "font-fallback",
+      "detail": "n000008: requested 'Adobe Heiti Std', used 'Helvetica'"
+    },
+    {
+      "code": "font-fallback",
+      "detail": "n000011: requested 'Adobe Heiti Std', used 'Helvetica'"
+    },
+    {
+      "code": "font-fallback",
+      "detail": "n000016: requested 'Adobe Heiti Std', used 'Helvetica'"
+    },
+    {
+      "code": "font-fallback",
+      "detail": "n000020: requested 'Adobe Heiti Std', used 'Helvetica'"
+    },
+    {
+      "code": "font-fallback",
+      "detail": "n000034: requested 'Microsoft YaHei UI', used 'PingFang SC'"
+    },
+    {
+      "code": "font-fallback",
+      "detail": "n000035: requested 'Microsoft YaHei UI', used 'PingFang SC'"
+    }
+  ]
+}

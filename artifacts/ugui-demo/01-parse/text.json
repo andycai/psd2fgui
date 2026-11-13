@@ -1,0 +1,165 @@
+{
+  "layers": {
+    "n000005": {
+      "align": "center",
+      "fill_color": "#000000",
+      "font": "Helvetica",
+      "font_size": 33.33,
+      "font_source": "fallback",
+      "leading": 0.0,
+      "requested_font": "Adobe Heiti Std",
+      "text": "TMPButton",
+      "tracking": -20
+    },
+    "n000008": {
+      "align": "center",
+      "fill_color": "#FFFFFF",
+      "font": "Helvetica",
+      "font_size": 33.33,
+      "font_source": "fallback",
+      "leading": 0.0,
+      "requested_font": "Adobe Heiti Std",
+      "text": "Button",
+      "tracking": -20
+    },
+    "n000011": {
+      "align": "center",
+      "fill_color": "#FFFFFF",
+      "font": "Helvetica",
+      "font_size": 33.33,
+      "font_source": "fallback",
+      "leading": 0.0,
+      "requested_font": "Adobe Heiti Std",
+      "text": "Button",
+      "tracking": -20
+    },
+    "n000016": {
+      "align": "center",
+      "fill_color": "#000000",
+      "font": "Helvetica",
+      "font_size": 75.0,
+      "font_source": "fallback",
+      "leading": 40.0,
+      "opacity": 77,
+      "requested_font": "Adobe Heiti Std",
+      "text": "Scroll View",
+      "tracking": -20
+    },
+    "n000020": {
+      "align": "center",
+      "fill_color": "#00F42E",
+      "font": "Helvetica",
+      "font_size": 33.33,
+      "font_source": "fallback",
+      "leading": 0.01,
+      "requested_font": "Adobe Heiti Std",
+      "text": "Slider",
+      "tracking": -20
+    },
+    "n000021": {
+      "fill_color": "#FFC087",
+      "font": "Impact",
+      "font_size": 66.67,
+      "font_source": "system",
+      "leading": 0.01,
+      "text": "Gradient",
+      "tracking": -20
+    },
+    "n000022": {
+      "fill_color": "#FFC087",
+      "font": "Impact",
+      "font_size": 66.67,
+      "font_source": "system",
+      "leading": 0.01,
+      "text": "Glow",
+      "tracking": -20
+    },
+    "n000023": {
+      "fill_color": "#FFC087",
+      "font": "Impact",
+      "font_size": 66.67,
+      "font_source": "system",
+      "leading": 0.01,
+      "text": "Bevel",
+      "tracking": -20
+    },
+    "n000024": {
+      "fill_color": "#FFC087",
+      "font": "Impact",
+      "font_size": 66.67,
+      "font_source": "system",
+      "leading": 0.01,
+      "text": "InnerGlow",
+      "tracking": -20
+    },
+    "n000025": {
+      "fill_color": "#FFC087",
+      "font": "Impact",
+      "font_size": 66.67,
+      "font_source": "system",
+      "leading": 0.01,
+      "text": "Shadow",
+      "tracking": -20
+    },
+    "n000026": {
+      "fill_color": "#FFC087",
+      "font": "Impact",
+      "font_size": 66.67,
+      "font_source": "system",
+      "leading": 0.01,
+      "text": "Outline",
+      "tracking": -20
+    },
+    "n000031": {
+      "fill_color": "#FFC087",
+      "font": "Impact",
+      "font_size": 58.33,
+      "font_source": "system",
+      "leading": 70.0,
+      "text": "Toggle",
+      "tracking": -20
+    },
+    "n000034": {
+      "fill_color": "#FEFEFE",
+      "font": "PingFang SC",
+      "font_size": 33.33,
+      "font_source": "fallback",
+      "leading": 120.0,
+      "opacity": 77,
+      "requested_font": "Microsoft YaHei UI",
+      "text": "请输入账号",
+      "tracking": -20
+    },
+    "n000035": {
+      "fill_color": "#FFFFFF",
+      "font": "PingFang SC",
+      "font_size": 33.33,
+      "font_source": "fallback",
+      "leading": 120.0,
+      "opacity": 204,
+      "requested_font": "Microsoft YaHei UI",
+      "text": "Label",
+      "tracking": -20
+    },
+    "n000038": {
+      "align": "center",
+      "fill_color": "#FFFFFF",
+      "font": "Impact",
+      "font_size": 41.67,
+      "font_source": "system",
+      "leading": 41.6667,
+      "text": "Dropdown",
+      "tracking": 0
+    },
+    "n000047": {
+      "fill_color": "#FFFFFF",
+      "font": "Impact",
+      "font_size": 41.67,
+      "font_source": "system",
+      "leading": 70.0,
+      "text": "Dropdown Item",
+      "tracking": -20
+    }
+  },
+  "schema": "psd2ui.text/1"
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="750,1334">
+  <displayList>
+    <image id="n000000" name="BgColor_fillcolor" src="rbe0d1f76" xy="0,0" size="750,1334">
+      <relation target="" sidePair="width-width,height-height"/>
+    </image>
+    <image id="n000001" name="CircleFilled_filled" src="rf14bd4ee" xy="612,604" size="131,131"/>
+    <component id="n000002" name="Buttons" src="n000002" xy="149,1183" size="451,120"/>
+    <component id="n000012" name="ScrollView_sv" src="n000012" xy="149,394" size="451,341"/>
+    <component id="n000017" name="Slider_sld" src="n000017" xy="148,1103" size="454,61"/>
+    <text id="n000021" name="Gradient_tmptxt" xy="374,242" size="226,55" font="Impact" fontSize="67" color="#ffc087" vAlign="middle" autoSize="none" singleLine="true" text="Gradient"/>
+    <text id="n000022" name="Glow_tmptxt" xy="120,242" size="128,55" font="Impact" fontSize="67" color="#ffc087" vAlign="middle" autoSize="none" singleLine="true" text="Glow"/>
+    <text id="n000023" name="Bevel_tmptxt" xy="454,183" size="143,54" font="Impact" fontSize="67" color="#ffc087" vAlign="middle" autoSize="none" singleLine="true" text="Bevel"/>
+    <text id="n000024" name="InnerGlow_tmptxt" xy="120,176" size="268,55" font="Impact" fontSize="67" color="#ffc087" vAlign="middle" autoSize="none" singleLine="true" text="InnerGlow"/>
+    <text id="n000025" name="Shadow" xy="119,108" size="209,55" font="Impact" fontSize="67" color="#ffc087" vAlign="middle" autoSize="none" singleLine="true" text="Shadow"/>
+    <text id="n000026" name="Outline" xy="412,109" size="186,55" font="Impact" fontSize="67" color="#ffc087" vAlign="middle" autoSize="none" singleLine="true" text="Outline"/>
+    <image id="n000027" name="Logo_img" src="r9c41e9e9" xy="117,14" size="491,82"/>
+    <component id="n000028" name="Toggle_tg" src="n000028" xy="216,310" size="243,76">
+      <Button checked="true"/>
+    </component>
+    <component id="n000032" name="InputField_ipt" src="n000032" xy="148,755" size="452,60"/>
+    <component id="n000036" name="Dropdown_dpd" src="n000036" xy="148,832" size="452,260"/>
+    <component id="n000048" name="Common" src="n000048" xy="666,864" size="20,20"/>
+  </displayList>
+</component>

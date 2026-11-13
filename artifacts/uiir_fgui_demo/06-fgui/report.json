@@ -1,0 +1,717 @@
+{
+  "components": [
+    {
+      "file": "assets/Common/components/7tf7bgmv.xml",
+      "id": "7tf7bgmv",
+      "node": "c_7tf7bgmv",
+      "package": "Common",
+      "size": [
+        180,
+        56
+      ],
+      "type": "button"
+    },
+    {
+      "file": "assets/Common/components/u8lfggdp.xml",
+      "id": "u8lfggdp",
+      "node": "c_u8lfggdp",
+      "package": "Common",
+      "size": [
+        240,
+        140
+      ],
+      "type": "container"
+    },
+    {
+      "file": "assets/UICommon/components/kk4dccle.xml",
+      "id": "kk4dccle",
+      "node": "c_kk4dccle",
+      "package": "UICommon",
+      "size": [
+        160,
+        48
+      ],
+      "type": "button"
+    },
+    {
+      "file": "assets/Main/components/3lckok9a.xml",
+      "id": "3lckok9a",
+      "node": "e_3lckok9a",
+      "package": "Main",
+      "size": [
+        300,
+        56
+      ],
+      "type": "button"
+    },
+    {
+      "file": "assets/Main/components/48lliky2.xml",
+      "id": "48lliky2",
+      "node": "e_48lliky2",
+      "package": "Main",
+      "size": [
+        220,
+        64
+      ],
+      "type": "button"
+    },
+    {
+      "file": "assets/Main/components/9nuziqia.xml",
+      "id": "9nuziqia",
+      "node": "e_9nuziqia",
+      "package": "Main",
+      "size": [
+        400,
+        380
+      ],
+      "type": "scrollview"
+    },
+    {
+      "file": "assets/Main/components/bkeqaf6o.xml",
+      "id": "bkeqaf6o",
+      "node": "e_bkeqaf6o",
+      "package": "Main",
+      "size": [
+        220,
+        120
+      ],
+      "type": "container"
+    },
+    {
+      "file": "assets/Main/Screen.xml",
+      "id": "c5qsieyr",
+      "node": "c_c5qsieyr",
+      "package": "Main",
+      "size": [
+        1920,
+        1080
+      ],
+      "type": "container"
+    },
+    {
+      "file": "assets/Main/components/fj1uvwhd.xml",
+      "id": "fj1uvwhd",
+      "node": "e_fj1uvwhd",
+      "package": "Main",
+      "size": [
+        300,
+        32
+      ],
+      "type": "slider"
+    },
+    {
+      "file": "assets/Main/components/gae9eark.xml",
+      "id": "gae9eark",
+      "node": "e_gae9eark",
+      "package": "Main",
+      "size": [
+        300,
+        48
+      ],
+      "type": "dropdown"
+    },
+    {
+      "file": "assets/Main/components/iy748zyl.xml",
+      "id": "iy748zyl",
+      "node": "e_iy748zyl",
+      "package": "Main",
+      "size": [
+        120,
+        120
+      ],
+      "type": "loader"
+    },
+    {
+      "file": "assets/Main/components/lavz6os2.xml",
+      "id": "lavz6os2",
+      "node": "e_lavz6os2",
+      "package": "Main",
+      "size": [
+        89,
+        22
+      ],
+      "type": "input"
+    },
+    {
+      "file": "assets/Main/components/sbeo8yoq.xml",
+      "id": "sbeo8yoq",
+      "node": "e_sbeo8yoq",
+      "package": "Main",
+      "size": [
+        96,
+        44
+      ],
+      "type": "toggle"
+    },
+    {
+      "file": "assets/Main/components/tb3uriro.xml",
+      "id": "tb3uriro",
+      "node": "e_tb3uriro",
+      "package": "Main",
+      "size": [
+        220,
+        64
+      ],
+      "type": "button"
+    },
+    {
+      "file": "assets/Main/components/u6x3ml1e.xml",
+      "id": "u6x3ml1e",
+      "node": "c_u6x3ml1e",
+      "package": "Main",
+      "size": [
+        260,
+        160
+      ],
+      "type": "container"
+    },
+    {
+      "file": "assets/Main/components/usq10z6o.xml",
+      "id": "usq10z6o",
+      "node": "e_usq10z6o",
+      "package": "Main",
+      "size": [
+        220,
+        64
+      ],
+      "type": "button"
+    },
+    {
+      "file": "assets/Popup/Screen.xml",
+      "id": "plpaf2sg",
+      "node": "c_plpaf2sg",
+      "package": "Popup",
+      "size": [
+        640,
+        400
+      ],
+      "type": "container"
+    }
+  ],
+  "design_size": [
+    1920,
+    1080
+  ],
+  "engine": "uiir",
+  "files": [
+    "assets/Common/components/7tf7bgmv.xml",
+    "assets/Common/components/u8lfggdp.xml",
+    "assets/Common/images/rc2592145.png",
+    "assets/Common/images/re949b362.png",
+    "assets/Common/images/rf85aab39.png",
+    "assets/Common/package.xml",
+    "assets/UICommon/components/kk4dccle.xml",
+    "assets/UICommon/images/r5e3b85f2.png",
+    "assets/UICommon/images/r6fb65242.png",
+    "assets/UICommon/images/r9c3d4609.png",
+    "assets/UICommon/images/ra5b2ce93.png",
+    "assets/UICommon/images/raf737b4a.png",
+    "assets/UICommon/package.xml",
+    "assets/Main/components/3lckok9a.xml",
+    "assets/Main/components/48lliky2.xml",
+    "assets/Main/components/9nuziqia.xml",
+    "assets/Main/components/bkeqaf6o.xml",
+    "assets/Main/Screen.xml",
+    "assets/Main/components/fj1uvwhd.xml",
+    "assets/Main/components/gae9eark.xml",
+    "assets/Main/components/iy748zyl.xml",
+    "assets/Main/components/lavz6os2.xml",
+    "assets/Main/components/sbeo8yoq.xml",
+    "assets/Main/components/tb3uriro.xml",
+    "assets/Main/components/u6x3ml1e.xml",
+    "assets/Main/components/usq10z6o.xml",
+    "assets/Main/images/r04df40bd.png",
+    "assets/Main/images/r26cdc7ec.png",
+    "assets/Main/images/r28e873c7.png",
+    "assets/Main/images/r2f79ed72.png",
+    "assets/Main/images/r3160a378.png",
+    "assets/Main/images/r3a79e406.png",
+    "assets/Main/images/r44b11013.png",
+    "assets/Main/images/r44cc6714.png",
+    "assets/Main/images/r4d042ccc.png",
+    "assets/Main/images/r63c59c20.png",
+    "assets/Main/images/r7d8952a2.png",
+    "assets/Main/images/r8506aeb9.png",
+    "assets/Main/images/r89fdf22f.png",
+    "assets/Main/images/r8abd6763.png",
+    "assets/Main/images/r9064304f.png",
+    "assets/Main/images/rac561a12.png",
+    "assets/Main/images/rb4261c4b.png",
+    "assets/Main/images/rb4f03368.png",
+    "assets/Main/images/rb5e1de31.png",
+    "assets/Main/images/rb9187544.png",
+    "assets/Main/images/rc10aed66.png",
+    "assets/Main/images/rc8a15d74.png",
+    "assets/Main/images/rc9ae6703.png",
+    "assets/Main/images/rcaf3a68c.png",
+    "assets/Main/images/rd33e3f20.png",
+    "assets/Main/images/rdaadb149.png",
+    "assets/Main/images/rdd6946c1.png",
+    "assets/Main/images/rdfd6eac9.png",
+    "assets/Main/images/re62042cf.png",
+    "assets/Main/images/rf7981e68.png",
+    "assets/Main/images/rf9e95294.png",
+    "assets/Main/images/bcb2izhi.jta",
+    "assets/Main/package.xml",
+    "assets/Popup/Screen.xml",
+    "assets/Popup/images/r29b55abe.png",
+    "assets/Popup/images/r8044b77f.png",
+    "assets/Popup/package.xml"
+  ],
+  "fonts": {
+    "Hiragino Sans GB": {
+      "font": "Hiragino Sans GB",
+      "source": "system"
+    },
+    "Inter": {
+      "font": "Helvetica",
+      "requested": "Inter",
+      "source": "fallback"
+    }
+  },
+  "gaps": [
+    {
+      "node": "e_aafhhbc3",
+      "reason": "没有切好的图（assets 里没有这个节点）"
+    }
+  ],
+  "instance_renames": [
+    {
+      "from": "卡片源",
+      "node": "7evx6zxt",
+      "reason": "同一 displayList 内已有同名实例 卡片源，改名为 卡片源2",
+      "to": "卡片源2"
+    }
+  ],
+  "package": "Main",
+  "packages": [
+    {
+      "component": null,
+      "components": "assets/Common/components",
+      "images": "assets/Common/images",
+      "kind": "library",
+      "module": null,
+      "package": "Common"
+    },
+    {
+      "component": null,
+      "components": "assets/UICommon/components",
+      "images": "assets/UICommon/images",
+      "kind": "library",
+      "module": null,
+      "package": "UICommon"
+    },
+    {
+      "component": "assets/Main/Screen.xml",
+      "components": "assets/Main/components",
+      "id": "c_c5qsieyr",
+      "images": "assets/Main/images",
+      "kind": "screen",
+      "module": null,
+      "package": "Main"
+    },
+    {
+      "component": "assets/Popup/Screen.xml",
+      "components": "assets/Popup/components",
+      "id": "c_plpaf2sg",
+      "images": "assets/Popup/images",
+      "kind": "screen",
+      "module": null,
+      "package": "Popup"
+    }
+  ],
+  "project": "fguiproject/game.fairy",
+  "removed_packages": [],
+  "renamed_components": [
+    {
+      "display_name": "图标按钮",
+      "file_name": "7tf7bgmv.xml",
+      "node": "c_7tf7bgmv",
+      "reason": "显示名不能作为文件名（只接受单段 ASCII），改用 item id"
+    },
+    {
+      "display_name": "卡片",
+      "file_name": "u8lfggdp.xml",
+      "node": "c_u8lfggdp",
+      "reason": "显示名不能作为文件名（只接受单段 ASCII），改用 item id"
+    },
+    {
+      "display_name": "危险按钮",
+      "file_name": "kk4dccle.xml",
+      "node": "c_kk4dccle",
+      "reason": "显示名不能作为文件名（只接受单段 ASCII），改用 item id"
+    },
+    {
+      "display_name": "卡片源",
+      "file_name": "u6x3ml1e.xml",
+      "node": "c_u6x3ml1e",
+      "reason": "显示名不能作为文件名（只接受单段 ASCII），改用 item id"
+    },
+    {
+      "display_name": "行模板",
+      "file_name": "3lckok9a.xml",
+      "node": "e_3lckok9a",
+      "reason": "显示名不能作为文件名（只接受单段 ASCII），改用 item id"
+    },
+    {
+      "display_name": "主按钮",
+      "file_name": "48lliky2.xml",
+      "node": "e_48lliky2",
+      "reason": "显示名不能作为文件名（只接受单段 ASCII），改用 item id"
+    },
+    {
+      "display_name": "滚动",
+      "file_name": "9nuziqia.xml",
+      "node": "e_9nuziqia",
+      "reason": "显示名不能作为文件名（只接受单段 ASCII），改用 item id"
+    },
+    {
+      "display_name": "组件组",
+      "file_name": "bkeqaf6o.xml",
+      "node": "e_bkeqaf6o",
+      "reason": "显示名不能作为文件名（只接受单段 ASCII），改用 item id"
+    },
+    {
+      "display_name": "滑条",
+      "file_name": "fj1uvwhd.xml",
+      "node": "e_fj1uvwhd",
+      "reason": "显示名不能作为文件名（只接受单段 ASCII），改用 item id"
+    },
+    {
+      "display_name": "下拉",
+      "file_name": "gae9eark.xml",
+      "node": "e_gae9eark",
+      "reason": "显示名不能作为文件名（只接受单段 ASCII），改用 item id"
+    },
+    {
+      "display_name": "加载器",
+      "file_name": "iy748zyl.xml",
+      "node": "e_iy748zyl",
+      "reason": "显示名不能作为文件名（只接受单段 ASCII），改用 item id"
+    },
+    {
+      "display_name": "输入框",
+      "file_name": "lavz6os2.xml",
+      "node": "e_lavz6os2",
+      "reason": "显示名不能作为文件名（只接受单段 ASCII），改用 item id"
+    },
+    {
+      "display_name": "开关",
+      "file_name": "sbeo8yoq.xml",
+      "node": "e_sbeo8yoq",
+      "reason": "显示名不能作为文件名（只接受单段 ASCII），改用 item id"
+    },
+    {
+      "display_name": "两态按钮",
+      "file_name": "tb3uriro.xml",
+      "node": "e_tb3uriro",
+      "reason": "显示名不能作为文件名（只接受单段 ASCII），改用 item id"
+    },
+    {
+      "display_name": "无态按钮",
+      "file_name": "usq10z6o.xml",
+      "node": "e_usq10z6o",
+      "reason": "显示名不能作为文件名（只接受单段 ASCII），改用 item id"
+    }
+  ],
+  "resources": [
+    {
+      "file": "assets/Common/images/rc2592145.png",
+      "nine_slice": null,
+      "package": "Common",
+      "resource": "rc2592145"
+    },
+    {
+      "file": "assets/Common/images/re949b362.png",
+      "nine_slice": null,
+      "package": "Common",
+      "resource": "re949b362"
+    },
+    {
+      "file": "assets/Common/images/rf85aab39.png",
+      "nine_slice": null,
+      "package": "Common",
+      "resource": "rf85aab39"
+    },
+    {
+      "file": "assets/UICommon/images/r5e3b85f2.png",
+      "nine_slice": null,
+      "package": "UICommon",
+      "resource": "r5e3b85f2"
+    },
+    {
+      "file": "assets/UICommon/images/r6fb65242.png",
+      "nine_slice": null,
+      "package": "UICommon",
+      "resource": "r6fb65242"
+    },
+    {
+      "file": "assets/UICommon/images/r9c3d4609.png",
+      "nine_slice": null,
+      "package": "UICommon",
+      "resource": "r9c3d4609"
+    },
+    {
+      "file": "assets/UICommon/images/ra5b2ce93.png",
+      "nine_slice": null,
+      "package": "UICommon",
+      "resource": "ra5b2ce93"
+    },
+    {
+      "file": "assets/UICommon/images/raf737b4a.png",
+      "nine_slice": null,
+      "package": "UICommon",
+      "resource": "raf737b4a"
+    },
+    {
+      "file": "assets/Main/images/r04df40bd.png",
+      "nine_slice": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "package": "Main",
+      "resource": "r04df40bd"
+    },
+    {
+      "file": "assets/Main/images/r26cdc7ec.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "r26cdc7ec"
+    },
+    {
+      "file": "assets/Main/images/r28e873c7.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "r28e873c7"
+    },
+    {
+      "file": "assets/Main/images/r2f79ed72.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "r2f79ed72"
+    },
+    {
+      "file": "assets/Main/images/r3160a378.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "r3160a378"
+    },
+    {
+      "file": "assets/Main/images/r3a79e406.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "r3a79e406"
+    },
+    {
+      "file": "assets/Main/images/r44b11013.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "r44b11013"
+    },
+    {
+      "file": "assets/Main/images/r44cc6714.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "r44cc6714"
+    },
+    {
+      "file": "assets/Main/images/r4d042ccc.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "r4d042ccc"
+    },
+    {
+      "file": "assets/Main/images/r63c59c20.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "r63c59c20"
+    },
+    {
+      "file": "assets/Main/images/r7d8952a2.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "r7d8952a2"
+    },
+    {
+      "file": "assets/Main/images/r8506aeb9.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "r8506aeb9"
+    },
+    {
+      "file": "assets/Main/images/r89fdf22f.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "r89fdf22f"
+    },
+    {
+      "file": "assets/Main/images/r8abd6763.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "r8abd6763"
+    },
+    {
+      "file": "assets/Main/images/r9064304f.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "r9064304f"
+    },
+    {
+      "file": "assets/Main/images/rac561a12.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "rac561a12"
+    },
+    {
+      "file": "assets/Main/images/rb4261c4b.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "rb4261c4b"
+    },
+    {
+      "file": "assets/Main/images/rb4f03368.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "rb4f03368"
+    },
+    {
+      "file": "assets/Main/images/rb5e1de31.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "rb5e1de31"
+    },
+    {
+      "file": "assets/Main/images/rb9187544.png",
+      "nine_slice": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "package": "Main",
+      "resource": "rb9187544"
+    },
+    {
+      "file": "assets/Main/images/rc10aed66.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "rc10aed66"
+    },
+    {
+      "file": "assets/Main/images/rc8a15d74.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "rc8a15d74"
+    },
+    {
+      "file": "assets/Main/images/rc9ae6703.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "rc9ae6703"
+    },
+    {
+      "file": "assets/Main/images/rcaf3a68c.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "rcaf3a68c"
+    },
+    {
+      "file": "assets/Main/images/rd33e3f20.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "rd33e3f20"
+    },
+    {
+      "file": "assets/Main/images/rdaadb149.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "rdaadb149"
+    },
+    {
+      "file": "assets/Main/images/rdd6946c1.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "rdd6946c1"
+    },
+    {
+      "file": "assets/Main/images/rdfd6eac9.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "rdfd6eac9"
+    },
+    {
+      "file": "assets/Main/images/re62042cf.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "re62042cf"
+    },
+    {
+      "file": "assets/Main/images/rf7981e68.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "rf7981e68"
+    },
+    {
+      "file": "assets/Main/images/rf9e95294.png",
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "rf9e95294"
+    },
+    {
+      "file": "assets/Main/images/bcb2izhi.jta",
+      "movie_clip": true,
+      "nine_slice": null,
+      "package": "Main",
+      "resource": "bcb2izhi"
+    },
+    {
+      "file": "assets/Popup/images/r29b55abe.png",
+      "nine_slice": null,
+      "package": "Popup",
+      "resource": "r29b55abe"
+    },
+    {
+      "file": "assets/Popup/images/r8044b77f.png",
+      "nine_slice": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "package": "Popup",
+      "resource": "r8044b77f"
+    }
+  ],
+  "schema": "psd2ui.fgui-ir-report/1",
+  "screen": {
+    "component": "assets/Main/Screen.xml",
+    "id": "c_c5qsieyr",
+    "package": "Main"
+  },
+  "skipped_components": [],
+  "slot_notes": [
+    {
+      "node": "ma3v1b5j",
+      "note": "槽位 title 所在组件不是按钮族，槽位无处安放，已按原样保留"
+    }
+  ],
+  "state_notes": [
+    {
+      "node": "3lckok9a",
+      "note": "没有任何状态美术（@up/@down/...），因此不生成控制器：生成了也没有美术响应那些页"
+    },
+    {
+      "node": "usq10z6o",
+      "note": "没有任何状态美术（@up/@down/...），因此不生成控制器：生成了也没有美术响应那些页"
+    }
+  ],
+  "unfilled_slots": [],
+  "warnings": [
+    {
+      "detail": "工程已按 720x1560 适配，本文档画布是 1920x1080；共享工程的 Adaptation.json 不重写",
+      "kind": "project_resolution_differs"
+    }
+  ]
+}
