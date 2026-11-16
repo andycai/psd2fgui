@@ -232,12 +232,13 @@ value    := 1*( 字母 / 数字 / "," / "_" / "-" / "." )
 
 ## 4. 命名与身份约定
 
-1. **展示名清洗**：资源/文件名由图层名派生——`[^A-Za-z0-9_-]` → `_`，连续 `_` 折叠为一个，首尾 `_` 去掉；清洗后为空则用组件类型名兜底。中文名会变成下划线串，属预期（改名不影响身份，见第 1 节）。
-2. **重名去重**：同文档内展示名冲突时追加 `_2`、`_3`…，顺序固定（屏根优先，再按文档序），同输入必得同名。
+1. **资源名**：`<类型前缀>_<英文名>`，如 `btn_confirm`、`img_background`、`txt_title`。前缀取自组件角色（`btn/toggle/slider/combo/input/scroll/list/loader/movie`），没有角色时取元素类型（`img/txt/group/comp/item`）。英文名由图层名转写：ASCII 原样保留（驼峰切词并小写），中文转拼音（`pypinyin`），数字夹在词间也切词——`Btn确认_2` → `btn_que_ren_2`。名字只影响展示名、文件名与 `name` 属性，不影响身份（第 1 节）。多音字取 `pypinyin` 的首选读音，候选读音与选定值逐条记进 `06-fgui/report.json` 的 `name_notes`（`NAME_AMBIGUOUS`）。
+2. **重名去重**：同一包内两个图层名转写出同一个英文名时，后出现的追加 item id（`NAME_CONFLICT`，同样记进 `name_notes`），同输入必得同名——不以出现顺序为身份。库组件建议直接在 PSD 里写英文组名（写一次，之后不再碰），中文留在屏内图层上。
 3. **标记剥离**：`#` 之后的标记解析后从展示名剥掉（名字只影响展示名，不影响身份）；屏名/包名不再取名字，只取路径（见 2.2）。
-4. **组件实例名**：一个实例的展示名取**该实例自己的图层名**，不取组件的定义名——同一定义的多个放置是多个控件，必须能被分别引用。同一 displayList 内两个实例同名时（复制图层是常态），后出现的追加计数后缀（`卡片2`、`卡片3`…），替换逐条记进 `06-fgui/report.json` 的 `instance_renames`，不静默改名。
+4. **组件实例名**：一个实例的名字取**该实例自己的图层名**（转写成 ASCII，但不加类型前缀——放置的名字是标签，不是资源），不取组件的定义名——同一定义的多个放置是多个控件，必须能被分别引用。同一 displayList 内两个实例同名时（复制图层是常态），后出现的追加计数后缀（`ka_pian2`、`ka_pian3`…），替换逐条记进 `06-fgui/report.json` 的 `instance_renames`，不静默改名。
 5. **身份格式**（供 harness 核对产物，不是输入要求）：图层实例 `<docKey>:layer:<layer_id>`；整画布界面 `<docKey>:canvas`；组件 `so:<unique_id>`；`docKey` = 相对项目根的路径去扩展名，项目根由 `--project-root` 给出（默认 cwd）——同一项目里它是常量，改它等于给每层身份与每个 FGUI item id 改名。**库文档例外**：`library/**` 的文档参与 uid 计算时用**包名**代替 `docKey`（`<包名>:layer:<layer_id>`、`<包名>:canvas`），因为 kit 拆文件是 Photoshop 的性能手段，不该换 id；跨包搬文件则换 id，那是另一个组件。同包两文件撞同一个 `layer_id` → `LAYER_ID_ACROSS_FILES`。缺失图层 ID 的层（`layer_id < 0`）兜底身份为 `<docKey>:path:<父链哈希>:<序号>`（该身份对插入兄弟不稳定，2.1.1 的错误就是要拦住它）；全文档缺失时另报 `LAYER_ID_FALLBACK` 警告。
 6. **build 链（默认 `auto` 模式）**：不用图层名判定组件类型，对命名没有任何硬性要求；清洗/去重实现点同为 `classify/naming.py`。`--mode suffix` 遗留模式见第 5 节。
+7. **id 常量**：每个包另外写一份 `<Package>Ids.cs`（`fguiproject/assets/<包名>/`），把 `name → item id` 写成 `public const string`。名字可以改，id 不能——要让代码稳定引用一个控件，就引常量。
 
 ## 5. Legacy 后缀标注体系
 

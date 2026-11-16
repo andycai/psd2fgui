@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 from psd2ui.generate.fgui import elements, package, schema
-from psd2ui.generate.fgui_ir import generator, mapping
+from psd2ui.generate.fgui_ir import generator, mapping, naming
 from psd2ui.uiir import assets as asset_slice
 from psd2ui.uiir import build
 
@@ -196,12 +196,31 @@ def test_every_editor_id_is_alphanumeric(generated):
                 assert value.isalnum(), f"{path.name}: {attribute}={value!r}"
 
 
-def test_a_display_name_that_cannot_be_a_file_name_is_substituted(generated):
-    """A Chinese name with parentheses is a fine display name and a bad file name."""
-    for entry in generated["report"]["renamed_components"]:
-        assert entry["file_name"].endswith(".xml")
-        assert entry["file_name"][: -len(".xml")].isascii()
-        assert entry["reason"]
+def test_a_chinese_layer_name_becomes_an_ascii_file_name(generated):
+    """Transliteration is what makes the fallback to an item id unnecessary.
+
+    Before naming existed a Chinese layer name could not be a file name, so the
+    description was called after its hash; now every name is ASCII, and a reader
+    of the file list sees what the artist drew.
+    """
+    assert generated["report"]["renamed_components"] == []
+    for entry in generated["report"]["components"]:
+        assert Path(entry["file"]).name.removesuffix(".xml").isascii(), entry
+
+
+def test_every_package_writes_its_id_constants(generated):
+    """The constants are the stable handle; a name is free to change."""
+    package = generated["report"]["packages"][0]["package"]
+    ids_file = generated["project"] / "assets" / package / f"{naming.class_name(package)}Ids.cs"
+
+    assert ids_file.is_file()
+    assert ids_file.relative_to(generated["project"]).as_posix() in generated["report"]["files"]
+    source = ids_file.read_text(encoding="utf-8")
+    for entry in generated["report"]["components"]:
+        assert f'"{entry["id"]}"' in source, entry
+    # Every constant carries a distinct id, and no name is written twice.
+    constants = [line.strip() for line in source.splitlines() if "public const" in line]
+    assert len(constants) == len(set(constants))
 
 
 def test_package_xml_lists_every_component_and_resource(generated):
@@ -334,7 +353,9 @@ def test_each_instance_is_named_after_its_own_layer():
 
     assert not gaps
     root = next(spec for spec in specs if spec.exported)
-    assert [child.name for child in root.children] == ["卡片", "卡片副本"]
+    # Transliterated, not the Chinese layer name: a child name has to be ASCII in
+    # the editor, and both placements keep their own reading of the layer.
+    assert [child.name for child in root.children] == ["ka_pian", "ka_pian_fu_ben"]
 
 
 def test_two_instances_with_one_layer_name_are_disambiguated_and_reported():
@@ -350,9 +371,9 @@ def test_two_instances_with_one_layer_name_are_disambiguated_and_reported():
     named, renames = generator.disambiguate_instance_names(specs)
 
     root = next(spec for spec in named if spec.exported)
-    assert [child.name for child in root.children] == ["卡片", "卡片2"]
-    assert [entry["to"] for entry in renames] == ["卡片2"]
-    assert renames[0]["from"] == "卡片"
+    assert [child.name for child in root.children] == ["ka_pian", "ka_pian2"]
+    assert [entry["to"] for entry in renames] == ["ka_pian2"]
+    assert renames[0]["from"] == "ka_pian"
     assert renames[0]["reason"]
 
 

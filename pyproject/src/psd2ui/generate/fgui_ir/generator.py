@@ -51,7 +51,7 @@ from typing import Any
 from psd2ui import manifest
 from psd2ui.generate.fgui import jta, package, schema
 from psd2ui.generate.fgui import project as project_module
-from psd2ui.generate.fgui_ir import mapping, wire
+from psd2ui.generate.fgui_ir import mapping, naming, wire
 from psd2ui.ir import serialize
 from psd2ui.parse import fonts as font_engine
 
@@ -74,15 +74,33 @@ _SAFE_FILE_SEGMENT = re.compile(r"[A-Za-z0-9_-]+")
 def _file_segment(key: str, display_name: str) -> str:
     """The name a component description is written as.
 
-    The display name is preferred because a person reads the file list; when it
-    cannot be a file name -- this repository's documents are named in Chinese and
-    this one carries parentheses -- the item id is used instead, which is stable
-    and safe.  Which happened is recorded in the report, so a reader never has to
-    guess why a file is called ``tg2r663i``.
+    The display name is preferred because a person reads the file list.  Naming
+    now hands over an ASCII name, so the fallback is left for the one case that
+    has no assigned name: a reference to a component this document does not
+    describe, whose only name is the layer it was read from.  Which happened is
+    recorded in the report, so a reader never has to guess why a file is called
+    ``tg2r663i``.
     """
     if _SAFE_FILE_SEGMENT.fullmatch(display_name or ""):
         return display_name
     return _id(key)
+
+
+def _named_ids(specs: Sequence[package.ComponentSpec]) -> list[tuple[str, str]]:
+    """Every editor resource of one package, as ``(name, id)``.
+
+    Inline leaves are included: on a screen they are the controls a caller
+    reaches for, and they have no description file of their own to be discovered
+    in.  An element without a ``name`` cannot be addressed at all, so it is not
+    listed rather than listed under the empty string.
+    """
+    pairs = [(spec.name, spec.node_id) for spec in specs]
+    for spec in specs:
+        for inline in spec.inline:
+            name = inline.element.get("name")
+            if name:
+                pairs.append((name, inline.node_id))
+    return pairs
 
 
 def _id(key: str) -> str:
@@ -238,6 +256,10 @@ class _Index:
         # instead of after its uuid.
         self.smart_names: dict[str, str] = {}
         self.screen_names: dict[str, str] = {}
+        #: Readable name per key, filled per package by :meth:`assign_names`.
+        self.named: dict[str, naming.Named] = {}
+        #: Every name that had to be decided -- ambiguity or a clash.
+        self.name_notes: list[dict[str, str]] = []
         for document in ir.get("documents") or ():
             for node in (document.get("nodes") or {}).values():
                 smart = node.get("smart_object") or {}
@@ -305,35 +327,96 @@ class _Index:
         return [str(child) for child in record.get("children") or ()]
 
     def name_of(self, key: str) -> str:
+        """The readable name this key was given, or its layer name if none.
+
+        Names are assigned per package by :meth:`assign_names`; a key outside
+        that walk (a screen root, a record only the report reads) keeps its layer
+        name, which is what every caller wanted before names were transliterated.
+        """
+        assigned = self.named.get(key)
+        return assigned.name if assigned is not None else self.layer_name_of(key)
+
+    def assign_names(self, package_name: str) -> None:
+        """Name everything one package describes, in document order.
+
+        Assignment order is the IR's own, so the same run always produces the
+        same names and a conflict always resolves to the same node: a report
+        that changes between two identical builds would make the whole
+        determinism check meaningless.
+        """
+        registry = naming.Names()
+        for key in self.component_roots():
+            record = self.record(key) or {}
+            owner = str(record.get("package") or "")
+            if owner and owner != package_name:
+                continue
+            self._name_subtree(key, registry)
+
+    def _name_subtree(self, key: str, registry: naming.Names) -> None:
+        """Name *key* and, depth first, the placements under it."""
+        if key in self.named:
+            return
         record = self.record(key) or {}
+        display = self.layer_name_of(key)
+        # A placement is a label, not a resource: it takes no prefix.
+        named = (
+            registry.assign_instance(display, _id(key))
+            if key in self.references
+            else registry.assign(record, display, _id(key))
+        )
+        self.named[key] = named
+        if named.code:
+            self.name_notes.append(
+                {"node": key, "name": named.name, "code": named.code, "detail": named.detail}
+            )
+        for child in self.children(key):
+            self._name_subtree(child, registry)
+
+    def layer_name_of(self, key: str) -> str:
+        """The name the layer carries, before transliteration.
+
+        Kept apart from :meth:`name_of` because two callers need the two halves:
+        the report prints what the artist wrote, and a name derived from it is a
+        translation, not a rename of the PSD.
+        """
+        uid = str((self.record(key) or {}).get("uid") or "")
+        return (
+            self._instance_layer_name(key)
+            or self.names.get(uid)
+            or self.smart_names.get(uid)
+            or self._smart_name_of_component(key)
+            # The screen root is not a layer, so it takes the screen's own name.
+            or self.screen_names.get(key)
+            or _id(key)
+        )
+
+    def _instance_layer_name(self, key: str) -> str:
+        """The layer name of the placement this key is, or ``""``.
+
+        An instance is a placement, not the component: the name a person knows is
+        the layer this placement sits on.  The reference records that uid
+        separately from the definition's, so two placements of one component keep
+        their own names.
+        """
         reference = self.references.get(key)
-        if reference is not None:
-            # An instance is a placement, not the component: the name a person
-            # knows is the layer this placement sits on.  The reference records
-            # that uid separately from the definition's, so two placements of
-            # one component keep their own names.  An IR written before the
-            # field existed falls through to the uid rules below.
-            instance = str(reference.get("instance") or "")
-            instance_name = self.names.get(instance) or ""
-            if instance_name:
-                return instance_name
-        uid = str(record.get("uid") or "")
-        name = self.names.get(uid) or ""
-        if name:
-            return name
-        # A component defined by a smart object has no layer name of its own.  Its
-        # instances do, and that is the name the artist recognises; falling back
-        # to the uuid would put a sha-like string on the file.
-        if uid in self.smart_names:
-            return self.smart_names[uid]
+        if reference is None:
+            return ""
+        return self.names.get(str(reference.get("instance") or ""), "")
+
+    def _smart_name_of_component(self, key: str) -> str:
+        """The name of a placement of *key*, for a component with no layer of its own.
+
+        A component defined by a smart object has no layer name; its instances do,
+        and that is the name the artist recognises -- falling back to the uuid
+        would put a sha-like string on the file.
+        """
         for reference in sorted(self.references.values(), key=lambda item: str(item.get("uid"))):
             if str(reference.get("component") or "") != key:
                 continue
-            instance_uid = str(reference.get("uid") or "")
-            if instance_uid in self.smart_names:
-                return self.smart_names[instance_uid]
-        # The screen root is not a layer, so it takes the screen's own name.
-        return self.screen_names.get(key) or _id(key)
+            name = self.smart_names.get(str(reference.get("uid") or ""), "")
+            if name:
+                return name
+        return ""
 
 
 def screen_canvas(ir: Mapping[str, Any], index: _Index, root: str) -> tuple[int, int]:
@@ -501,6 +584,7 @@ def component_specs(
     root_name: str | None = None,
     interface: bool = True,
     external_names: Mapping[tuple[str, str], str] | None = None,
+    notes: list[dict[str, str]] | None = None,
 ) -> tuple[
     list[package.ComponentSpec],
     list[dict[str, str]],
@@ -521,6 +605,14 @@ def component_specs(
     is called after an item id.
     """
     index = _Index(ir)
+    # Names first: every description, every placement and every file below reads
+    # them, and naming one package at a time is what makes a clash a clash
+    # (two packages may each hold a `btn_confirm`).
+    index.assign_names(package_name)
+    if notes is not None:
+        # Collected through the caller because the report is one per run and
+        # naming is one per package.
+        notes.extend({**note, "package": package_name} for note in index.name_notes)
     if interface and root_key is None:
         root_key = _screen_root(index, package_name)
     # Bound for both branches: a library package has no screen, so its root is
@@ -1215,6 +1307,7 @@ def generate(
     instance_renames: list[dict[str, str]] = []
     state_notes: list[dict[str, str]] = []
     slot_notes: list[dict[str, str]] = []
+    name_notes: list[dict[str, str]] = []
     components_report: list[dict[str, Any]] = []
     resources_report: list[dict[str, Any]] = []
     primary_screen: dict[str, Any] | None = None
@@ -1234,6 +1327,7 @@ def generate(
             root_name=package.SCREEN_COMPONENT_NAME if is_interface else None,
             interface=is_interface,
             external_names=external_names,
+            notes=name_notes,
         )
         for spec in specs:
             external_names[(name, _key_of(index, spec.node_id))] = spec.name
@@ -1286,6 +1380,16 @@ def generate(
             movieclips,
         )
         files.extend(project.relative(path) for path in written)
+        # The ids the editor gives a resource are hashes; a caller that wants to
+        # reference one by name reads the constants here instead of copying a
+        # hash into code that a retyped layer name would then break.  Inline
+        # leaves are listed too: on a screen they are the controls a caller
+        # actually reaches for, and they have no description file of their own.
+        ids_path = package_dir / f"{naming.class_name(name)}Ids.cs"
+        ids_path.write_text(
+            naming.csharp(name, sorted(_named_ids(specs))), encoding="utf-8"
+        )
+        files.append(project.relative(ids_path))
 
         # The report speaks both languages: a reader following a reference needs
         # the IR key, a reader opening the package needs the editor id.
@@ -1374,6 +1478,9 @@ def generate(
         "removed_packages": removed_packages,
         "state_notes": state_notes,
         "slot_notes": slot_notes,
+        # Naming decisions a reader would otherwise have to re-derive: a
+        # multi-reading character, or two names that fold to one pinyin.
+        "name_notes": name_notes,
         "unfilled_slots": wire.unfilled_slot_report(ir),
         "files": files,
         "fonts": dict(sorted(((ir.get("assets") or {}).get("fonts") or {}).items())),

@@ -360,7 +360,7 @@ def test_a_library_component_named_screen_stays_under_components(tmp_path, monke
     target = _generate(tmp_path / "out", ir, monkeypatch)
 
     package = tmp_path / "fguiproject" / "assets" / "Common"
-    assert (package / "components" / "Screen.xml").is_file()
+    assert (package / "components" / "comp_screen.xml").is_file()
     assert not (package / "Screen.xml").exists()
     root = ET.fromstring((package / "package.xml").read_text(encoding="utf-8"))
     resources = root.find("resources")
@@ -370,7 +370,12 @@ def test_a_library_component_named_screen_stays_under_components(tmp_path, monke
 
 
 def test_a_child_named_screen_does_not_take_the_entry_point(tmp_path, monkeypatch):
-    """The root keeps Screen.xml even when a child's display name is Screen."""
+    """The root keeps Screen.xml even when a child's layer is called Screen.
+
+    The kind prefix is what separates them now -- ``Screen`` becomes
+    ``comp_screen`` and the entry point's fixed name is untouched -- so the
+    collision this test used to reach through a rename cannot arise.
+    """
     ir = _ir()
     ir["components"]["c_clash"] = {
         "kind": "component",
@@ -387,5 +392,6 @@ def test_a_child_named_screen_does_not_take_the_entry_point(tmp_path, monkeypatc
     package = tmp_path / "fguiproject" / "assets" / "WndRank"
     assert (package / "Screen.xml").is_file()
     assert not (package / "components" / "Screen.xml").exists()
-    assert target["renamed_components"], target["renamed_components"]
+    assert [path.name for path in (package / "components").glob("Screen*.xml")] == []
+    assert target["renamed_components"] == [], target["renamed_components"]
 PATH_DUMMY=1

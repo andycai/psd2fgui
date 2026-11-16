@@ -7,6 +7,12 @@ dependencies = [
     # The composite extra is a hard dependency: without it gradient fills raise
     # ImportError during rasterisation (see design D-4).
     "psd-tools[composite]>=1.10.1",
+    # Instance names in the generated project must be ASCII (§5): the editor's
+    # identifiers are, and a Chinese layer name is not.  Transliteration is the
+    # one step of that which cannot be written by hand -- a table of every
+    # character is a dictionary, not code.
+    "pypinyin>=0.55.0",
+    "pypinyin>=0.55.0",
 ]
 
 [project.scripts]
