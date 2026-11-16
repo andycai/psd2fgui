@@ -1,0 +1,17 @@
+{
+  "artifacts": [
+    {
+      "path": "06-fgui/report.json",
+      "sha256": "7f92ba9b829677da549ee1e995a3e4719b06dbfd45545a342cc36b7df730ae87"
+    }
+  ],
+  "degraded_nodes": [],
+  "input": {
+    "path": "art/screens/psd2fgui-test.psd",
+    "sha256": "e67e895f3de7702e457e3c88489003b2d94808d7f426ca4df948a673aacd38b1"
+  },
+  "missing_fonts": [],
+  "skipped_hidden": [],
+  "stage": "06-fgui",
+  "status": "ok"
+}

@@ -1,0 +1,52 @@
+{
+  "artifacts": [
+    {
+      "path": "01-parse/colors.json",
+      "sha256": "0c5706303d2f4638088126d3423b779da9cdc1ebdc3d32487b9f82884c03272d"
+    },
+    {
+      "path": "01-parse/effects.json",
+      "sha256": "e36dd04d6de00753ee7445eeaa04f87d59c2634e8a9b373c869a56f9180a0b84"
+    },
+    {
+      "path": "01-parse/features.json",
+      "sha256": "9bcdc974f697a5a02ce7f6816a94f3cb50853b81a5d14a8902ca055d681c5d72"
+    },
+    {
+      "path": "01-parse/layers.json",
+      "sha256": "f639d27503bee4ce0812d95dbd4866069dc0d4944a1d90e9822b6c327a09f3ec"
+    },
+    {
+      "path": "01-parse/text.json",
+      "sha256": "0f9eadb8970dc527a86ceb2429f74ecb08913bcc1d43f4473b15d90f57830f3a"
+    }
+  ],
+  "degraded_nodes": [],
+  "duplicate_sources": {},
+  "input": {
+    "path": "art/screens/psd2fgui-test.psd",
+    "sha256": "e67e895f3de7702e457e3c88489003b2d94808d7f426ca4df948a673aacd38b1"
+  },
+  "missing_fonts": [
+    {
+      "fallback_font": "Helvetica",
+      "requested_font": "Adobe Heiti Std"
+    },
+    {
+      "fallback_font": "Helvetica",
+      "requested_font": "Adobe Invis Font"
+    },
+    {
+      "fallback_font": "Helvetica",
+      "requested_font": "ST Fangsong"
+    }
+  ],
+  "skipped_hidden": [
+    "矩形 14 副本@down",
+    "矩形 14 副本@down",
+    "矩形 14 副本@down"
+  ],
+  "stage": "01-parse",
+  "status": "ok",
+  "variants": []
+}

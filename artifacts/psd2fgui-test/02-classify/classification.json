@@ -1,0 +1,663 @@
+{
+  "mode": "auto",
+  "nodes": {
+    "n000000": {
+      "candidates": [
+        {
+          "rules": [
+            "scrollview.control"
+          ],
+          "score": 1.0,
+          "type": "scrollview"
+        },
+        {
+          "rules": [
+            "container.group"
+          ],
+          "score": 0.6,
+          "type": "container"
+        }
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "rule": "scrollview.control",
+      "type": "scrollview"
+    },
+    "n000001": {
+      "candidates": [
+        {
+          "rules": [
+            "image.pixel"
+          ],
+          "score": 0.6,
+          "type": "image"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "image.pixel",
+      "type": "image"
+    },
+    "n000002": {
+      "candidates": [
+        {
+          "rules": [
+            "image.pixel"
+          ],
+          "score": 0.6,
+          "type": "image"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "image.pixel",
+      "type": "image"
+    },
+    "n000003": {
+      "candidates": [
+        {
+          "rules": [
+            "image.pixel"
+          ],
+          "score": 0.6,
+          "type": "image"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "image.pixel",
+      "type": "image"
+    },
+    "n000004": {
+      "candidates": [
+        {
+          "rules": [
+            "dropdown.control"
+          ],
+          "score": 1.0,
+          "type": "dropdown"
+        },
+        {
+          "rules": [
+            "container.group"
+          ],
+          "score": 0.6,
+          "type": "container"
+        }
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "rule": "dropdown.control",
+      "type": "dropdown"
+    },
+    "n000005": {
+      "candidates": [
+        {
+          "rules": [
+            "label.text"
+          ],
+          "score": 0.6,
+          "type": "label"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "label.text",
+      "type": "label"
+    },
+    "n000006": {
+      "candidates": [
+        {
+          "rules": [
+            "label.text"
+          ],
+          "score": 0.6,
+          "type": "label"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "label.text",
+      "type": "label"
+    },
+    "n000007": {
+      "candidates": [
+        {
+          "rules": [
+            "button.control"
+          ],
+          "score": 1.0,
+          "type": "button"
+        },
+        {
+          "rules": [
+            "container.group"
+          ],
+          "score": 0.6,
+          "type": "container"
+        }
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "rule": "button.control",
+      "type": "button"
+    },
+    "n000008": {
+      "candidates": [
+        {
+          "rules": [
+            "image.pixel"
+          ],
+          "score": 0.6,
+          "type": "image"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "image.pixel",
+      "type": "image"
+    },
+    "n000009": {
+      "candidates": [
+        {
+          "rules": [
+            "label.text"
+          ],
+          "score": 0.6,
+          "type": "label"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "label.text",
+      "type": "label"
+    },
+    "n000010": {
+      "candidates": [
+        {
+          "rules": [
+            "button.control"
+          ],
+          "score": 1.0,
+          "type": "button"
+        },
+        {
+          "rules": [
+            "container.group"
+          ],
+          "score": 0.6,
+          "type": "container"
+        }
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "rule": "button.control",
+      "type": "button"
+    },
+    "n000011": {
+      "candidates": [
+        {
+          "rules": [
+            "image.pixel"
+          ],
+          "score": 0.6,
+          "type": "image"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "image.pixel",
+      "type": "image"
+    },
+    "n000012": {
+      "candidates": [
+        {
+          "rules": [
+            "label.text"
+          ],
+          "score": 0.6,
+          "type": "label"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "label.text",
+      "type": "label"
+    },
+    "n000013": {
+      "candidates": [
+        {
+          "rules": [
+            "button.control"
+          ],
+          "score": 1.0,
+          "type": "button"
+        },
+        {
+          "rules": [
+            "container.group"
+          ],
+          "score": 0.6,
+          "type": "container"
+        }
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "rule": "button.control",
+      "type": "button"
+    },
+    "n000014": {
+      "candidates": [
+        {
+          "rules": [
+            "image.pixel"
+          ],
+          "score": 0.6,
+          "type": "image"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "image.pixel",
+      "type": "image"
+    },
+    "n000015": {
+      "candidates": [
+        {
+          "rules": [
+            "label.text"
+          ],
+          "score": 0.6,
+          "type": "label"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "label.text",
+      "type": "label"
+    },
+    "n000016": {
+      "candidates": [
+        {
+          "rules": [
+            "button.control"
+          ],
+          "score": 1.0,
+          "type": "button"
+        },
+        {
+          "rules": [
+            "container.group"
+          ],
+          "score": 0.6,
+          "type": "container"
+        }
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "rule": "button.control",
+      "type": "button"
+    },
+    "n000017": {
+      "candidates": [
+        {
+          "rules": [
+            "image.pixel"
+          ],
+          "score": 0.6,
+          "type": "image"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "image.pixel",
+      "type": "image"
+    },
+    "n000018": {
+      "candidates": [
+        {
+          "rules": [
+            "label.text"
+          ],
+          "score": 0.6,
+          "type": "label"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "label.text",
+      "type": "label"
+    },
+    "n000019": {
+      "candidates": [
+        {
+          "rules": [
+            "button.control"
+          ],
+          "score": 1.0,
+          "type": "button"
+        },
+        {
+          "rules": [
+            "container.group"
+          ],
+          "score": 0.6,
+          "type": "container"
+        }
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "rule": "button.control",
+      "type": "button"
+    },
+    "n000020": {
+      "candidates": [
+        {
+          "rules": [
+            "image.pixel"
+          ],
+          "score": 0.6,
+          "type": "image"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "image.pixel",
+      "type": "image"
+    },
+    "n000021": {
+      "candidates": [
+        {
+          "rules": [
+            "label.text"
+          ],
+          "score": 0.6,
+          "type": "label"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "label.text",
+      "type": "label"
+    },
+    "n000022": {
+      "candidates": [
+        {
+          "rules": [
+            "button.control"
+          ],
+          "score": 1.0,
+          "type": "button"
+        },
+        {
+          "rules": [
+            "container.group"
+          ],
+          "score": 0.6,
+          "type": "container"
+        }
+      ],
+      "confidence": 1.0,
+      "degraded": false,
+      "rule": "button.control",
+      "type": "button"
+    },
+    "n000023": {
+      "candidates": [
+        {
+          "rules": [
+            "image.pixel"
+          ],
+          "score": 0.6,
+          "type": "image"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "image.pixel",
+      "type": "image"
+    },
+    "n000024": {
+      "candidates": [
+        {
+          "rules": [
+            "label.text"
+          ],
+          "score": 0.6,
+          "type": "label"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "label.text",
+      "type": "label"
+    },
+    "n000025": {
+      "candidates": [
+        {
+          "rules": [
+            "container.group"
+          ],
+          "score": 0.6,
+          "type": "container"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": true,
+      "rule": "degraded.kind_only",
+      "type": "container"
+    },
+    "n000026": {
+      "candidates": [
+        {
+          "rules": [
+            "image.pixel"
+          ],
+          "score": 0.6,
+          "type": "image"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "image.pixel",
+      "type": "image"
+    },
+    "n000027": {
+      "candidates": [
+        {
+          "rules": [
+            "image.pixel"
+          ],
+          "score": 0.6,
+          "type": "image"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "image.pixel",
+      "type": "image"
+    },
+    "n000028": {
+      "candidates": [
+        {
+          "rules": [
+            "container.group"
+          ],
+          "score": 0.6,
+          "type": "container"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": true,
+      "rule": "degraded.kind_only",
+      "type": "container"
+    },
+    "n000029": {
+      "candidates": [
+        {
+          "rules": [
+            "image.pixel"
+          ],
+          "score": 0.6,
+          "type": "image"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "image.pixel",
+      "type": "image"
+    },
+    "n000030": {
+      "candidates": [
+        {
+          "rules": [
+            "image.pixel"
+          ],
+          "score": 0.6,
+          "type": "image"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "image.pixel",
+      "type": "image"
+    },
+    "n000031": {
+      "candidates": [
+        {
+          "rules": [
+            "container.group"
+          ],
+          "score": 0.6,
+          "type": "container"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": true,
+      "rule": "degraded.kind_only",
+      "type": "container"
+    },
+    "n000032": {
+      "candidates": [
+        {
+          "rules": [
+            "image.pixel"
+          ],
+          "score": 0.6,
+          "type": "image"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "image.pixel",
+      "type": "image"
+    },
+    "n000033": {
+      "candidates": [
+        {
+          "rules": [
+            "image.pixel"
+          ],
+          "score": 0.6,
+          "type": "image"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "image.pixel",
+      "type": "image"
+    },
+    "n000034": {
+      "candidates": [
+        {
+          "rules": [
+            "label.text"
+          ],
+          "score": 0.6,
+          "type": "label"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "label.text",
+      "type": "label"
+    },
+    "n000035": {
+      "candidates": [
+        {
+          "rules": [
+            "label.text"
+          ],
+          "score": 0.6,
+          "type": "label"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "label.text",
+      "type": "label"
+    },
+    "n000036": {
+      "candidates": [
+        {
+          "rules": [
+            "label.text"
+          ],
+          "score": 0.6,
+          "type": "label"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "label.text",
+      "type": "label"
+    },
+    "n000037": {
+      "candidates": [
+        {
+          "rules": [
+            "label.text"
+          ],
+          "score": 0.6,
+          "type": "label"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "label.text",
+      "type": "label"
+    },
+    "n000038": {
+      "candidates": [
+        {
+          "rules": [
+            "container.group"
+          ],
+          "score": 0.6,
+          "type": "container"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": true,
+      "rule": "degraded.kind_only",
+      "type": "container"
+    },
+    "n000039": {
+      "candidates": [
+        {
+          "rules": [
+            "image.pixel"
+          ],
+          "score": 0.6,
+          "type": "image"
+        }
+      ],
+      "confidence": 0.6,
+      "degraded": false,
+      "rule": "image.pixel",
+      "type": "image"
+    }
+  },
+  "schema": "psd2ui.classification/1",
+  "threshold": 0.55
+}

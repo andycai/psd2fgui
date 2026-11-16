@@ -1,0 +1,65 @@
+{
+  "layers": {
+    "n000001": {
+      "alpha": 255,
+      "color": "#38343A",
+      "pixels": 727040
+    },
+    "n000002": {
+      "alpha": 255,
+      "color": "#261113",
+      "pixels": 20353
+    },
+    "n000008": {
+      "alpha": 255,
+      "color": "#673521",
+      "pixels": 11195
+    },
+    "n000011": {
+      "alpha": 255,
+      "color": "#673521",
+      "pixels": 11195
+    },
+    "n000014": {
+      "alpha": 255,
+      "color": "#64331F",
+      "pixels": 18215
+    },
+    "n000026": {
+      "alpha": 255,
+      "color": "#221711",
+      "pixels": 1122
+    },
+    "n000027": {
+      "alpha": 254,
+      "color": "#B0600C",
+      "pixels": 348
+    },
+    "n000029": {
+      "alpha": 255,
+      "color": "#5B5B06",
+      "pixels": 6510
+    },
+    "n000030": {
+      "alpha": 255,
+      "color": "#E8A626",
+      "pixels": 115
+    },
+    "n000032": {
+      "alpha": 255,
+      "color": "#5B5B06",
+      "pixels": 6510
+    },
+    "n000033": {
+      "alpha": 255,
+      "color": "#E8A626",
+      "pixels": 115
+    },
+    "n000039": {
+      "alpha": 255,
+      "color": "#FFFAFA",
+      "pixels": 514
+    }
+  },
+  "schema": "psd2ui.colors/1"
+}

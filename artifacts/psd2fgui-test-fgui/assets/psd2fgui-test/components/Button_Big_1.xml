@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="289,75" extention="Button">
+  <controller name="button" pages="0,up,1,down,2,over,3,selectedOver,4,disabled"/>
+  <displayList>
+    <image id="7xn8cdzn" name="圆角矩形" src="rf12867cd" xy="0,0" size="289,75">
+      <gearDisplay controller="button" pages="0,1,2,3,4"/>
+    </image>
+    <text id="rfsro7ka" name="title" xy="26,21" size="237,29" font="Helvetica" fontSize="30" color="#ffffff" vAlign="middle" autoSize="none" singleLine="true"/>
+  </displayList>
+  <Button/>
+</component>

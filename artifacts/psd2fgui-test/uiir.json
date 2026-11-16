@@ -1,0 +1,2677 @@
+{
+  "assets": {
+    "directory": "psd2ui-assets",
+    "fonts": {
+      "Adobe Heiti Std": {
+        "font": "Helvetica",
+        "requested": "Adobe Heiti Std",
+        "source": "fallback"
+      }
+    },
+    "resources": {
+      "r0109d299": {
+        "confidence": null,
+        "file": "psd2ui-assets/r0109d299.png",
+        "size": [
+          342,
+          190
+        ],
+        "stretch_fallback_reason": "border_too_wide",
+        "stretchable": false
+      },
+      "r355e9574": {
+        "confidence": null,
+        "file": "psd2ui-assets/r355e9574.png",
+        "size": [
+          1136,
+          500
+        ],
+        "stretch_fallback_reason": "border_too_wide",
+        "stretchable": false
+      },
+      "r36bd389a": {
+        "confidence": null,
+        "file": "psd2ui-assets/r36bd389a.png",
+        "size": [
+          141,
+          49
+        ],
+        "stretch_fallback_reason": "degenerate_band",
+        "stretchable": false
+      },
+      "r409a025a": {
+        "confidence": null,
+        "file": "psd2ui-assets/r409a025a.png",
+        "size": [
+          181,
+          75
+        ],
+        "stretch_fallback_reason": "degenerate_band",
+        "stretchable": false
+      },
+      "r68cbece3": {
+        "confidence": null,
+        "file": "psd2ui-assets/r68cbece3.png",
+        "size": [
+          62,
+          55
+        ],
+        "stretch_fallback_reason": "degenerate_band",
+        "stretchable": false
+      },
+      "ra6a82721": {
+        "confidence": null,
+        "file": "psd2ui-assets/ra6a82721.png",
+        "size": [
+          480,
+          26
+        ],
+        "stretch_fallback_reason": "border_too_wide",
+        "stretchable": false
+      },
+      "ra78a5c0a": {
+        "confidence": null,
+        "file": "psd2ui-assets/ra78a5c0a.png",
+        "size": [
+          141,
+          49
+        ],
+        "stretch_fallback_reason": "degenerate_band",
+        "stretchable": false
+      },
+      "ra7d06e33": {
+        "confidence": null,
+        "file": "psd2ui-assets/ra7d06e33.png",
+        "size": [
+          1136,
+          640
+        ],
+        "stretch_fallback_reason": "border_too_wide",
+        "stretchable": false
+      },
+      "raadf05f1": {
+        "confidence": null,
+        "file": "psd2ui-assets/raadf05f1.png",
+        "size": [
+          25,
+          47
+        ],
+        "stretch_fallback_reason": "degenerate_band",
+        "stretchable": false
+      },
+      "re5121a1f": {
+        "confidence": null,
+        "file": "psd2ui-assets/re5121a1f.png",
+        "size": [
+          36,
+          36
+        ],
+        "stretch_fallback_reason": "border_too_wide",
+        "stretchable": false
+      },
+      "redbd1d0b": {
+        "confidence": null,
+        "file": "psd2ui-assets/redbd1d0b.png",
+        "size": [
+          46,
+          49
+        ],
+        "stretch_fallback_reason": "border_too_wide",
+        "stretchable": false
+      },
+      "rf12867cd": {
+        "confidence": null,
+        "file": "psd2ui-assets/rf12867cd.png",
+        "size": [
+          289,
+          75
+        ],
+        "stretch_fallback_reason": "degenerate_band",
+        "stretchable": false
+      }
+    },
+    "schema": "psd2ui.uiir-assets/1",
+    "stats": {
+      "merged": 7,
+      "nodes_considered": 19,
+      "resources_exported": 12
+    },
+    "usages": [
+      {
+        "node": "art/screens/psd2fgui-test:layer:1333",
+        "resource": "redbd1d0b",
+        "stretch_mode": "simple",
+        "target_bbox": [
+          1072,
+          7,
+          1118,
+          56
+        ]
+      },
+      {
+        "node": "art/screens/psd2fgui-test:layer:1336",
+        "resource": "ra7d06e33",
+        "stretch_mode": "simple",
+        "target_bbox": [
+          0,
+          0,
+          1136,
+          640
+        ]
+      },
+      {
+        "node": "art/screens/psd2fgui-test:layer:1337",
+        "resource": "r0109d299",
+        "stretch_mode": "simple",
+        "target_bbox": [
+          0,
+          0,
+          342,
+          190
+        ]
+      },
+      {
+        "node": "art/screens/psd2fgui-test:layer:1372",
+        "resource": "rf12867cd",
+        "stretch_mode": "simple",
+        "target_bbox": [
+          222,
+          516,
+          511,
+          591
+        ]
+      },
+      {
+        "node": "art/screens/psd2fgui-test:layer:1374",
+        "resource": "r409a025a",
+        "stretch_mode": "simple",
+        "target_bbox": [
+          224,
+          422,
+          405,
+          497
+        ]
+      },
+      {
+        "node": "art/screens/psd2fgui-test:layer:1375",
+        "resource": "r409a025a",
+        "stretch_mode": "simple",
+        "target_bbox": [
+          514,
+          422,
+          695,
+          497
+        ]
+      },
+      {
+        "node": "art/screens/psd2fgui-test:layer:1415",
+        "resource": "ra6a82721",
+        "stretch_mode": "simple",
+        "target_bbox": [
+          415,
+          117,
+          895,
+          143
+        ]
+      },
+      {
+        "node": "art/screens/psd2fgui-test:layer:1477",
+        "resource": "re5121a1f",
+        "stretch_mode": "simple",
+        "target_bbox": [
+          457,
+          261,
+          493,
+          297
+        ]
+      },
+      {
+        "node": "art/screens/psd2fgui-test:layer:1478",
+        "resource": "r68cbece3",
+        "stretch_mode": "simple",
+        "target_bbox": [
+          457,
+          249,
+          519,
+          304
+        ]
+      },
+      {
+        "node": "art/screens/psd2fgui-test:layer:1626",
+        "resource": "r355e9574",
+        "stretch_mode": "simple",
+        "target_bbox": [
+          0,
+          120,
+          1136,
+          620
+        ]
+      },
+      {
+        "node": "art/screens/psd2fgui-test:layer:1655",
+        "resource": "raadf05f1",
+        "stretch_mode": "simple",
+        "target_bbox": [
+          661,
+          99,
+          686,
+          146
+        ]
+      },
+      {
+        "node": "art/screens/psd2fgui-test:layer:1692",
+        "resource": "r36bd389a",
+        "stretch_mode": "simple",
+        "target_bbox": [
+          753,
+          333,
+          894,
+          382
+        ]
+      },
+      {
+        "node": "art/screens/psd2fgui-test:layer:1694",
+        "resource": "r36bd389a",
+        "stretch_mode": "simple",
+        "target_bbox": [
+          448,
+          333,
+          589,
+          382
+        ]
+      },
+      {
+        "node": "art/screens/psd2fgui-test:layer:1699",
+        "resource": "r36bd389a",
+        "stretch_mode": "simple",
+        "target_bbox": [
+          602,
+          333,
+          743,
+          382
+        ]
+      },
+      {
+        "node": "art/screens/psd2fgui-test:layer:1736",
+        "resource": "ra6a82721",
+        "stretch_mode": "simple",
+        "target_bbox": [
+          415,
+          194,
+          895,
+          220
+        ]
+      },
+      {
+        "node": "art/screens/psd2fgui-test:layer:1737",
+        "resource": "raadf05f1",
+        "stretch_mode": "simple",
+        "target_bbox": [
+          661,
+          176,
+          686,
+          223
+        ]
+      },
+      {
+        "node": "art/screens/psd2fgui-test:layer:1754",
+        "resource": "ra78a5c0a",
+        "stretch_mode": "simple",
+        "target_bbox": [
+          448,
+          333,
+          589,
+          382
+        ]
+      },
+      {
+        "node": "art/screens/psd2fgui-test:layer:1755",
+        "resource": "ra78a5c0a",
+        "stretch_mode": "simple",
+        "target_bbox": [
+          602,
+          333,
+          743,
+          382
+        ]
+      },
+      {
+        "node": "art/screens/psd2fgui-test:layer:1756",
+        "resource": "ra78a5c0a",
+        "stretch_mode": "simple",
+        "target_bbox": [
+          753,
+          333,
+          894,
+          382
+        ]
+      }
+    ]
+  },
+  "components": {
+    "c_5qq4jex6": {
+      "children": [
+        "e_9gqide4l",
+        "e_j3ifoz3t",
+        "e_ee2fnks4"
+      ],
+      "kind": "screen",
+      "package": "psd2fgui-test",
+      "size": [
+        1136,
+        640
+      ],
+      "uid": "art/screens/psd2fgui-test:canvas"
+    }
+  },
+  "config": {
+    "design": [
+      1920,
+      1080
+    ],
+    "font_map": {},
+    "layout_tolerance": {
+      "minimum_px": 8,
+      "ratio": 0.02
+    },
+    "names": {},
+    "owners": {},
+    "schema": "psd2ui.project/1"
+  },
+  "documents": [
+    {
+      "doc_key": "art/screens/psd2fgui-test",
+      "layer_ids": {
+        "duplicates": [],
+        "fallback": false,
+        "hit_rate": 1.0,
+        "missing": 0
+      },
+      "nodes": {
+        "art/screens/psd2fgui-test:layer:1333": {
+          "bbox": [
+            1072,
+            7,
+            1118,
+            56
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "pixel",
+          "layer_id": 1333,
+          "markers": {
+            "base": "x Copy",
+            "duplicates": [],
+            "markers": {},
+            "name": "x Copy@up",
+            "pages": [],
+            "states": [
+              "up"
+            ],
+            "unknown": []
+          },
+          "name": "x Copy",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1335",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1333",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1335": {
+          "bbox": [
+            1072,
+            7,
+            1118,
+            56
+          ],
+          "blend_mode": "pass_through",
+          "children": [
+            "art/screens/psd2fgui-test:layer:1333"
+          ],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "group",
+          "layer_id": 1335,
+          "markers": {
+            "base": "Button_Close",
+            "duplicates": [],
+            "markers": {
+              "btn": ""
+            },
+            "name": "Button_Close#btn",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "Button_Close",
+          "opacity": 255,
+          "parent": null,
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1335",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1336": {
+          "bbox": [
+            0,
+            0,
+            1136,
+            640
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "pixel",
+          "layer_id": 1336,
+          "markers": {
+            "base": "BG-1",
+            "duplicates": [],
+            "markers": {},
+            "name": "BG-1",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "BG-1",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:4",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1336",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1337": {
+          "bbox": [
+            0,
+            0,
+            342,
+            190
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "pixel",
+          "layer_id": 1337,
+          "markers": {
+            "base": "四个文字排版",
+            "duplicates": [],
+            "markers": {},
+            "name": "四个文字排版",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "四个文字排版",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:4",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1337",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1338": {
+          "bbox": [
+            222,
+            99,
+            895,
+            591
+          ],
+          "blend_mode": "pass_through",
+          "children": [
+            "art/screens/psd2fgui-test:layer:838",
+            "art/screens/psd2fgui-test:layer:839",
+            "art/screens/psd2fgui-test:layer:1703",
+            "art/screens/psd2fgui-test:layer:1707",
+            "art/screens/psd2fgui-test:layer:1705",
+            "art/screens/psd2fgui-test:layer:1688",
+            "art/screens/psd2fgui-test:layer:1702",
+            "art/screens/psd2fgui-test:layer:1697",
+            "art/screens/psd2fgui-test:layer:1690",
+            "art/screens/psd2fgui-test:layer:1738",
+            "art/screens/psd2fgui-test:layer:1684",
+            "art/screens/psd2fgui-test:layer:749",
+            "art/screens/psd2fgui-test:layer:754",
+            "art/screens/psd2fgui-test:layer:755",
+            "art/screens/psd2fgui-test:layer:757"
+          ],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "group",
+          "layer_id": 1338,
+          "markers": {
+            "base": "Content",
+            "duplicates": [],
+            "markers": {},
+            "name": "Content",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "Content",
+          "opacity": 255,
+          "parent": null,
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1338",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1372": {
+          "bbox": [
+            222,
+            516,
+            511,
+            591
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "pixel",
+          "layer_id": 1372,
+          "markers": {
+            "base": "圆角矩形",
+            "duplicates": [],
+            "markers": {},
+            "name": "圆角矩形@up",
+            "pages": [],
+            "states": [
+              "up"
+            ],
+            "unknown": []
+          },
+          "name": "圆角矩形",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1705",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1372",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1374": {
+          "bbox": [
+            224,
+            422,
+            405,
+            497
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "pixel",
+          "layer_id": 1374,
+          "markers": {
+            "base": "圆角矩形",
+            "duplicates": [],
+            "markers": {},
+            "name": "圆角矩形@up",
+            "pages": [],
+            "states": [
+              "up"
+            ],
+            "unknown": []
+          },
+          "name": "圆角矩形",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1703",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1374",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1375": {
+          "bbox": [
+            514,
+            422,
+            695,
+            497
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "pixel",
+          "layer_id": 1375,
+          "markers": {
+            "base": "圆角矩形",
+            "duplicates": [],
+            "markers": {},
+            "name": "圆角矩形@up",
+            "pages": [],
+            "states": [
+              "up"
+            ],
+            "unknown": []
+          },
+          "name": "圆角矩形",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1707",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1375",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1415": {
+          "bbox": [
+            415,
+            117,
+            895,
+            143
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "pixel",
+          "layer_id": 1415,
+          "markers": {
+            "base": "轨道",
+            "duplicates": [],
+            "markers": {},
+            "name": "轨道",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "轨道",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1684",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1415",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1477": {
+          "bbox": [
+            457,
+            261,
+            493,
+            297
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "pixel",
+          "layer_id": 1477,
+          "markers": {
+            "base": "椭圆 1 副本 37",
+            "duplicates": [],
+            "markers": {},
+            "name": "椭圆 1 副本 37",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "椭圆 1 副本 37",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1690",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1477",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1478": {
+          "bbox": [
+            457,
+            249,
+            519,
+            304
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "pixel",
+          "layer_id": 1478,
+          "markers": {
+            "base": "图层 143 副本",
+            "duplicates": [],
+            "markers": {},
+            "name": "图层 143 副本@down",
+            "pages": [],
+            "states": [
+              "down"
+            ],
+            "unknown": []
+          },
+          "name": "图层 143 副本",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1690",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1478",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1626": {
+          "bbox": [
+            0,
+            120,
+            1136,
+            620
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "pixel",
+          "layer_id": 1626,
+          "markers": {
+            "base": "图层 147",
+            "duplicates": [],
+            "markers": {},
+            "name": "图层 147",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "图层 147",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:4",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1626",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1655": {
+          "bbox": [
+            661,
+            99,
+            686,
+            146
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "pixel",
+          "layer_id": 1655,
+          "markers": {
+            "base": "滑块",
+            "duplicates": [],
+            "markers": {},
+            "name": "滑块",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "滑块",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1684",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1655",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1684": {
+          "bbox": [
+            415,
+            99,
+            895,
+            146
+          ],
+          "blend_mode": "pass_through",
+          "children": [
+            "art/screens/psd2fgui-test:layer:1415",
+            "art/screens/psd2fgui-test:layer:1655"
+          ],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "group",
+          "layer_id": 1684,
+          "markers": {
+            "base": "Com_Slider",
+            "duplicates": [],
+            "markers": {
+              "slider": ""
+            },
+            "name": "Com_Slider#slider",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "Com_Slider",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1338",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1684",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1688": {
+          "bbox": [
+            753,
+            333,
+            894,
+            382
+          ],
+          "blend_mode": "pass_through",
+          "children": [
+            "art/screens/psd2fgui-test:layer:1692",
+            "art/screens/psd2fgui-test:layer:1756",
+            "art/screens/psd2fgui-test:layer:769"
+          ],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "group",
+          "layer_id": 1688,
+          "markers": {
+            "base": "RadioButton_Small",
+            "duplicates": [],
+            "markers": {
+              "btn": ""
+            },
+            "name": "RadioButton_Small#btn",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "RadioButton_Small",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1338",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1688",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1690": {
+          "bbox": [
+            457,
+            249,
+            519,
+            304
+          ],
+          "blend_mode": "pass_through",
+          "children": [
+            "art/screens/psd2fgui-test:layer:1477",
+            "art/screens/psd2fgui-test:layer:1478"
+          ],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "group",
+          "layer_id": 1690,
+          "markers": {
+            "base": "CheckButton",
+            "duplicates": [],
+            "markers": {
+              "toggle": ""
+            },
+            "name": "CheckButton#toggle",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "CheckButton",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1338",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1690",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1692": {
+          "bbox": [
+            753,
+            333,
+            894,
+            382
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "pixel",
+          "layer_id": 1692,
+          "markers": {
+            "base": "矩形 14 副本",
+            "duplicates": [],
+            "markers": {},
+            "name": "矩形 14 副本@down",
+            "pages": [],
+            "states": [
+              "down"
+            ],
+            "unknown": []
+          },
+          "name": "矩形 14 副本",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1688",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1692",
+          "visible": false
+        },
+        "art/screens/psd2fgui-test:layer:1694": {
+          "bbox": [
+            448,
+            333,
+            589,
+            382
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "pixel",
+          "layer_id": 1694,
+          "markers": {
+            "base": "矩形 14 副本",
+            "duplicates": [],
+            "markers": {},
+            "name": "矩形 14 副本@down",
+            "pages": [],
+            "states": [
+              "down"
+            ],
+            "unknown": []
+          },
+          "name": "矩形 14 副本",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1697",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1694",
+          "visible": false
+        },
+        "art/screens/psd2fgui-test:layer:1696": {
+          "bbox": [
+            494,
+            343,
+            544,
+            368
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "type",
+          "layer_id": 1696,
+          "markers": {
+            "base": "标准",
+            "duplicates": [],
+            "markers": {
+              "slot": "title"
+            },
+            "name": "标准#slot=title",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "标准",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1697",
+          "screen": "psd2fgui-test",
+          "text": {
+            "align": "center",
+            "fill_color": "#FFCC99",
+            "font": "AdobeHeitiStd-Regular",
+            "font_size": 26.0,
+            "leading": 20.0,
+            "text": "标准",
+            "tracking": 0
+          },
+          "uid": "art/screens/psd2fgui-test:layer:1696",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1697": {
+          "bbox": [
+            448,
+            333,
+            589,
+            382
+          ],
+          "blend_mode": "pass_through",
+          "children": [
+            "art/screens/psd2fgui-test:layer:1694",
+            "art/screens/psd2fgui-test:layer:1754",
+            "art/screens/psd2fgui-test:layer:1696"
+          ],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "group",
+          "layer_id": 1697,
+          "markers": {
+            "base": "RadioButton_Small",
+            "duplicates": [],
+            "markers": {
+              "btn": ""
+            },
+            "name": "RadioButton_Small#btn",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "RadioButton_Small",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1338",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1697",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1699": {
+          "bbox": [
+            602,
+            333,
+            743,
+            382
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "pixel",
+          "layer_id": 1699,
+          "markers": {
+            "base": "矩形 14 副本",
+            "duplicates": [],
+            "markers": {},
+            "name": "矩形 14 副本@down",
+            "pages": [],
+            "states": [
+              "down"
+            ],
+            "unknown": []
+          },
+          "name": "矩形 14 副本",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1702",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1699",
+          "visible": false
+        },
+        "art/screens/psd2fgui-test:layer:1701": {
+          "bbox": [
+            644,
+            343,
+            694,
+            368
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "type",
+          "layer_id": 1701,
+          "markers": {
+            "base": "流畅",
+            "duplicates": [],
+            "markers": {
+              "slot": "title"
+            },
+            "name": "流畅#slot=title",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "流畅",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1702",
+          "screen": "psd2fgui-test",
+          "text": {
+            "align": "center",
+            "fill_color": "#FFCC99",
+            "font": "AdobeHeitiStd-Regular",
+            "font_size": 26.0,
+            "leading": 20.0,
+            "text": "流畅",
+            "tracking": 0
+          },
+          "uid": "art/screens/psd2fgui-test:layer:1701",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1702": {
+          "bbox": [
+            602,
+            333,
+            743,
+            382
+          ],
+          "blend_mode": "pass_through",
+          "children": [
+            "art/screens/psd2fgui-test:layer:1699",
+            "art/screens/psd2fgui-test:layer:1755",
+            "art/screens/psd2fgui-test:layer:1701"
+          ],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "group",
+          "layer_id": 1702,
+          "markers": {
+            "base": "RadioButton_Small",
+            "duplicates": [],
+            "markers": {
+              "btn": ""
+            },
+            "name": "RadioButton_Small#btn",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "RadioButton_Small",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1338",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1702",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1703": {
+          "bbox": [
+            224,
+            422,
+            405,
+            497
+          ],
+          "blend_mode": "pass_through",
+          "children": [
+            "art/screens/psd2fgui-test:layer:1374",
+            "art/screens/psd2fgui-test:layer:763"
+          ],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "group",
+          "layer_id": 1703,
+          "markers": {
+            "base": "Button_Big",
+            "duplicates": [],
+            "markers": {
+              "btn": ""
+            },
+            "name": "Button_Big#btn",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "Button_Big",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1338",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1703",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1705": {
+          "bbox": [
+            222,
+            516,
+            511,
+            591
+          ],
+          "blend_mode": "pass_through",
+          "children": [
+            "art/screens/psd2fgui-test:layer:1372",
+            "art/screens/psd2fgui-test:layer:761"
+          ],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "group",
+          "layer_id": 1705,
+          "markers": {
+            "base": "Button_Big_1",
+            "duplicates": [],
+            "markers": {
+              "btn": ""
+            },
+            "name": "Button_Big_1#btn",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "Button_Big_1",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1338",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1705",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1707": {
+          "bbox": [
+            514,
+            422,
+            695,
+            497
+          ],
+          "blend_mode": "pass_through",
+          "children": [
+            "art/screens/psd2fgui-test:layer:1375",
+            "art/screens/psd2fgui-test:layer:771"
+          ],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "group",
+          "layer_id": 1707,
+          "markers": {
+            "base": "Button_Big",
+            "duplicates": [],
+            "markers": {
+              "btn": ""
+            },
+            "name": "Button_Big#btn",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "Button_Big",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1338",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1707",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1736": {
+          "bbox": [
+            415,
+            194,
+            895,
+            220
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "pixel",
+          "layer_id": 1736,
+          "markers": {
+            "base": "轨道",
+            "duplicates": [],
+            "markers": {},
+            "name": "轨道",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "轨道",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1738",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1736",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1737": {
+          "bbox": [
+            661,
+            176,
+            686,
+            223
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "pixel",
+          "layer_id": 1737,
+          "markers": {
+            "base": "滑块",
+            "duplicates": [],
+            "markers": {},
+            "name": "滑块",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "滑块",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1738",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1737",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1738": {
+          "bbox": [
+            415,
+            176,
+            895,
+            223
+          ],
+          "blend_mode": "pass_through",
+          "children": [
+            "art/screens/psd2fgui-test:layer:1736",
+            "art/screens/psd2fgui-test:layer:1737"
+          ],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "group",
+          "layer_id": 1738,
+          "markers": {
+            "base": "Com_Slider",
+            "duplicates": [],
+            "markers": {
+              "slider": ""
+            },
+            "name": "Com_Slider#slider",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "Com_Slider",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1338",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1738",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1754": {
+          "bbox": [
+            448,
+            333,
+            589,
+            382
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "pixel",
+          "layer_id": 1754,
+          "markers": {
+            "base": "矩形 14",
+            "duplicates": [],
+            "markers": {},
+            "name": "矩形 14@up",
+            "pages": [],
+            "states": [
+              "up"
+            ],
+            "unknown": []
+          },
+          "name": "矩形 14",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1697",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1754",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1755": {
+          "bbox": [
+            602,
+            333,
+            743,
+            382
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "pixel",
+          "layer_id": 1755,
+          "markers": {
+            "base": "矩形 14",
+            "duplicates": [],
+            "markers": {},
+            "name": "矩形 14@up",
+            "pages": [],
+            "states": [
+              "up"
+            ],
+            "unknown": []
+          },
+          "name": "矩形 14",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1702",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1755",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:1756": {
+          "bbox": [
+            753,
+            333,
+            894,
+            382
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "pixel",
+          "layer_id": 1756,
+          "markers": {
+            "base": "矩形 14",
+            "duplicates": [],
+            "markers": {},
+            "name": "矩形 14@up",
+            "pages": [],
+            "states": [
+              "up"
+            ],
+            "unknown": []
+          },
+          "name": "矩形 14",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1688",
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:1756",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:4": {
+          "bbox": [
+            0,
+            0,
+            1136,
+            640
+          ],
+          "blend_mode": "pass_through",
+          "children": [
+            "art/screens/psd2fgui-test:layer:1336",
+            "art/screens/psd2fgui-test:layer:1337",
+            "art/screens/psd2fgui-test:layer:1626"
+          ],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "group",
+          "layer_id": 4,
+          "markers": {
+            "base": "背景",
+            "duplicates": [],
+            "markers": {},
+            "name": "背景",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "背景",
+          "opacity": 255,
+          "parent": null,
+          "screen": "psd2fgui-test",
+          "uid": "art/screens/psd2fgui-test:layer:4",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:749": {
+          "bbox": [
+            231,
+            113,
+            333,
+            139
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "type",
+          "layer_id": 749,
+          "markers": {
+            "base": "背景音乐",
+            "duplicates": [],
+            "markers": {},
+            "name": "背景音乐",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "背景音乐",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1338",
+          "screen": "psd2fgui-test",
+          "text": {
+            "fill_color": "#FFEEC5",
+            "font": "AdobeHeitiStd-Regular",
+            "font_size": 26.0,
+            "leading": 20.0,
+            "text": "背景音乐",
+            "tracking": 0
+          },
+          "uid": "art/screens/psd2fgui-test:layer:749",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:754": {
+          "bbox": [
+            231,
+            190,
+            333,
+            216
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "type",
+          "layer_id": 754,
+          "markers": {
+            "base": "游戏音效",
+            "duplicates": [],
+            "markers": {},
+            "name": "游戏音效",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "游戏音效",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1338",
+          "screen": "psd2fgui-test",
+          "text": {
+            "fill_color": "#FFEEC5",
+            "font": "AdobeHeitiStd-Regular",
+            "font_size": 26.0,
+            "leading": 20.0,
+            "text": "游戏音效",
+            "tracking": 0
+          },
+          "uid": "art/screens/psd2fgui-test:layer:754",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:755": {
+          "bbox": [
+            230,
+            267,
+            384,
+            293
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "type",
+          "layer_id": 755,
+          "markers": {
+            "base": "滚动信息显示",
+            "duplicates": [],
+            "markers": {},
+            "name": "滚动信息显示",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "滚动信息显示",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1338",
+          "screen": "psd2fgui-test",
+          "text": {
+            "fill_color": "#FFEEC5",
+            "font": "AdobeHeitiStd-Regular",
+            "font_size": 26.0,
+            "leading": 20.0,
+            "text": "滚动信息显示",
+            "tracking": 0
+          },
+          "uid": "art/screens/psd2fgui-test:layer:755",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:757": {
+          "bbox": [
+            231,
+            344,
+            333,
+            369
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "type",
+          "layer_id": 757,
+          "markers": {
+            "base": "显示设置",
+            "duplicates": [],
+            "markers": {},
+            "name": "显示设置",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "显示设置",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1338",
+          "screen": "psd2fgui-test",
+          "text": {
+            "fill_color": "#FFEEC5",
+            "font": "AdobeHeitiStd-Regular",
+            "font_size": 26.0,
+            "leading": 20.0,
+            "text": "显示设置",
+            "tracking": 0
+          },
+          "uid": "art/screens/psd2fgui-test:layer:757",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:761": {
+          "bbox": [
+            248,
+            537,
+            485,
+            566
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "type",
+          "layer_id": 761,
+          "markers": {
+            "base": "退出到服务器选择",
+            "duplicates": [],
+            "markers": {
+              "slot": "title"
+            },
+            "name": "退出到服务器选择#slot=title",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "退出到服务器选择",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1705",
+          "screen": "psd2fgui-test",
+          "text": {
+            "fill_color": "#FFFFFF",
+            "font": "AdobeHeitiStd-Regular",
+            "font_size": 30.0,
+            "leading": 20.0,
+            "text": "退出到服务器选择",
+            "tracking": 0
+          },
+          "uid": "art/screens/psd2fgui-test:layer:761",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:763": {
+          "bbox": [
+            275,
+            447,
+            355,
+            468
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "type",
+          "layer_id": 763,
+          "markers": {
+            "base": "客服中心",
+            "duplicates": [],
+            "markers": {
+              "slot": "title"
+            },
+            "name": "客服中心#slot=title",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "客服中心",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1703",
+          "screen": "psd2fgui-test",
+          "text": {
+            "fill_color": "#FFFFFF",
+            "font": "AdobeHeitiStd-Regular",
+            "font_size": 22.0,
+            "leading": 20.0,
+            "text": "客服中心",
+            "tracking": -100
+          },
+          "uid": "art/screens/psd2fgui-test:layer:763",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:769": {
+          "bbox": [
+            787,
+            343,
+            863,
+            368
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "type",
+          "layer_id": 769,
+          "markers": {
+            "base": "高画质",
+            "duplicates": [],
+            "markers": {
+              "slot": "title"
+            },
+            "name": "高画质#slot=title",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "高画质",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1688",
+          "screen": "psd2fgui-test",
+          "text": {
+            "align": "center",
+            "fill_color": "#FFCC99",
+            "font": "AdobeHeitiStd-Regular",
+            "font_size": 26.0,
+            "leading": 20.0,
+            "text": "高画质",
+            "tracking": 0
+          },
+          "uid": "art/screens/psd2fgui-test:layer:769",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:771": {
+          "bbox": [
+            564,
+            447,
+            645,
+            468
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "type",
+          "layer_id": 771,
+          "markers": {
+            "base": "恢复默认",
+            "duplicates": [],
+            "markers": {
+              "slot": "title"
+            },
+            "name": "恢复默认#slot=title",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "恢复默认",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1707",
+          "screen": "psd2fgui-test",
+          "text": {
+            "fill_color": "#FFFFFF",
+            "font": "AdobeHeitiStd-Regular",
+            "font_size": 22.0,
+            "leading": 20.0,
+            "text": "恢复默认",
+            "tracking": -100
+          },
+          "uid": "art/screens/psd2fgui-test:layer:771",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:838": {
+          "bbox": [
+            559,
+            539,
+            627,
+            562
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "type",
+          "layer_id": 838,
+          "markers": {
+            "base": "已登陆",
+            "duplicates": [],
+            "markers": {},
+            "name": "已登陆",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "已登陆",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1338",
+          "screen": "psd2fgui-test",
+          "text": {
+            "fill_color": "#FFEEC5",
+            "font": "AdobeHeitiStd-Regular",
+            "font_size": 24.0,
+            "leading": 20.0,
+            "text": "已登陆",
+            "tracking": 0
+          },
+          "uid": "art/screens/psd2fgui-test:layer:838",
+          "visible": true
+        },
+        "art/screens/psd2fgui-test:layer:839": {
+          "bbox": [
+            646,
+            540,
+            686,
+            560
+          ],
+          "blend_mode": "normal",
+          "children": [],
+          "depth": 0,
+          "fill_opacity": 255,
+          "kind": "type",
+          "layer_id": 839,
+          "markers": {
+            "base": "5 区",
+            "duplicates": [],
+            "markers": {},
+            "name": "5 区",
+            "pages": [],
+            "states": [],
+            "unknown": []
+          },
+          "name": "5 区",
+          "opacity": 255,
+          "parent": "art/screens/psd2fgui-test:layer:1338",
+          "screen": "psd2fgui-test",
+          "text": {
+            "fill_color": "#48E448",
+            "font": "AdobeHeitiStd-Regular",
+            "font_size": 24.0,
+            "leading": 20.0,
+            "text": "5 区",
+            "tracking": 0
+          },
+          "uid": "art/screens/psd2fgui-test:layer:839",
+          "visible": true
+        }
+      },
+      "root": [
+        "art/screens/psd2fgui-test:layer:4",
+        "art/screens/psd2fgui-test:layer:1338",
+        "art/screens/psd2fgui-test:layer:1335"
+      ],
+      "sha256": "e67e895f3de7702e457e3c88489003b2d94808d7f426ca4df948a673aacd38b1",
+      "size": [
+        1136,
+        640
+      ],
+      "source": "art/screens/psd2fgui-test.psd"
+    }
+  ],
+  "elements": {
+    "e_0bbm30kp": {
+      "bbox": [
+        602,
+        333,
+        743,
+        382
+      ],
+      "kind": "image",
+      "package": "psd2fgui-test",
+      "uid": "art/screens/psd2fgui-test:layer:1755",
+      "visible": true
+    },
+    "e_0n32mhnp": {
+      "bbox": [
+        448,
+        333,
+        589,
+        382
+      ],
+      "children": [
+        "e_ger09bac",
+        "e_ey8hkspb",
+        "e_ylsnleiw"
+      ],
+      "kind": "component",
+      "package": "psd2fgui-test",
+      "role": "btn",
+      "states": [
+        "down",
+        "up"
+      ],
+      "uid": "art/screens/psd2fgui-test:layer:1697",
+      "visible": true
+    },
+    "e_2vhmgj0g": {
+      "bbox": [
+        661,
+        99,
+        686,
+        146
+      ],
+      "kind": "image",
+      "package": "psd2fgui-test",
+      "uid": "art/screens/psd2fgui-test:layer:1655",
+      "visible": true
+    },
+    "e_30i9x5cs": {
+      "bbox": [
+        457,
+        261,
+        493,
+        297
+      ],
+      "kind": "image",
+      "package": "psd2fgui-test",
+      "uid": "art/screens/psd2fgui-test:layer:1477",
+      "visible": true
+    },
+    "e_4bbma337": {
+      "bbox": [
+        0,
+        0,
+        342,
+        190
+      ],
+      "kind": "image",
+      "package": "psd2fgui-test",
+      "uid": "art/screens/psd2fgui-test:layer:1337",
+      "visible": true
+    },
+    "e_5i4m7hcs": {
+      "bbox": [
+        230,
+        267,
+        384,
+        293
+      ],
+      "kind": "text",
+      "package": "psd2fgui-test",
+      "text": {
+        "fill_color": "#FFEEC5",
+        "font": "AdobeHeitiStd-Regular",
+        "font_size": 26.0,
+        "leading": 20.0,
+        "text": "滚动信息显示",
+        "tracking": 0
+      },
+      "uid": "art/screens/psd2fgui-test:layer:755",
+      "visible": true
+    },
+    "e_657e7i05": {
+      "bbox": [
+        415,
+        194,
+        895,
+        220
+      ],
+      "kind": "image",
+      "package": "psd2fgui-test",
+      "uid": "art/screens/psd2fgui-test:layer:1736",
+      "visible": true
+    },
+    "e_69ew5t2y": {
+      "bbox": [
+        224,
+        422,
+        405,
+        497
+      ],
+      "children": [
+        "e_wnxwrb1e",
+        "e_w8l6fizs"
+      ],
+      "kind": "component",
+      "package": "psd2fgui-test",
+      "role": "btn",
+      "states": [
+        "up"
+      ],
+      "uid": "art/screens/psd2fgui-test:layer:1703",
+      "visible": true
+    },
+    "e_6ffsob54": {
+      "bbox": [
+        1072,
+        7,
+        1118,
+        56
+      ],
+      "kind": "image",
+      "package": "psd2fgui-test",
+      "uid": "art/screens/psd2fgui-test:layer:1333",
+      "visible": true
+    },
+    "e_78l823n7": {
+      "bbox": [
+        646,
+        540,
+        686,
+        560
+      ],
+      "kind": "text",
+      "package": "psd2fgui-test",
+      "text": {
+        "fill_color": "#48E448",
+        "font": "AdobeHeitiStd-Regular",
+        "font_size": 24.0,
+        "leading": 20.0,
+        "text": "5 区",
+        "tracking": 0
+      },
+      "uid": "art/screens/psd2fgui-test:layer:839",
+      "visible": true
+    },
+    "e_7xn8cdzn": {
+      "bbox": [
+        222,
+        516,
+        511,
+        591
+      ],
+      "kind": "image",
+      "package": "psd2fgui-test",
+      "uid": "art/screens/psd2fgui-test:layer:1372",
+      "visible": true
+    },
+    "e_802kf8jp": {
+      "bbox": [
+        415,
+        176,
+        895,
+        223
+      ],
+      "children": [
+        "e_657e7i05",
+        "e_nsihb2zd"
+      ],
+      "kind": "component",
+      "package": "psd2fgui-test",
+      "role": "slider",
+      "uid": "art/screens/psd2fgui-test:layer:1738",
+      "visible": true
+    },
+    "e_83zhh5yd": {
+      "bbox": [
+        514,
+        422,
+        695,
+        497
+      ],
+      "kind": "image",
+      "package": "psd2fgui-test",
+      "uid": "art/screens/psd2fgui-test:layer:1375",
+      "visible": true
+    },
+    "e_89si531o": {
+      "bbox": [
+        231,
+        113,
+        333,
+        139
+      ],
+      "kind": "text",
+      "package": "psd2fgui-test",
+      "text": {
+        "fill_color": "#FFEEC5",
+        "font": "AdobeHeitiStd-Regular",
+        "font_size": 26.0,
+        "leading": 20.0,
+        "text": "背景音乐",
+        "tracking": 0
+      },
+      "uid": "art/screens/psd2fgui-test:layer:749",
+      "visible": true
+    },
+    "e_8knt3dt5": {
+      "bbox": [
+        559,
+        539,
+        627,
+        562
+      ],
+      "kind": "text",
+      "package": "psd2fgui-test",
+      "text": {
+        "fill_color": "#FFEEC5",
+        "font": "AdobeHeitiStd-Regular",
+        "font_size": 24.0,
+        "leading": 20.0,
+        "text": "已登陆",
+        "tracking": 0
+      },
+      "uid": "art/screens/psd2fgui-test:layer:838",
+      "visible": true
+    },
+    "e_9gqide4l": {
+      "bbox": [
+        0,
+        0,
+        1136,
+        640
+      ],
+      "children": [
+        "e_aa0cgx6x",
+        "e_4bbma337",
+        "e_bld1o0bn"
+      ],
+      "kind": "group",
+      "package": "psd2fgui-test",
+      "uid": "art/screens/psd2fgui-test:layer:4",
+      "visible": true
+    },
+    "e_aa0cgx6x": {
+      "bbox": [
+        0,
+        0,
+        1136,
+        640
+      ],
+      "kind": "image",
+      "package": "psd2fgui-test",
+      "uid": "art/screens/psd2fgui-test:layer:1336",
+      "visible": true
+    },
+    "e_aaam06sj": {
+      "bbox": [
+        753,
+        333,
+        894,
+        382
+      ],
+      "children": [
+        "e_d41n0foa",
+        "e_el2k4htl",
+        "e_cmy71y0v"
+      ],
+      "kind": "component",
+      "package": "psd2fgui-test",
+      "role": "btn",
+      "states": [
+        "down",
+        "up"
+      ],
+      "uid": "art/screens/psd2fgui-test:layer:1688",
+      "visible": true
+    },
+    "e_ajhzvttp": {
+      "bbox": [
+        415,
+        99,
+        895,
+        146
+      ],
+      "children": [
+        "e_p7og9otn",
+        "e_2vhmgj0g"
+      ],
+      "kind": "component",
+      "package": "psd2fgui-test",
+      "role": "slider",
+      "uid": "art/screens/psd2fgui-test:layer:1684",
+      "visible": true
+    },
+    "e_annl9bsf": {
+      "bbox": [
+        231,
+        190,
+        333,
+        216
+      ],
+      "kind": "text",
+      "package": "psd2fgui-test",
+      "text": {
+        "fill_color": "#FFEEC5",
+        "font": "AdobeHeitiStd-Regular",
+        "font_size": 26.0,
+        "leading": 20.0,
+        "text": "游戏音效",
+        "tracking": 0
+      },
+      "uid": "art/screens/psd2fgui-test:layer:754",
+      "visible": true
+    },
+    "e_bld1o0bn": {
+      "bbox": [
+        0,
+        120,
+        1136,
+        620
+      ],
+      "kind": "image",
+      "package": "psd2fgui-test",
+      "uid": "art/screens/psd2fgui-test:layer:1626",
+      "visible": true
+    },
+    "e_cmy71y0v": {
+      "bbox": [
+        787,
+        343,
+        863,
+        368
+      ],
+      "kind": "text",
+      "package": "psd2fgui-test",
+      "slot": "title",
+      "text": {
+        "align": "center",
+        "fill_color": "#FFCC99",
+        "font": "AdobeHeitiStd-Regular",
+        "font_size": 26.0,
+        "leading": 20.0,
+        "text": "高画质",
+        "tracking": 0
+      },
+      "uid": "art/screens/psd2fgui-test:layer:769",
+      "visible": true
+    },
+    "e_d41n0foa": {
+      "bbox": [
+        753,
+        333,
+        894,
+        382
+      ],
+      "kind": "image",
+      "package": "psd2fgui-test",
+      "uid": "art/screens/psd2fgui-test:layer:1692",
+      "visible": false
+    },
+    "e_ee2fnks4": {
+      "bbox": [
+        1072,
+        7,
+        1118,
+        56
+      ],
+      "children": [
+        "e_6ffsob54"
+      ],
+      "kind": "component",
+      "package": "psd2fgui-test",
+      "role": "btn",
+      "states": [
+        "up"
+      ],
+      "uid": "art/screens/psd2fgui-test:layer:1335",
+      "visible": true
+    },
+    "e_el2k4htl": {
+      "bbox": [
+        753,
+        333,
+        894,
+        382
+      ],
+      "kind": "image",
+      "package": "psd2fgui-test",
+      "uid": "art/screens/psd2fgui-test:layer:1756",
+      "visible": true
+    },
+    "e_ey8hkspb": {
+      "bbox": [
+        448,
+        333,
+        589,
+        382
+      ],
+      "kind": "image",
+      "package": "psd2fgui-test",
+      "uid": "art/screens/psd2fgui-test:layer:1754",
+      "visible": true
+    },
+    "e_ger09bac": {
+      "bbox": [
+        448,
+        333,
+        589,
+        382
+      ],
+      "kind": "image",
+      "package": "psd2fgui-test",
+      "uid": "art/screens/psd2fgui-test:layer:1694",
+      "visible": false
+    },
+    "e_j05xbwue": {
+      "bbox": [
+        602,
+        333,
+        743,
+        382
+      ],
+      "children": [
+        "e_j46xqp96",
+        "e_0bbm30kp",
+        "e_w9tlgrss"
+      ],
+      "kind": "component",
+      "package": "psd2fgui-test",
+      "role": "btn",
+      "states": [
+        "down",
+        "up"
+      ],
+      "uid": "art/screens/psd2fgui-test:layer:1702",
+      "visible": true
+    },
+    "e_j3ifoz3t": {
+      "bbox": [
+        222,
+        99,
+        895,
+        591
+      ],
+      "children": [
+        "e_8knt3dt5",
+        "e_78l823n7",
+        "e_69ew5t2y",
+        "e_rl6rll64",
+        "e_jk00hexq",
+        "e_aaam06sj",
+        "e_j05xbwue",
+        "e_0n32mhnp",
+        "e_v86rm0at",
+        "e_802kf8jp",
+        "e_ajhzvttp",
+        "e_89si531o",
+        "e_annl9bsf",
+        "e_5i4m7hcs",
+        "e_yvvjqarn"
+      ],
+      "kind": "group",
+      "package": "psd2fgui-test",
+      "uid": "art/screens/psd2fgui-test:layer:1338",
+      "visible": true
+    },
+    "e_j46xqp96": {
+      "bbox": [
+        602,
+        333,
+        743,
+        382
+      ],
+      "kind": "image",
+      "package": "psd2fgui-test",
+      "uid": "art/screens/psd2fgui-test:layer:1699",
+      "visible": false
+    },
+    "e_jk00hexq": {
+      "bbox": [
+        222,
+        516,
+        511,
+        591
+      ],
+      "children": [
+        "e_7xn8cdzn",
+        "e_rfsro7ka"
+      ],
+      "kind": "component",
+      "package": "psd2fgui-test",
+      "role": "btn",
+      "states": [
+        "up"
+      ],
+      "uid": "art/screens/psd2fgui-test:layer:1705",
+      "visible": true
+    },
+    "e_jkyug38c": {
+      "bbox": [
+        564,
+        447,
+        645,
+        468
+      ],
+      "kind": "text",
+      "package": "psd2fgui-test",
+      "slot": "title",
+      "text": {
+        "fill_color": "#FFFFFF",
+        "font": "AdobeHeitiStd-Regular",
+        "font_size": 22.0,
+        "leading": 20.0,
+        "text": "恢复默认",
+        "tracking": -100
+      },
+      "uid": "art/screens/psd2fgui-test:layer:771",
+      "visible": true
+    },
+    "e_lfukvk3e": {
+      "bbox": [
+        457,
+        249,
+        519,
+        304
+      ],
+      "kind": "image",
+      "package": "psd2fgui-test",
+      "uid": "art/screens/psd2fgui-test:layer:1478",
+      "visible": true
+    },
+    "e_nsihb2zd": {
+      "bbox": [
+        661,
+        176,
+        686,
+        223
+      ],
+      "kind": "image",
+      "package": "psd2fgui-test",
+      "uid": "art/screens/psd2fgui-test:layer:1737",
+      "visible": true
+    },
+    "e_p7og9otn": {
+      "bbox": [
+        415,
+        117,
+        895,
+        143
+      ],
+      "kind": "image",
+      "package": "psd2fgui-test",
+      "uid": "art/screens/psd2fgui-test:layer:1415",
+      "visible": true
+    },
+    "e_rfsro7ka": {
+      "bbox": [
+        248,
+        537,
+        485,
+        566
+      ],
+      "kind": "text",
+      "package": "psd2fgui-test",
+      "slot": "title",
+      "text": {
+        "fill_color": "#FFFFFF",
+        "font": "AdobeHeitiStd-Regular",
+        "font_size": 30.0,
+        "leading": 20.0,
+        "text": "退出到服务器选择",
+        "tracking": 0
+      },
+      "uid": "art/screens/psd2fgui-test:layer:761",
+      "visible": true
+    },
+    "e_rl6rll64": {
+      "bbox": [
+        514,
+        422,
+        695,
+        497
+      ],
+      "children": [
+        "e_83zhh5yd",
+        "e_jkyug38c"
+      ],
+      "kind": "component",
+      "package": "psd2fgui-test",
+      "role": "btn",
+      "states": [
+        "up"
+      ],
+      "uid": "art/screens/psd2fgui-test:layer:1707",
+      "visible": true
+    },
+    "e_v86rm0at": {
+      "bbox": [
+        457,
+        249,
+        519,
+        304
+      ],
+      "children": [
+        "e_30i9x5cs",
+        "e_lfukvk3e"
+      ],
+      "kind": "component",
+      "package": "psd2fgui-test",
+      "role": "toggle",
+      "states": [
+        "down"
+      ],
+      "uid": "art/screens/psd2fgui-test:layer:1690",
+      "visible": true
+    },
+    "e_w8l6fizs": {
+      "bbox": [
+        275,
+        447,
+        355,
+        468
+      ],
+      "kind": "text",
+      "package": "psd2fgui-test",
+      "slot": "title",
+      "text": {
+        "fill_color": "#FFFFFF",
+        "font": "AdobeHeitiStd-Regular",
+        "font_size": 22.0,
+        "leading": 20.0,
+        "text": "客服中心",
+        "tracking": -100
+      },
+      "uid": "art/screens/psd2fgui-test:layer:763",
+      "visible": true
+    },
+    "e_w9tlgrss": {
+      "bbox": [
+        644,
+        343,
+        694,
+        368
+      ],
+      "kind": "text",
+      "package": "psd2fgui-test",
+      "slot": "title",
+      "text": {
+        "align": "center",
+        "fill_color": "#FFCC99",
+        "font": "AdobeHeitiStd-Regular",
+        "font_size": 26.0,
+        "leading": 20.0,
+        "text": "流畅",
+        "tracking": 0
+      },
+      "uid": "art/screens/psd2fgui-test:layer:1701",
+      "visible": true
+    },
+    "e_wnxwrb1e": {
+      "bbox": [
+        224,
+        422,
+        405,
+        497
+      ],
+      "kind": "image",
+      "package": "psd2fgui-test",
+      "uid": "art/screens/psd2fgui-test:layer:1374",
+      "visible": true
+    },
+    "e_ylsnleiw": {
+      "bbox": [
+        494,
+        343,
+        544,
+        368
+      ],
+      "kind": "text",
+      "package": "psd2fgui-test",
+      "slot": "title",
+      "text": {
+        "align": "center",
+        "fill_color": "#FFCC99",
+        "font": "AdobeHeitiStd-Regular",
+        "font_size": 26.0,
+        "leading": 20.0,
+        "text": "标准",
+        "tracking": 0
+      },
+      "uid": "art/screens/psd2fgui-test:layer:1696",
+      "visible": true
+    },
+    "e_yvvjqarn": {
+      "bbox": [
+        231,
+        344,
+        333,
+        369
+      ],
+      "kind": "text",
+      "package": "psd2fgui-test",
+      "text": {
+        "fill_color": "#FFEEC5",
+        "font": "AdobeHeitiStd-Regular",
+        "font_size": 26.0,
+        "leading": 20.0,
+        "text": "显示设置",
+        "tracking": 0
+      },
+      "uid": "art/screens/psd2fgui-test:layer:757",
+      "visible": true
+    }
+  },
+  "flatten": {
+    "adjustment_kinds": [],
+    "blocked": [],
+    "flattened": []
+  },
+  "packages": {
+    "psd2fgui-test": {
+      "dependencies": [],
+      "kind": "screen",
+      "name": "psd2fgui-test",
+      "screens": [
+        "psd2fgui-test"
+      ]
+    }
+  },
+  "project": {
+    "backend": "psd_tools",
+    "canvas": [
+      1136,
+      640
+    ],
+    "design": [
+      1920,
+      1080
+    ],
+    "packages": [
+      "psd2fgui-test"
+    ]
+  },
+  "references": {},
+  "schema": "psd2ui.uiir/1",
+  "screens": {
+    "psd2fgui-test": {
+      "package": "psd2fgui-test",
+      "root": "c_5qq4jex6",
+      "rung": "path",
+      "source": "art/screens/psd2fgui-test.psd"
+    }
+  },
+  "states": {
+    "e_0bbm30kp": {
+      "states": [
+        "up"
+      ]
+    },
+    "e_6ffsob54": {
+      "states": [
+        "up"
+      ]
+    },
+    "e_7xn8cdzn": {
+      "states": [
+        "up"
+      ]
+    },
+    "e_83zhh5yd": {
+      "states": [
+        "up"
+      ]
+    },
+    "e_d41n0foa": {
+      "states": [
+        "down"
+      ]
+    },
+    "e_el2k4htl": {
+      "states": [
+        "up"
+      ]
+    },
+    "e_ey8hkspb": {
+      "states": [
+        "up"
+      ]
+    },
+    "e_ger09bac": {
+      "states": [
+        "down"
+      ]
+    },
+    "e_j46xqp96": {
+      "states": [
+        "down"
+      ]
+    },
+    "e_lfukvk3e": {
+      "states": [
+        "down"
+      ]
+    },
+    "e_wnxwrb1e": {
+      "states": [
+        "up"
+      ]
+    }
+  }
+}

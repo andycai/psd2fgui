@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="46,49" extention="Button">
+  <controller name="button" pages="0,up,1,down,2,over,3,selectedOver,4,disabled"/>
+  <displayList>
+    <image id="6ffsob54" name="x Copy" src="redbd1d0b" xy="0,0" size="46,49">
+      <gearDisplay controller="button" pages="0,1,2,3,4"/>
+    </image>
+  </displayList>
+  <Button/>
+</component>

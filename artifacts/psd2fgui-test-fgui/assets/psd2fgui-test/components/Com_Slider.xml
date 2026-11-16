@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="480,47" extention="Slider">
+  <displayList>
+    <image id="657e7i05" name="轨道" src="ra6a82721" xy="0,18" size="480,26"/>
+    <image id="nsihb2zd" name="滑块" src="raadf05f1" xy="246,0" size="25,47"/>
+  </displayList>
+  <Slider/>
+</component>

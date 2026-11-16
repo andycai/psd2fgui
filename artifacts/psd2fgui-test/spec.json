@@ -1,0 +1,19 @@
+{
+  "files": [
+    {
+      "issues": [],
+      "ok": true,
+      "path": "art/screens/psd2fgui-test.psd",
+      "status": "pass"
+    }
+  ],
+  "schema": "psd2ui.structure-check/1",
+  "strict": false,
+  "summary": {
+    "errors": 0,
+    "failed": 0,
+    "files": 1,
+    "passed": 1,
+    "warnings": 0
+  }
+}

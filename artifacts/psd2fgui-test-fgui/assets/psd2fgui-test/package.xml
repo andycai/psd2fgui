@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<packageDescription id="8f224017">
+  <resources>
+    <component id="0n32mhnp" name="RadioButton_Small.xml" path="/components/"/>
+    <component id="5qq4jex6" name="Screen.xml" path="/" exported="true"/>
+    <component id="69ew5t2y" name="Button_Big.xml" path="/components/"/>
+    <component id="802kf8jp" name="Com_Slider.xml" path="/components/"/>
+    <component id="aaam06sj" name="aaam06sj.xml" path="/components/"/>
+    <component id="ajhzvttp" name="ajhzvttp.xml" path="/components/"/>
+    <component id="ee2fnks4" name="Button_Close.xml" path="/components/"/>
+    <component id="j05xbwue" name="j05xbwue.xml" path="/components/"/>
+    <component id="jk00hexq" name="Button_Big_1.xml" path="/components/"/>
+    <component id="rl6rll64" name="rl6rll64.xml" path="/components/"/>
+    <component id="v86rm0at" name="CheckButton.xml" path="/components/"/>
+    <image id="r0109d299" name="r0109d299.png" path="/images/"/>
+    <image id="r355e9574" name="r355e9574.png" path="/images/"/>
+    <image id="r36bd389a" name="r36bd389a.png" path="/images/"/>
+    <image id="r409a025a" name="r409a025a.png" path="/images/"/>
+    <image id="r68cbece3" name="r68cbece3.png" path="/images/"/>
+    <image id="ra6a82721" name="ra6a82721.png" path="/images/"/>
+    <image id="ra78a5c0a" name="ra78a5c0a.png" path="/images/"/>
+    <image id="ra7d06e33" name="ra7d06e33.png" path="/images/"/>
+    <image id="raadf05f1" name="raadf05f1.png" path="/images/"/>
+    <image id="re5121a1f" name="re5121a1f.png" path="/images/"/>
+    <image id="redbd1d0b" name="redbd1d0b.png" path="/images/"/>
+    <image id="rf12867cd" name="rf12867cd.png" path="/images/"/>
+  </resources>
+  <publish name="psd2fgui-test"/>
+</packageDescription>

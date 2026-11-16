@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component size="1136,640">
+  <displayList>
+    <image id="aa0cgx6x" name="BG-1" src="ra7d06e33" xy="0,0" size="1136,640"/>
+    <image id="4bbma337" name="四个文字排版" src="r0109d299" xy="0,0" size="342,190"/>
+    <image id="bld1o0bn" name="图层 147" src="r355e9574" xy="0,120" size="1136,500"/>
+    <text id="8knt3dt5" name="已登陆" xy="559,539" size="68,23" font="Helvetica" fontSize="24" color="#ffeec5" vAlign="middle" autoSize="none" singleLine="true" text="已登陆"/>
+    <text id="78l823n7" name="5 区" xy="646,540" size="40,20" font="Helvetica" fontSize="24" color="#48e448" vAlign="middle" autoSize="none" singleLine="true" text="5 区"/>
+    <component id="69ew5t2y" name="Button_Big" src="69ew5t2y" xy="224,422" size="181,75">
+      <Button title="客服中心"/>
+    </component>
+    <component id="rl6rll64" name="Button_Big2" src="rl6rll64" xy="514,422" size="181,75">
+      <Button title="恢复默认"/>
+    </component>
+    <component id="jk00hexq" name="Button_Big_1" src="jk00hexq" xy="222,516" size="289,75">
+      <Button title="退出到服务器选择"/>
+    </component>
+    <component id="aaam06sj" name="RadioButton_Small" src="aaam06sj" xy="753,333" size="141,49">
+      <Button title="高画质"/>
+    </component>
+    <component id="j05xbwue" name="RadioButton_Small2" src="j05xbwue" xy="602,333" size="141,49">
+      <Button title="流畅"/>
+    </component>
+    <component id="0n32mhnp" name="RadioButton_Small3" src="0n32mhnp" xy="448,333" size="141,49">
+      <Button title="标准"/>
+    </component>
+    <component id="v86rm0at" name="CheckButton" src="v86rm0at" xy="457,249" size="62,55">
+      <Button checked="true"/>
+    </component>
+    <component id="802kf8jp" name="Com_Slider" src="802kf8jp" xy="415,176" size="480,47"/>
+    <component id="ajhzvttp" name="Com_Slider2" src="ajhzvttp" xy="415,99" size="480,47"/>
+    <text id="89si531o" name="背景音乐" xy="231,113" size="102,26" font="Helvetica" fontSize="26" color="#ffeec5" vAlign="middle" autoSize="none" singleLine="true" text="背景音乐"/>
+    <text id="annl9bsf" name="游戏音效" xy="231,190" size="102,26" font="Helvetica" fontSize="26" color="#ffeec5" vAlign="middle" autoSize="none" singleLine="true" text="游戏音效"/>
+    <text id="5i4m7hcs" name="滚动信息显示" xy="230,267" size="154,26" font="Helvetica" fontSize="26" color="#ffeec5" vAlign="middle" autoSize="none" singleLine="true" text="滚动信息显示"/>
+    <text id="yvvjqarn" name="显示设置" xy="231,344" size="102,25" font="Helvetica" fontSize="26" color="#ffeec5" vAlign="middle" autoSize="none" singleLine="true" text="显示设置"/>
+    <component id="ee2fnks4" name="Button_Close" src="ee2fnks4" xy="1072,7" size="46,49"/>
+  </displayList>
+</component>
