@@ -212,27 +212,6 @@ def test_a_smart_object_definition_is_recorded_per_instance(so_psd: Path) -> Non
     assert all(item.content_hash for item in document.definitions)
 
 
-def test_a_temporary_layer_outside_every_package_is_not_audited(tmp_path: Path) -> None:
-    """Unmarked content is ignored at export, so its findings are ignored too."""
-    source = make_psd(
-        tmp_path / "art" / "screens" / "Temp.psd",
-        groups={"Wnd #screen": ["bg"], "__scratch #bnt": ["draft"]},
-    )
-
-    document, diags = walk(source, tmp_path)
-
-    # Per-layer findings go away with the layer; one document-level count
-    # replaces them so the loss is still visible (§2.2.1b).
-    assert [item for item in codes(diags) if item != "LAYER_ID_FALLBACK"] == [
-        "PACKAGE_CONTENT_IGNORED"
-    ]
-    scratch = {
-        uid for uid, node in document.nodes.items() if node.name == "__scratch #bnt"
-    }
-    assert not [item for item in diags if item.where in scratch]
-    assert {node.name for node in document.nodes.values()} >= {"Wnd", "bg"}
-
-
 def test_a_marked_package_keeps_its_own_findings(tmp_path: Path) -> None:
     """A typo on the package marker itself must stay visible."""
     source = make_psd(
@@ -245,8 +224,8 @@ def test_a_marked_package_keeps_its_own_findings(tmp_path: Path) -> None:
     assert "UNKNOWN_MARKER" in codes(diags)
 
 
-def test_content_outside_every_package_is_reported_once(tmp_path: Path) -> None:
-    """Whole groups outside the packages used to be dropped without a word."""
+def test_every_group_on_the_canvas_belongs_to_the_package(tmp_path: Path) -> None:
+    """There is no "outside the package" any more: the canvas is the package."""
     source = make_psd(
         tmp_path / "art" / "screens" / "Mixed.psd",
         groups={"Wnd #screen": ["bg"], "Scratch": ["draft"], "Kit #lib": ["btn"]},
@@ -254,27 +233,14 @@ def test_content_outside_every_package_is_reported_once(tmp_path: Path) -> None:
 
     document, diags = walk(source, tmp_path)
 
-    reported = [item for item in diags if item.code == "PACKAGE_CONTENT_IGNORED"]
-    assert len(reported) == 1
-    assert reported[0].severity == "warning"
-    assert reported[0].detail["count"] == 2
-    assert reported[0].detail["layers"] == ["Scratch", "draft"]
-    # Still exported: exactly the packages the document declares.
+    # Marker-looking names are ordinary names now, and nothing about the canvas
+    # is a finding: no package is nested, duplicated or left outside.  (The
+    # synthetic PSD has no layer ids, which is reported on its own.)
+    assert [code for code in codes(diags) if code != "LAYER_ID_FALLBACK"] == []
     assert [(item.name, item.kind) for item in document.screens] == [
-        ("Wnd", "screen"),
-        ("Kit", "library"),
+        ("Mixed", "screen")
     ]
-
-
-def test_a_document_without_packages_reports_no_unscoped_content(tmp_path: Path) -> None:
-    """The canvas rung claims the whole document, so nothing is left outside."""
-    source = make_psd(
-        tmp_path / "art" / "screens" / "Plain.psd", groups={"Root": ["bg"]}
-    )
-
-    _, diags = walk(source, tmp_path)
-
-    assert "PACKAGE_CONTENT_IGNORED" not in codes(diags)
+    assert {node.screen for node in document.nodes.values()} == {"Mixed"}
 
 
 def test_the_removed_nine_slice_marker_is_silent(tmp_path: Path) -> None:

@@ -577,33 +577,31 @@ def test_generating_from_a_run_without_an_ir_is_refused(tmp_path):
         generator.generate(tmp_path, tmp_path / "fgui")
 
 
-def test_an_ir_only_run_answers_the_marker_question_from_its_own_ir(tmp_path):
+def test_an_ir_only_run_answers_the_package_question_from_its_own_ir(tmp_path):
     """`psd2ui uiir` then `psd2ui fgui` is a supported pair, and has no 01-parse.
 
     Measured before the fix: `--engine auto` refused that pair with "01-parse/
     stage.json carries no input document", so the IR route needed `--engine ir`
-    and the marker rule was bypassed.
+    and the package rule was bypassed.
     """
     from psd2ui.commands import fgui as fgui_command
 
     payload = {
         "schema": "psd2ui.uiir/1",
-        "screens": {
-            "Main": {"package": "Main", "root": "c_root", "rung": "screen-marker"},
-        },
+        "documents": {"art/screens/Main": {"source": "art/screens/Main.psd"}},
     }
     (tmp_path / "uiir.json").write_text(json.dumps(payload), encoding="utf-8")
 
     assert fgui_command.declares_packages(str(tmp_path)) is True
 
 
-def test_an_ir_with_no_marked_screen_leaves_the_legacy_layout_alone(tmp_path):
-    """The negative control: a marker-less IR must not claim marker packages."""
+def test_an_ir_with_no_package_path_leaves_the_legacy_layout_alone(tmp_path):
+    """The negative control: a document outside the convention claims nothing."""
     from psd2ui.commands import fgui as fgui_command
 
     payload = {
         "schema": "psd2ui.uiir/1",
-        "screens": {"Demo": {"package": "Demo", "root": "c_root", "rung": "root"}},
+        "documents": {"art/unsorted/Demo": {"source": "art/unsorted/Demo.psd"}},
     }
     (tmp_path / "uiir.json").write_text(json.dumps(payload), encoding="utf-8")
 

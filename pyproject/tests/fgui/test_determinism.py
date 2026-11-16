@@ -35,10 +35,10 @@ def two_runs(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, dict, dict
     project = "fguiproject"
     with pytest.MonkeyPatch.context() as patch:
         patch.chdir(base)
-        assert run_fgui(out, project) == 0
+        assert run_fgui(out, project, engine="legacy") == 0
         first_project = _fingerprints(base / project)
         first_stage = _fingerprints(out / STAGE)
-        assert run_fgui(out, project) == 0
+        assert run_fgui(out, project, engine="legacy") == 0
     return base, {"project": first_project, "stage": first_stage}, {
         "project": _fingerprints(base / project),
         "stage": _fingerprints(out / STAGE),

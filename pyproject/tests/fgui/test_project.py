@@ -93,7 +93,7 @@ def test_regeneration_cleans_up_descriptions_that_are_no_longer_produced(tmp_pat
 
     with pytest.MonkeyPatch.context() as patch:
         patch.chdir(tmp_path)
-        assert run_fgui(out, conftest.PROJECT_DIRNAME) == 0
+        assert run_fgui(out, conftest.PROJECT_DIRNAME, engine="legacy") == 0
 
     assert not leftover.exists()
     assert (demo_dir / "package.xml").is_file()

@@ -169,38 +169,38 @@ def test_local_codes_are_documented() -> None:
 
 
 def test_a_hidden_unmarked_layer_is_named_once() -> None:
-    dropped = check.dropped_hidden([group_layer("Wnd #screen", FakeLayer("old", visible=False))])
-    assert dropped == ["Wnd #screen/old"]
+    dropped = check.dropped_hidden([group_layer("Wnd", FakeLayer("old", visible=False))])
+    assert dropped == ["Wnd/old"]
 
 
 def test_a_dropped_group_is_not_expanded_into_its_children() -> None:
     inner = group_layer(
         "Old", FakeLayer("a", visible=False), FakeLayer("b", visible=False), visible=False
     )
-    assert check.dropped_hidden([group_layer("Wnd #screen", inner)]) == ["Wnd #screen/Old"]
+    assert check.dropped_hidden([group_layer("Wnd", inner)]) == ["Wnd/Old"]
 
 
 def test_a_hidden_state_layer_is_kept() -> None:
-    assert check.dropped_hidden([group_layer("Wnd #screen", FakeLayer("bg@down", visible=False))]) == []
+    assert check.dropped_hidden([group_layer("Wnd", FakeLayer("bg@down", visible=False))]) == []
 
 
 def test_a_hidden_group_kept_by_a_descendant_state_is_not_dropped() -> None:
     group = group_layer("Btn", FakeLayer("bg@over", visible=False), visible=False)
-    assert check.dropped_hidden([group_layer("Wnd #screen", group)]) == []
+    assert check.dropped_hidden([group_layer("Wnd", group)]) == []
 
 
-def test_content_outside_every_package_is_left_to_package_content_ignored() -> None:
-    """The pipeline already reports it; repeating it here would double-report."""
-    tree = [group_layer("Root", group_layer("Wnd #screen", FakeLayer("Bg")), FakeLayer("tmp", visible=False))]
-    assert check.dropped_hidden(tree) == []
+def test_a_hidden_layer_is_named_wherever_it_sits_on_the_canvas() -> None:
+    """One document is one package, so nothing is "outside" it any more."""
+    tree = [group_layer("Root", group_layer("Wnd", FakeLayer("Bg")), FakeLayer("tmp", visible=False))]
+    assert check.dropped_hidden(tree) == ["Root/tmp"]
 
 
 def test_a_text_layer_without_engine_data_is_reported() -> None:
     document = fake_document(
-        ui_node("d:layer:1", "Wnd #screen", kind="group"),
+        ui_node("d:layer:1", "Wnd", kind="group"),
         ui_node("d:layer:2", "Title", kind="type", text=None, parent="d:layer:1"),
     )
-    assert check.missing_text_engine(document) == ["Wnd #screen/Title"]
+    assert check.missing_text_engine(document) == ["Wnd/Title"]
 
 
 def test_a_text_layer_with_engine_data_is_not_reported() -> None:
@@ -210,11 +210,11 @@ def test_a_text_layer_with_engine_data_is_not_reported() -> None:
 
 def test_layer_path_walks_to_the_root() -> None:
     document = fake_document(
-        ui_node("d:layer:1", "Wnd #screen", kind="group"),
+        ui_node("d:layer:1", "Wnd", kind="group"),
         ui_node("d:layer:2", "Card", kind="group", parent="d:layer:1"),
         ui_node("d:layer:3", "Title", kind="type", parent="d:layer:2"),
     )
-    assert check.layer_path(document, "d:layer:3") == "Wnd #screen/Card/Title"
+    assert check.layer_path(document, "d:layer:3") == "Wnd/Card/Title"
 
 
 def test_kept_agrees_with_the_exporter_on_real_layers() -> None:
@@ -356,7 +356,7 @@ def test_the_duplicate_name_ignores_a_trailing_copy_number() -> None:
 
 
 def test_a_clean_document_exits_zero(tmp_path: Path, capsys) -> None:
-    path = make_psd(tmp_path / "clean.psd", screen(pixel("Bg")))
+    path = make_psd(tmp_path / "screens" / "clean.psd", screen(pixel("Bg")))
     assert check.main([str(path)]) == 0
     out = capsys.readouterr().out
     assert "结论：合规" in out
@@ -364,7 +364,7 @@ def test_a_clean_document_exits_zero(tmp_path: Path, capsys) -> None:
 
 
 def test_a_hidden_layer_is_a_note_and_not_a_failure(tmp_path: Path, capsys) -> None:
-    path = make_psd(tmp_path / "hidden.psd", screen(pixel("Bg"), pixel("old", visible=False)))
+    path = make_psd(tmp_path / "screens" / "hidden.psd", screen(pixel("Bg"), pixel("old", visible=False)))
     assert check.main([str(path)]) == 0
     out = capsys.readouterr().out
     assert "提示（" in out
@@ -372,7 +372,7 @@ def test_a_hidden_layer_is_a_note_and_not_a_failure(tmp_path: Path, capsys) -> N
 
 
 def test_a_marked_hidden_layer_is_not_a_note(tmp_path: Path, capsys) -> None:
-    path = make_psd(tmp_path / "state.psd", screen(pixel("Bg"), pixel("bg@down", visible=False)))
+    path = make_psd(tmp_path / "screens" / "state.psd", screen(pixel("Bg"), pixel("bg@down", visible=False)))
     check.main([str(path)])
     assert "提示（" not in capsys.readouterr().out
 
@@ -380,7 +380,7 @@ def test_a_marked_hidden_layer_is_not_a_note(tmp_path: Path, capsys) -> None:
 def test_strict_turns_a_warning_into_a_failure(tmp_path: Path, capsys) -> None:
     # A PSD written by psd-tools carries no layer ids, so it warns
     # LAYER_ID_FALLBACK without having any error.
-    path = make_psd(tmp_path / "warn.psd", screen(pixel("Bg")))
+    path = make_psd(tmp_path / "screens" / "warn.psd", screen(pixel("Bg")))
     assert check.main([str(path)]) == 0
     assert check.main([str(path), "--strict"]) == 1
 
@@ -418,7 +418,7 @@ def test_a_note_alone_exits_zero_under_strict(tmp_path: Path, capsys) -> None:
     case the flag is supposed to ignore.
     """
     path = make_psd(
-        tmp_path / "notes.psd",
+        tmp_path / "screens" / "notes.psd",
         screen(pixel("Bg"), pixel("old", visible=False)),
         with_layer_ids=True,
     )
@@ -435,12 +435,10 @@ def test_the_negative_corpus_fails_with_adjustments(capsys) -> None:
     assert check.main([str(CORPUS)]) == 1
     out = capsys.readouterr().out
     assert "需要调整的项目" in out
-    assert "§2.7" in out
-    assert "LAYOUT_PACKAGE_MARKER_NOT_GROUP" in out
 
 
 def test_json_output_is_machine_readable(tmp_path: Path, capsys) -> None:
-    path = make_psd(tmp_path / "hidden.psd", screen(pixel("Bg"), pixel("old", visible=False)))
+    path = make_psd(tmp_path / "screens" / "hidden.psd", screen(pixel("Bg"), pixel("old", visible=False)))
     assert check.main([str(path), "--json"]) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["schema"] == "psd2ui.spec-report/1"

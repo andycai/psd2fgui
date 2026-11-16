@@ -622,33 +622,18 @@ def test_the_ir_node_hands_the_identity_options_to_the_semantic_layer(monkeypatc
     assert seen["library_index"] == Path("/tmp/root/art/library/index.json")
 
 
-def test_the_package_question_is_asked_with_the_same_root(monkeypatch, tmp_path):
-    """`declares_packages` reads the source PSD; a different root would answer
-    about a different document than the one the semantic layer will read."""
-    seen = {}
-
-    class Built:
-        documents: tuple[object, ...] = ()
-
-    def fake_build(psd_path, *, project_root, **kwargs):
-        seen["project_root"] = project_root
-        seen["psd_path"] = psd_path
-        return Built()
-
+def test_the_package_question_is_answered_by_the_path(tmp_path):
+    """`declares_packages` reads the recorded path, not the PSD's content."""
     from psd2ui.commands import fgui as fgui_command
 
-    monkeypatch.setattr(fgui_command.ir_build, "build", fake_build)
-    # The source has to exist: the question is answered by reading it, and a
-    # missing file would fall through to the classifier's tree instead.
-    source = tmp_path / "Shop.psd"
-    source.write_bytes(b"8BPS")
-    out = tmp_path / "out"
-    (out / "01-parse").mkdir(parents=True)
-    (out / "01-parse" / "stage.json").write_text(
-        json.dumps({"input": {"path": str(source)}}), encoding="utf-8"
-    )
+    def asked(recorded: str) -> bool:
+        out = tmp_path / recorded.replace("/", "_")
+        (out / "01-parse").mkdir(parents=True)
+        (out / "01-parse" / "stage.json").write_text(
+            json.dumps({"input": {"path": recorded}}), encoding="utf-8"
+        )
+        return fgui_command.declares_packages(str(out))
 
-    # No documents means no marker source, which is a definite "no" -- the
-    # point of the test is the base this answer was asked against.
-    assert fgui_command.declares_packages(str(out), project_root=tmp_path) is False
-    assert seen["project_root"] == tmp_path
+    assert asked("art/screens/Shop.psd") is True
+    assert asked("art/library/LibCommon/Buttons.psd") is True
+    assert asked("art/unsorted/Shop.psd") is False

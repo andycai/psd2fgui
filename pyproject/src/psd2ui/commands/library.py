@@ -1,8 +1,8 @@
 """Registration of the `library` subcommand: index the component library.
 
-A library is a set of PSDs whose ``#lib`` groups declare packages; each component
-is a direct child of a ``#lib`` group -- a group or a smart object, since a kit's
-component is routinely the latter.  A screen links a component by
+A library is the set of PSDs under ``art/library/``; each one is a package named
+by its path, and each component is a top-level node of its document -- a group or
+a smart object, since a kit's component is routinely the latter.  A screen links a component by
 referencing its file.  Two things have to be answerable without opening every kit
 by hand, and this command answers both:
 
@@ -14,7 +14,7 @@ It writes the index rather than holding it in memory because the exporter, the
 structure checker and a screen's link all have to read the same answer.  Nothing
 here decides that a gap is fatal: a component with fewer states still exports and
 still links, so the summary is a report and the exit status stays 0 unless the
-library itself is inconsistent (a duplicate id, or a PSD without a ``#lib`` group).
+library itself is inconsistent (a duplicate id, or a PSD with nothing exportable).
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ def register(subparsers: argparse._SubParsersAction) -> None:
         help="index the component library and report the gaps",
         description=(
             "Scan every PSD under a directory and write index.json: one entry per "
-            "component with its #lib package, file, states, slots and size. "
+            "component with its package, file, states, slots and size. "
             "Prints the components that are missing state layers or slots."
         ),
     )
@@ -44,7 +44,7 @@ def register(subparsers: argparse._SubParsersAction) -> None:
         nargs="?",
         default="art/library",
         metavar="dir",
-        help="directory to scan; packages come from #lib groups (default art/library)",
+        help="directory to scan; the path names each package (default art/library)",
     )
     parser.add_argument(
         "--out",
@@ -109,7 +109,7 @@ def run_library(
     if not library.library_psds(Path(root)):
         print(
             f"psd2ui library: {root} holds no .psd; "
-            "point it at a directory with #lib PSDs",
+            "point it at a directory of library PSDs",
             file=sys.stderr,
         )
         return USAGE_ERROR

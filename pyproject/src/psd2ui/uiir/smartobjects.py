@@ -70,8 +70,8 @@ class SmartObjectRef:
     #: The layer the object was placed on, with its markers.  Carried because
     #: inside a library the layer name *is* the component id.
     layer_name: str = ""
-    #: Whether the layer sits inside a ``#lib`` package group.  Decides which of
-    #: the two names is the identity (see :attr:`component_id`).
+    #: Whether the layer sits in a library document (a path under ``library/``).
+    #: Decides which of the two names is the identity (see :attr:`component_id`).
     in_library: bool = False
 
     @property
@@ -81,7 +81,7 @@ class SmartObjectRef:
         Two names are available and only one is the identity, decided by where the
         object sits:
 
-        * **inside a ``#lib`` group** the layer name is the id -- it is the id the
+        * **in a library document** the layer name is the id -- it is the id the
           index records and the exporter writes as the file name, so anything else
           makes the two disagree.  Measured (2026-11-08) on
           ``psd/new/通用按钮库.psd``: the index said ``btn_common_33`` while the
@@ -170,7 +170,7 @@ def read_smart_object(
     still returns a ref of kind ``unreadable`` so the IR can point at it, while
     the diagnostic blocks the build.
 
-    *in_library* is whether the layer sits inside a ``#lib`` package group, which
+    *in_library* is whether the layer sits in a library document, which
     decides whether the layer name or the file name is the component id
     (:attr:`SmartObjectRef.component_id`).
     """
@@ -293,7 +293,7 @@ def owner_of(
     ``(uid, previous_owner, reason)`` for the caller to compare with the last
     manifest.  The three tiers are applied in the plan's order:
 
-    1. a definition that lives in a ``#lib`` package is defined by that package;
+    1. a definition that lives in a library document is defined by that package;
     2. ``owners`` in ``ui_project.json`` may override that for a fork;
     3. otherwise the lexicographically smallest document key wins.
     """

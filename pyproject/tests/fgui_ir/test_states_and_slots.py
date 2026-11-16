@@ -367,7 +367,7 @@ def _stateful_button_psd(tmp_path: Path) -> Path:
     button = Group.new(root, "buy #btn")
     for name, colour in (("@up", (200, 30, 30, 255)), ("@down", (80, 10, 10, 255))):
         PixelLayer.frompil(Image.new("RGBA", (100, 40), colour), button, name)
-    path = tmp_path / "psd" / "WindowDemo.psd"
+    path = tmp_path / "art" / "screens" / "WindowDemo.psd"
     path.parent.mkdir(parents=True, exist_ok=True)
     psd.save(path)
     return path

@@ -29,11 +29,10 @@ ERROR_CODES = frozenset(
         "MARKER_CONFLICT",
         "ID_COLLISION",
         "EFFECT_UNSUPPORTED",
-        # A layer carries a package marker (``#screen`` / ``#lib``) but is not a
-        # group, or its name is empty after the marker: no package can be built
-        # without a named group to own the subtree.
-        "PACKAGE_MARKER_NOT_GROUP",
-        "PACKAGE_NAME_EMPTY",
+        # The document's path matches no convention, so nothing says which
+        # package it is.  Guessing a name from the file made the same document
+        # land in a different package depending on where it was saved.
+        "PACKAGE_PATH",
         "SCREEN_NAME_CONFLICT",
         "LINK_SCOPE",
         # A subtree carries adjustment layers *and* state artwork.  Flattening it
@@ -52,10 +51,6 @@ ERROR_CODES = frozenset(
 #: Non-blocking codes (plan v2 §9.2).  Every one of them must stay visible.
 WARNING_CODES = frozenset(
     {
-        # A package marker nested inside another package: the outer group owns
-        # the subtree, so the inner marker is ignored.  The document still
-        # builds, which is why this is not an error.
-        "PACKAGE_NESTED",
         # A component's copy inside a screen no longer matches the same
         # component's copy in another screen: one of them predates the library
         # change.  Non-blocking on purpose -- the build still produces the
@@ -85,11 +80,6 @@ WARNING_CODES = frozenset(
         "LAYER_ID_FALLBACK",
         "UNKNOWN_MARKER",
         "MARKER_DUPLICATE",
-        # A document declares packages, and layers sit outside every one of
-        # them.  Unmarked content is temporary by rule, so this is not an
-        # error -- but a whole group left outside the packages is usually a
-        # structure mistake, and it produces nothing in the product.
-        "PACKAGE_CONTENT_IGNORED",
         "SO_OWNER_MOVED",
         "DOC_RENAMED",
     }

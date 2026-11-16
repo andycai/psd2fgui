@@ -96,7 +96,8 @@ def compare(psd_path: Path, work_root: Path) -> dict[str, Any]:
         (
             "fgui-legacy",
             ["uv", "run", "--project", "pyproject", "psd2ui", "fgui",
-             "--out", str(legacy_out), "--project", str(work_root / "fgui-legacy")],
+             "--out", str(legacy_out), "--project", str(work_root / "fgui-legacy"),
+             "--engine", "legacy"],
         ),
         (
             "uiir",

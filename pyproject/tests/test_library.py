@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 from psd2ui import library
-from psd2ui.uiir import markers
+from psd2ui.uiir import markers, roles
 
 
 class Fake:
@@ -191,62 +191,36 @@ def test_missing_button_states_are_reported_for_a_stateful_component():
     assert still.missing_states == ()
 
 
-# --- packages ----------------------------------------------------------------
+# --- packages: the path decides ----------------------------------------------
 
 
-def test_the_package_comes_from_the_lib_marker():
-    layers = [_group("Common", [_group("Btn #lib", [_group("btn_a", [Fake("@up")])])])]
+def test_the_package_comes_from_the_path_not_from_a_layer_name():
+    """`art/library/Common/UICommon.psd` is package Common; nothing in it says so."""
+    role = roles.role_of("art/library/Common/UICommon.psd")
 
-    group = library.lib_groups(layers)[0]
-
-    assert markers.parse(group.name).base == "Btn"
-
-
-def test_a_file_without_a_lib_group_has_no_package():
-    layers = [_group("UICommon", [_group("btn_a", [Fake("@up")])])]
-
-    assert library.lib_groups(layers) == []
+    assert role is not None
+    assert (role.kind, role.package) == (roles.LIBRARY, "Common")
 
 
-def test_a_lib_group_may_sit_at_any_depth():
-    layers = [
-        _group(
-            "RootUI",
-            [_group("Modules", [_group("Shop", [_group("Kit #lib", [])])])],
-        )
-    ]
-
-    assert [markers.parse(group.name).base for group in library.lib_groups(layers)] == [
-        "Kit"
-    ]
+def test_a_kit_outside_the_library_directory_names_no_library_package():
+    screen = roles.role_of("art/screens/Kit.psd")
+    assert screen is not None and screen.kind == roles.SCREEN
+    assert roles.role_of("art/unsorted/Kit.psd") is None
 
 
-def test_a_lib_group_inside_a_package_is_not_a_package():
-    """`#lib` under `#screen` is inert, exactly as the exporter says.
+def test_a_marker_in_a_layer_name_no_longer_names_a_package(tmp_path):
+    """`#lib` is retired: the layer name is decoration, the path is the package."""
+    _seed(tmp_path, "Common/UICommon.psd", [])
+    layers = [_group("Btn", [Fake("@up")])]
 
-    A kit kept inside the interface document used to be indexed as a package
-    while the build ignored it, so a screen could link an id only the index knew.
-    """
-    layers = [
-        _group(
-            "Wnd #screen",
-            [_group("Kit #lib", [_group("btn_a", [Fake("@up")])])],
-        )
-    ]
+    index = library.scan(
+        tmp_path / "art" / "library",
+        project_root=tmp_path,
+        open_document=lambda path: layers,
+    )
 
-    assert library.lib_groups(layers) == []
-
-
-def test_a_marker_inside_a_package_is_reported_by_the_scan(tmp_path):
-    _seed(tmp_path, "Kits/Nested.psd", [])
-    layers = [
-        _group("Wnd #screen", [_group("Kit #lib", [_group("btn_a", [Fake("@up")])])])
-    ]
-
-    index = library.scan(tmp_path / "art" / "library", open_document=lambda path: layers)
-
-    assert index.components == {}
-    assert any("Kit #lib" in problem and "按普通组处理" in problem for problem in index.problems)
+    assert index.components["Btn"].package == "Common"
+    assert index.problems == ()
 
 
 # --- scanning a whole library ------------------------------------------------
@@ -263,8 +237,8 @@ def test_a_scan_indexes_every_kit_under_the_root(tmp_path):
     a = _seed(tmp_path, "Common/UICommon.psd", [])
     b = _seed(tmp_path, "Bag/UIBag.psd", [])
     documents = {
-        a.resolve(): [_group("Common #lib", [_group("btn_a", [Fake("@up")])])],
-        b.resolve(): [_group("Bag #lib", [_group("cell_a", [Fake("@up")])])],
+        a.resolve(): [_group("btn_a", [Fake("@up")])],
+        b.resolve(): [_group("cell_a", [Fake("@up")])],
     }
 
     index = library.scan(
@@ -284,7 +258,7 @@ def test_an_id_defined_in_two_kits_is_a_problem(tmp_path):
     """A screen references an id, so two definitions of it cannot both win."""
     a = _seed(tmp_path, "Common/UICommon.psd", [])
     b = _seed(tmp_path, "Bag/UIBag.psd", [])
-    layers = [_group("Common #lib", [_group("btn_a", [Fake("@up")])])]
+    layers = [_group("btn_a", [Fake("@up")])]
     documents = {a.resolve(): layers, b.resolve(): layers}
 
     index = library.scan(
@@ -297,14 +271,21 @@ def test_an_id_defined_in_two_kits_is_a_problem(tmp_path):
     assert any("跨库重复" in note for note in index.problems)
 
 
-def test_a_file_without_a_lib_group_is_a_problem(tmp_path):
+def test_a_kit_outside_the_convention_is_a_problem(tmp_path):
+    """A PSD whose path names no package cannot be indexed: nothing says which."""
     _seed(tmp_path, "Loose.psd", [])
+    stray = tmp_path / "art" / "unsorted" / "Stray.psd"
+    stray.parent.mkdir(parents=True)
+    stray.write_bytes(b"")
 
     index = library.scan(
-        tmp_path / "art" / "library", project_root=tmp_path, open_document=lambda path: []
+        tmp_path / "art", project_root=tmp_path, open_document=lambda path: []
     )
 
-    assert any("#lib" in note for note in index.problems)
+    assert [note for note in index.problems if "unsorted" in note] == [
+        "art/unsorted/Stray.psd: 不在 library/ 约定目录下；库文件的包由路径决定"
+        "（`library/<包名>/` 或 `library/<包名>.psd`）"
+    ]
 
 
 def test_an_unreadable_kit_is_reported_and_the_others_still_index(tmp_path):
@@ -523,15 +504,11 @@ def _so_layer():
     return SoLayer
 
 
-def test_a_smart_object_of_a_lib_group_is_a_component():
-    layers = [_group("Common #lib", [SmartObject("btn_common_33#btn")])]
+def test_a_smart_object_in_a_kit_is_a_component():
+    layers = [SmartObject("btn_common_33#btn")]
 
     entries, problems = library.components_of(
-        list(library.lib_groups(layers)[0]),
-        package="Common",
-        file="Kit.psd",
-        container=False,
-        internals=_internals,
+        layers, package="Common", file="Kit.psd", internals=_internals
     )
 
     assert [entry.id for entry in entries] == ["btn_common_33"]
@@ -617,7 +594,7 @@ def test_a_group_component_still_reads_its_own_children():
 def test_a_kit_saved_as_psb_is_indexed(tmp_path):
     """The library's own file is a .psb in this repository, and was skipped silently."""
     kit = _seed(tmp_path, "Common/Shared.psb", [])
-    layers = [_group("Shared #lib", [SmartObject("Button #btn")])]
+    layers = [SmartObject("Button #btn")]
 
     index = library.scan(
         tmp_path / "art" / "library",

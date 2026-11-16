@@ -18,9 +18,9 @@ from pathlib import Path
 from types import ModuleType
 
 from PIL import Image
+from psd2ui.uiir import roles
 from psd_tools import PSDImage
 from psd_tools.api.layers import Group, PixelLayer
-from pytest import mark
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "check_psd_structure.py"
@@ -67,129 +67,77 @@ def make_psd(path: Path, *tree: dict) -> Path:
     return path
 
 
-def valid_tree() -> dict:
-    """A document with one interface package and one library package."""
-    return group(
-        "RootUI",
-        group(
-            "Modules",
-            group("Shop", group("WndShop #screen", pixel("Bg"))),
-        ),
-        group("Common #lib", group("BtnPrimary")),
-    )
-
-
 def codes(result) -> set[str]:
     return {issue.code for issue in result.issues}
 
 
-# --- package markers anywhere in the tree ------------------------------------
+# --- the path names the package ----------------------------------------------
 
 
-def test_valid_tree_has_no_findings(tmp_path: Path) -> None:
-    result = check.check_file(make_psd(tmp_path / "ok.psd", valid_tree()))
+def test_a_screen_document_has_no_findings(tmp_path: Path) -> None:
+    path = make_psd(tmp_path / "screens" / "ok.psd", group("RootUI", pixel("Bg")))
+    result = check.check_file(path)
     assert result.issues == []
     assert result.ok
 
 
-def test_a_flat_document_is_a_package_too(tmp_path: Path) -> None:
+def test_a_kit_is_checked_by_the_same_rule(tmp_path: Path) -> None:
     path = make_psd(
-        tmp_path / "flat.psd",
-        group("WndShop #screen", pixel("Bg")),
-        group("Kit #lib", group("Btn")),
+        tmp_path / "library" / "Common" / "Buttons.psd",
+        group("BtnPrimary", pixel("plate")),
+        group("ItemCard", pixel("plate")),
     )
     assert check.check_file(path).issues == []
 
 
-def test_markers_may_sit_under_any_working_hierarchy(tmp_path: Path) -> None:
-    path = make_psd(
-        tmp_path / "deep.psd",
-        group(
-            "RootUI",
-            group("Modules", group("Shop", group("WndShop #screen", pixel("Bg")))),
-        ),
-    )
+def test_a_nested_directory_still_names_the_package(tmp_path: Path) -> None:
+    path = make_psd(tmp_path / "screens" / "Shop" / "ShopMain.psd", pixel("Bg"))
     assert check.check_file(path).issues == []
 
 
-@mark.parametrize("marker", ["#screen", "#lib"])
-def test_a_marker_on_a_non_group_is_an_error(tmp_path: Path, marker: str) -> None:
-    path = make_psd(tmp_path / "loose.psd", pixel(f"Loose {marker}"))
+def test_psb_files_are_checked(tmp_path: Path) -> None:
+    path = make_psd(tmp_path / "screens" / "ok.psb", pixel("Bg"))
+    assert check.check_file(path).issues == []
+
+
+def test_a_document_outside_the_convention_is_an_error(tmp_path: Path) -> None:
+    path = make_psd(tmp_path / "unsorted" / "Loose.psd", pixel("Bg"))
     result = check.check_file(path)
-    assert codes(result) == {"LAYOUT_PACKAGE_MARKER_NOT_GROUP"}
+    assert codes(result) == {"LAYOUT_NO_PACKAGE"}
     assert not result.ok
+    assert "screens/" in result.issues[0].message
 
 
-def test_an_empty_package_name_is_an_error(tmp_path: Path) -> None:
-    path = make_psd(tmp_path / "empty-name.psd", group("#screen", pixel("Bg")))
-    result = check.check_file(path)
-    assert codes(result) == {"LAYOUT_PACKAGE_NAME_EMPTY"}
-    assert not result.ok
-
-
-def test_duplicate_package_names_are_reported(tmp_path: Path) -> None:
-    path = make_psd(
-        tmp_path / "dup.psd",
-        group("WndShop #screen", pixel("Bg")),
-        group("Common #lib", group("Btn")),
-        group("WndShop #lib", group("Other")),
-    )
-    result = check.check_file(path)
-    assert codes(result) == {"LAYOUT_PACKAGE_DUPLICATE"}
-    assert not result.ok
-
-
-def test_an_empty_package_is_a_warning(tmp_path: Path) -> None:
-    path = make_psd(tmp_path / "empty.psd", group("WndShop #screen"))
+def test_a_kit_with_nothing_to_export_is_a_warning(tmp_path: Path) -> None:
+    path = make_psd(tmp_path / "library" / "Empty.psd", pixel("Bg"))
     result = check.check_file(path)
     assert codes(result) == {"LAYOUT_PACKAGE_EMPTY"}
     assert result.ok
 
 
-def test_screen_and_lib_on_one_group_is_an_error(tmp_path: Path) -> None:
-    path = make_psd(tmp_path / "both.psd", group("Thing #screen #lib", pixel("Bg")))
-    result = check.check_file(path)
-    assert codes(result) == {"LAYOUT_PACKAGE_MARKER_CONFLICT"}
-    assert not result.ok
-
-
-def test_a_nested_package_marker_is_a_warning(tmp_path: Path) -> None:
+def test_a_shape_that_used_to_mean_something_is_now_just_layers(tmp_path: Path) -> None:
+    """A former marker no longer declares, nests or duplicates anything."""
     path = make_psd(
-        tmp_path / "nested.psd",
-        group("Outer #screen", group("Inner #lib", group("Btn"))),
+        tmp_path / "screens" / "ok.psd",
+        group(
+            "Outer #screen",
+            group("Inner #lib", group("Btn #screen")),
+            group("Thing #screen #lib", pixel("Bg")),
+        ),
     )
-    result = check.check_file(path)
-    assert codes(result) == {"LAYOUT_PACKAGE_NESTED"}
-    assert result.ok
+    assert check.check_file(path).issues == []
 
 
-def test_a_marker_two_levels_inside_a_package_is_reported_too(tmp_path: Path) -> None:
-    path = make_psd(
-        tmp_path / "deep.psd",
-        group("A #screen", group("B #lib", group("C #lib", group("Btn")))),
-    )
-    result = check.check_file(path)
-    assert [issue.code for issue in result.issues] == [
-        "LAYOUT_PACKAGE_NESTED",
-        "LAYOUT_PACKAGE_NESTED",
-    ]
-    assert result.ok
+def test_an_artboard_is_an_ordinary_group(tmp_path: Path) -> None:
+    tree = [check.Node("WndShop", "artboard", (check.Node("Bg", "pixel"),))]
+    assert check.check_tree(tree, role=roles.Role(roles.SCREEN, "WndShop")) == []
 
 
-def test_an_unmarked_document_is_a_warning(tmp_path: Path) -> None:
-    path = make_psd(tmp_path / "plain.psd", group("GameUI", group("Shop", pixel("Bg"))))
-    result = check.check_file(path)
-    assert codes(result) == {"LAYOUT_NO_PACKAGE"}
-    assert result.ok
-
-
-def test_an_artboard_may_carry_the_screen_marker() -> None:
-    tree = [
-        check.Node(
-            "WndShop #screen", "artboard", (check.Node("Bg", "pixel"),)
-        )
-    ]
-    assert check.check_tree(tree) == []
+def test_check_tree_needs_a_role() -> None:
+    tree = [check.Node("WndShop", "group", (check.Node("Bg", "pixel"),))]
+    issues = check.check_tree(tree, role=None)
+    assert [issue.code for issue in issues] == ["LAYOUT_NO_PACKAGE"]
+    assert issues[0].severity == "error"
 
 
 # --- adapter, CLI and the spec code table ------------------------------------
@@ -197,19 +145,20 @@ def test_an_artboard_may_carry_the_screen_marker() -> None:
 
 def test_real_demo_psd_is_read_by_the_adapter() -> None:
     result = check.check_file(ROOT / "art" / "screens" / "ugui-demo.psd")
-    assert codes(result) == {"LAYOUT_NO_PACKAGE"}
+    assert result.issues == []
     assert result.ok
 
 
 def test_unreadable_file_is_reported(tmp_path: Path) -> None:
-    path = tmp_path / "broken.psd"
+    path = tmp_path / "screens" / "broken.psd"
+    path.parent.mkdir(parents=True)
     path.write_text("not a psd", encoding="utf-8")
     assert codes(check.check_file(path)) == {"PSD_UNREADABLE"}
 
 
 def test_cli_json_directory_scan(tmp_path: Path, capsys) -> None:
-    make_psd(tmp_path / "a.psd", valid_tree())
-    make_psd(tmp_path / "b.psd", pixel("Loose #screen"))
+    make_psd(tmp_path / "screens" / "a.psd", group("RootUI", pixel("Bg")))
+    make_psd(tmp_path / "unsorted" / "b.psd", pixel("Bg"))
     exit_code = check.main([str(tmp_path), "--json"])
     payload = json.loads(capsys.readouterr().out)
     assert exit_code == 1
@@ -228,8 +177,8 @@ def test_cli_json_directory_scan(tmp_path: Path, capsys) -> None:
     assert payload["files"][1]["ok"] is False
     assert payload["files"][1]["issues"][0]["severity"] == "error"
     assert [item["path"] for item in payload["files"]] == [
-        str(tmp_path / "a.psd"),
-        str(tmp_path / "b.psd"),
+        str(tmp_path / "screens" / "a.psd"),
+        str(tmp_path / "unsorted" / "b.psd"),
     ]
 
 
@@ -244,48 +193,41 @@ def test_cli_empty_directory_is_a_usage_error(tmp_path: Path, capsys) -> None:
 
 
 def test_explicit_vendor_named_directory_is_scanned(tmp_path: Path, capsys) -> None:
-    make_psd(tmp_path / "venv" / "ok.psd", valid_tree())
+    make_psd(tmp_path / "venv" / "screens" / "ok.psd", pixel("Bg"))
     assert check.main([str(tmp_path / "venv"), "--json"]) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["summary"]["files"] == 1
 
 
-def test_psb_files_are_checked(tmp_path: Path) -> None:
-    result = check.check_file(make_psd(tmp_path / "ok.psb", valid_tree()))
-    assert result.issues == []
-
-
 def test_directory_scan_skips_vendor_dirs_and_honours_no_recursive(
     tmp_path: Path, capsys
 ) -> None:
-    make_psd(tmp_path / "ok.psd", valid_tree())
-    make_psd(tmp_path / "sub" / "bad.psd", pixel("Loose #screen"))
-    make_psd(tmp_path / ".venv" / "ignored.psd", pixel("Loose #screen"))
+    make_psd(tmp_path / "screens" / "ok.psd", pixel("Bg"))
+    make_psd(tmp_path / "screens" / "sub" / "nested.psd", pixel("Bg"))
+    make_psd(tmp_path / "unsorted" / "bad.psd", pixel("Bg"))
+    make_psd(tmp_path / ".venv" / "screens" / "ignored.psd", pixel("Bg"))
 
     assert check.main([str(tmp_path), "--json"]) == 1
     payload = json.loads(capsys.readouterr().out)
-    assert payload["summary"]["files"] == 2
-    assert payload["summary"]["passed"] == 1
+    assert payload["summary"]["files"] == 3
+    assert payload["summary"]["passed"] == 2
     assert payload["summary"]["failed"] == 1
 
-    assert check.main([str(tmp_path), "--no-recursive", "--json"]) == 0
+    assert check.main([str(tmp_path / "screens"), "--no-recursive", "--json"]) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["summary"]["files"] == 1
-    assert payload["files"][0]["path"] == str(tmp_path / "ok.psd")
+    assert payload["files"][0]["path"] == str(tmp_path / "screens" / "ok.psd")
 
 
 def test_cli_deduplicates_repeated_paths(tmp_path: Path, capsys) -> None:
-    path = make_psd(tmp_path / "ok.psd", valid_tree())
+    path = make_psd(tmp_path / "screens" / "ok.psd", pixel("Bg"))
     assert check.main([str(path), str(path), "--json"]) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["summary"]["files"] == 1
 
 
 def test_cli_strict_json_marks_warning_file_not_ok(tmp_path: Path, capsys) -> None:
-    path = make_psd(
-        tmp_path / "warn.psd",
-        group("GameUI", group("Modules", group("Shop", group("Wnd")))),
-    )
+    path = make_psd(tmp_path / "library" / "warn.psd", pixel("Bg"))
     assert check.main([str(path), "--json", "--strict"]) == 1
     payload = json.loads(capsys.readouterr().out)
     assert payload["strict"] is True

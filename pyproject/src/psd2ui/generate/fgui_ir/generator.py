@@ -1134,8 +1134,8 @@ def generate(
 ) -> dict[str, Any]:
     """Write every package the IR describes into one editor project.
 
-    The IR already knows which packages exist (§2.7): one per #screen group and
-    one per #lib group.  Generating one
+    The IR already knows which packages exist (§2.7): one per document, named by
+    its path.  Generating one
     package per scope is what makes that structure reachable in the editor -- a
     single package holding every screen would collapse the module boundaries the
     PSD states.

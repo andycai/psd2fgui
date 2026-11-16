@@ -8,14 +8,13 @@ edits one kit PSD per module and the component files are derived from it.
 This module owns two things and nothing else:
 
 * **What counts as a component here.**  One rule, stated once, so the exporter
-  and every reader agree: a component is a *group or a smart object* that is a
-  *direct child of the package group* (a ``#lib`` group).  A smart object counts
-  because a kit's component is routinely one: measured on this repository's
-  ``art/library/通用按钮库.psd`` (six of six) and ``art/library/Shared.psb`` (one of one).  A
-  document that declares no ``#lib`` group is still checkable as a whole, and
-  then a single wrapper group whose children are all groups is transparent --
-  that is the one legacy shape kept, so an unmarked kit keeps listing
-  ``btn_common_ck_1`` rather than ``UICommon``.
+  and every reader agree: a component is a *group or a smart object* at the
+  **top level of a library document** (:func:`document_root`).  A smart object
+  counts because a kit's component is routinely one: measured on this
+  repository's ``art/library/通用按钮库.psd`` (six of six) and
+  ``art/library/Shared.psb`` (one of one).  One wrapper group whose children are
+  all groups is transparent, so a kit saved with a single enclosing group keeps
+  listing its components rather than the wrapper.
 * **What a component declares.**  States (``@up``/``@down``/...) and slots
   (``#slot=title``) are read from the component's contents: a group's children,
   or a smart object's *internal* document.  The distinction matters because a
@@ -25,11 +24,11 @@ This module owns two things and nothing else:
   reader does not have to open every kit to answer "does this id exist, and which
   package owns it".  Refreshed by :func:`write`, read by :func:`load`.
 
-A package is a ``#lib`` group: ``Common #lib`` on a group makes everything
-below it belong to package ``Common``, wherever the PSD file sits.  A PSD may
-declare several library packages; the index walks each one.  Link targets may
-live anywhere the project can read, so the index and a screen's link agree on
-ownership through the marker rather than through a directory name.
+A package is the document's *path* (see :mod:`psd2ui.uiir.roles`):
+``art/library/Common/`` and ``art/library/Common.psd`` are both package
+``Common``.  One file is one package, so the index never has to reconcile two
+documents that both claim a name -- that is :func:`psd2ui.structure.check_file`'s
+question, not the index's.
 """
 
 from __future__ import annotations
@@ -43,7 +42,7 @@ from pathlib import Path
 from typing import Any
 
 from psd2ui.ir import serialize
-from psd2ui.uiir import markers
+from psd2ui.uiir import markers, roles
 
 SCHEMA = "psd2ui.library/1"
 INDEX_NAME = "index.json"
@@ -166,54 +165,12 @@ class LibraryIndex:
         return {name: sorted(ids) for name, ids in sorted(grouped.items())}
 
 
-def _package_groups(
-    layers: Sequence[Layer], *, inside: bool = False
-) -> tuple[list[Layer], list[Layer]]:
-    """The ``#lib`` packages in *layers*, and the markers that are inert.
-
-    A package is any group carrying a package marker at any depth: the groups
-    above it are working hierarchy.  A marked group is not searched further --
-    its subtree belongs to it -- and a marker *inside* one is inert, the same
-    rule the exporter applies, because two packages cannot own one subtree.
-    Those inert markers are returned so the caller can say so instead of
-    silently indexing less than the artist drew.  An interface package is not a
-    finding here: this module indexes libraries, not screens.
-    """
-    found: list[Layer] = []
-    inert: list[Layer] = []
-    for layer in layers:
-        if not layer.is_group():
-            continue
-        parsed = markers.parse(str(layer.name or ""))
-        if not parsed.is_package_root:
-            sub_found, sub_inert = _package_groups(list(layer), inside=inside)
-            found.extend(sub_found)
-            inert.extend(sub_inert)
-            continue
-        if inside:
-            inert.append(layer)
-        elif parsed.has("lib"):
-            found.append(layer)
-        sub_found, sub_inert = _package_groups(list(layer), inside=True)
-        found.extend(sub_found)
-        inert.extend(sub_inert)
-    return found, inert
-
-
-def lib_groups(layers: Sequence[Layer]) -> list[Layer]:
-    """Every ``#lib`` package in *layers*, at any depth, in document order."""
-    return _package_groups(layers)[0]
-
-
 def document_root(layers: Sequence[Layer]) -> tuple[Layer | None, Sequence[Layer]]:
-    """The wrapper group of a marker-less kit and the children that are components.
+    """The wrapper group of a kit and the children that are components.
 
-    Only used when a document declares no ``#lib`` group.  Inside a ``#lib``
-    group the rule is the simple one (direct child layers are the components,
-    group or smart object alike), because the marker already says where the
-    package is.
-
-    Two shapes are legal for a marker-less kit, and the difference is structural:
+    The package a kit file declares comes from its path (``library/<X>.psd`` or
+    anything under ``library/<X>/``), so what is left to decide is which layers
+    are the components.  Two shapes are legal, and the difference is structural:
 
     * a **container** -- one top-level group whose children are themselves
       groups (``UICommon > Common > buttons``).  The container is transparent;
@@ -232,10 +189,6 @@ def document_root(layers: Sequence[Layer]) -> tuple[Layer | None, Sequence[Layer
     The rule lives here because the exporter and every reader must apply the same
     one, or "component" means two things.
     """
-    containers = lib_groups(layers)
-    if containers:
-        return containers[0], list(containers[0])
-
     groups = [layer for layer in layers if layer.is_group()]
     if len(groups) == 1:
         root = groups[0]
@@ -260,10 +213,10 @@ def _is_component_candidate(layer: Layer) -> bool:
 def component_groups(layers: Sequence[Layer], *, container: bool = True) -> list[Layer]:
     """The layers that name a component, in document order.
 
-    *container* is false when *layers* are the children of a ``#lib`` group: the
-    marker already names the package, so its direct children are the components
-    -- a group or a smart object, since a kit's component is routinely the latter
-    -- and no wrapper is treated as transparent.
+    *container* is false when *layers* are already the component list rather
+    than the document's top level: the caller has applied
+    :func:`document_root` itself.  Components are groups or smart objects, since
+    a kit's component is routinely the latter.
     """
     if container:
         _, children = document_root(layers)
@@ -576,7 +529,7 @@ def scan(
     project_root: str | Path | None = None,
     open_document: Any = None,
 ) -> LibraryIndex:
-    """Index every ``#lib`` package in every PSD under *root*.
+    """Index every library package in every PSD under *root*.
 
     *open_document* exists so a test can supply its own reader; the build uses
     psd-tools, which every other reader in this project already depends on.
@@ -596,37 +549,29 @@ def scan(
         except Exception as error:  # noqa: BLE001 - a broken kit is reported, not fatal
             problems.append(f"{shown}: 无法读取（{type(error).__name__}）")
             continue
-        groups, inert = _package_groups(layers)
-        problems.extend(
-            f"{shown}: `{layer.name}` 位于包内部，按普通组处理；标记不生效"
-            for layer in inert
-        )
-        if not groups:
-            problems.append(f"{shown}: 没有 #lib 组；库文件的包由 #lib 组声明")
-            continue
-        for package in groups:
-            name = markers.parse(str(package.name or "")).base.strip()
-            if not name:
-                problems.append(f"{shown}: #lib 组去掉标记后没有名字")
-                continue
-            entries, notes = components_of(
-                list(package), package=name, file=shown, container=False
+        role = roles.role_of(shown)
+        if role is None or role.kind != roles.LIBRARY:
+            problems.append(
+                f"{shown}: 不在 library/ 约定目录下；库文件的包由路径决定"
+                "（`library/<包名>/` 或 `library/<包名>.psd`）"
             )
-            problems.extend(notes)
-            if not entries and not notes:
+            continue
+        entries, notes = components_of(layers, package=role.package, file=shown)
+        problems.extend(notes)
+        if not entries and not notes:
+            problems.append(
+                f"{shown}: 没有可导出的组件；组件是文件的顶层组或智能对象"
+            )
+            continue
+        for entry in entries:
+            other = components.get(entry.id)
+            if other is not None:
                 problems.append(
-                    f"{shown}: #lib {name} 没有可导出的组件；组件是 #lib 组的直接子节点（组或智能对象）"
+                    f"组件 id 跨库重复：{entry.id} 同时出现在 {other.file} 与 {entry.file}；"
+                    "id 是界面引用的键，必须唯一"
                 )
                 continue
-            for entry in entries:
-                other = components.get(entry.id)
-                if other is not None:
-                    problems.append(
-                        f"组件 id 跨库重复：{entry.id} 同时出现在 {other.file} 与 {entry.file}；"
-                        "id 是界面引用的键，必须唯一"
-                    )
-                    continue
-                components[entry.id] = entry
+            components[entry.id] = entry
     return LibraryIndex(components=components, problems=tuple(problems))
 
 

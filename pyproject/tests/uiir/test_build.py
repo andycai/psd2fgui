@@ -32,19 +32,18 @@ def test_the_demo_ir_does_not_depend_on_wall_clock_or_traversal_order(demo_psd: 
     assert serialize.dumps_json(first.payload) == serialize.dumps_json(second.payload)
 
 
-def test_two_screens_become_two_packages(two_screens_psd: Path, tmp_path: Path) -> None:
+def test_one_document_is_one_package(two_screens_psd: Path, tmp_path: Path) -> None:
+    """The file's path names the package; groups inside it cannot split it up."""
     result = build.build(two_screens_psd, project_root=tmp_path)
     assert result.ok, codes(result)
-    assert sorted(result.payload["screens"]) == ["WndShopBuy", "WndShopMain"]
-    assert sorted(result.payload["project"]["packages"]) == ["WndShopBuy", "WndShopMain"]
+    assert sorted(result.payload["screens"]) == ["Multi"]
+    assert result.payload["project"]["packages"] == ["Multi"]
 
 
-def test_a_screen_marker_document_is_not_the_canvas_path(
-    two_screens_psd: Path, tmp_path: Path
-) -> None:
+def test_the_package_comes_from_the_path(two_screens_psd: Path, tmp_path: Path) -> None:
     result = build.build(two_screens_psd, project_root=tmp_path)
     sources = {screen["rung"] for screen in result.payload["screens"].values()}
-    assert sources == {"screen-marker"}
+    assert sources == {"path"}
 
 
 def test_smart_object_instances_point_at_one_component_each(so_psd: Path) -> None:
@@ -81,26 +80,20 @@ def test_marker_conflict_blocks_the_build(marker_conflict_psd: Path, tmp_path: P
     assert "MARKER_CONFLICT" in codes(result)
 
 
-def test_content_outside_a_package_is_temporary(
+def test_the_whole_canvas_belongs_to_the_package(
     ambiguous_screen_psd: Path, tmp_path: Path
 ) -> None:
-    """Only #screen/#lib groups become packages; everything else is ignored."""
+    """There is nothing outside a package any more: the canvas is the package."""
     result = build.build(ambiguous_screen_psd, project_root=tmp_path)
     assert result.ok is True
     assert not result.diagnostics.has_errors
-    assert sorted(result.packages) == ["WndA", "WndB"]
-    # Ignored, not forgotten: the layers that produce nothing are counted once.
-    ignored = [
-        item
-        for item in result.diagnostics
-        if item.code == "PACKAGE_CONTENT_IGNORED"
-    ]
-    assert [item.detail["count"] for item in ignored] == [1]
-    assert ignored[0].detail["layers"] == ["stray"]
+    assert sorted(result.packages) == ["Ambiguous"]
+    nodes = result.payload["documents"][0]["nodes"]
+    assert {node["screen"] for node in nodes.values()} == {"Ambiguous"}
 
 
 def test_the_library_index_and_the_ir_name_the_same_component(tmp_path: Path) -> None:
-    """`#lib` components are its direct child groups, on both sides.
+    """The index and the IR agree on which groups a kit's components are.
 
     They used to differ: the index treated a lone wrapper group as transparent
     (listing the wrapper's children) while the IR described the wrapper itself.
@@ -113,12 +106,10 @@ def test_the_library_index_and_the_ir_name_the_same_component(tmp_path: Path) ->
     from psd2ui import library
 
     psd = PSDImage.frompil(Image.new("RGBA", (200, 120), (0, 0, 0, 0)))
-    root = Group.new(psd, "RootUI")
-    kit = Group.new(root, "Common #lib")
-    wrapper = Group.new(kit, "Buttons")
+    wrapper = Group.new(psd, "Buttons")
     button = Group.new(wrapper, "BtnPrimary")
     PixelLayer.frompil(Image.new("RGBA", (40, 20), (255, 0, 0, 255)), button, "plate")
-    source = tmp_path / "psd" / "Wrap.psd"
+    source = tmp_path / "art" / "library" / "Common" / "Wrap.psd"
     source.parent.mkdir(parents=True, exist_ok=True)
     psd.save(source)
 
@@ -129,17 +120,8 @@ def test_the_library_index_and_the_ir_name_the_same_component(tmp_path: Path) ->
         for record in result.payload["components"].values()
     }
 
-    assert index.by_package() == {"Common": ["Buttons"]}
-    assert described == {"Buttons"}
-
-
-def test_a_layer_that_is_both_package_kinds_blocks_the_build(
-    screen_lib_conflict_psd: Path, tmp_path: Path
-) -> None:
-    """`#screen` and `#lib` describe one group in two incompatible ways."""
-    result = build.build(screen_lib_conflict_psd, project_root=tmp_path)
-    assert result.ok is False
-    assert "MARKER_CONFLICT" in codes(result)
+    assert index.by_package() == {"Common": ["BtnPrimary"]}
+    assert described == {"BtnPrimary"}
 
 
 def test_a_partial_identity_blocks_the_build(partial_lyid_psd: Path, tmp_path: Path) -> None:

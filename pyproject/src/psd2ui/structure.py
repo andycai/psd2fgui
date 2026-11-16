@@ -11,10 +11,11 @@ The rules are stated over a small tree (:class:`Node`) rather than over psd-tool
 layers, so a caller that has already parsed a document can be checked without
 reopening the file.  :func:`node_from_layer` is the one conversion.
 
-What is checked here is *shape*, not content: which group declares a package
-(``#screen`` / ``#lib``), whether its name is unique and usable.  Whether the
-pipeline can build a document is a different question, answered by the
-diagnostics of :mod:`psd2ui.uiir`.
+What is checked here is *shape*, not content, and since 2026-11-16 the shape of a
+document is settled by its path: ``library/`` files are kits, ``screens/`` files
+are screens, and a document outside both declares nothing.  Whether the pipeline
+can build a document is a different question, answered by the diagnostics of
+:mod:`psd2ui.uiir`.
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ from typing import Any, Literal, Protocol
 
 from psd_tools import PSDImage
 
-from psd2ui.uiir import markers
+from psd2ui.uiir import roles
 
 SCHEMA = "psd2ui.structure-check/1"
 
@@ -40,15 +41,9 @@ SKIPPED_DIRECTORIES = frozenset(
 ERROR_CODES = frozenset(
     {
         "PSD_UNREADABLE",
-        # A layer carries #screen / #lib but is not a group: a package needs a
-        # group to own its subtree.
-        "LAYOUT_PACKAGE_MARKER_NOT_GROUP",
-        # One layer claiming to be both an interface and a library package.
-        "LAYOUT_PACKAGE_MARKER_CONFLICT",
-        # The marker is there but nothing is left to name the package.
-        "LAYOUT_PACKAGE_NAME_EMPTY",
-        # Two packages with the same name would collide in the FGUI project.
-        "LAYOUT_PACKAGE_DUPLICATE",
+        # The document's path matches neither convention, so it names no package
+        # and there is nothing to export it as.
+        "LAYOUT_NO_PACKAGE",
         "LIBRARY_ID_NOT_SEGMENT",
         "LIBRARY_ID_DUPLICATE",
         "LIBRARY_COMPONENT_EMPTY",
@@ -58,14 +53,8 @@ ERROR_CODES = frozenset(
 
 WARNING_CODES = frozenset(
     {
-        # A package marker below another package's subtree: the outer group owns
-        # it, so the inner marker does nothing.
-        "LAYOUT_PACKAGE_NESTED",
-        # A package group with no children exports nothing.
+        # A package with nothing to export is a file that was saved too early.
         "LAYOUT_PACKAGE_EMPTY",
-        # No marker at all: the document still exports (artboards or the whole
-        # canvas), but nothing declares a package explicitly.
-        "LAYOUT_NO_PACKAGE",
         "LIBRARY_STATE_MISSING",
         "LIBRARY_NO_COMPONENT",
         "LIBRARY_SLOT_EMPTY",
@@ -148,24 +137,23 @@ def node_from_layer(layer: Any) -> Node:
     return Node(name=str(layer.name or ""), kind=str(layer.kind), children=children)
 
 
-def package_name(raw_name: str) -> str:
-    """The FGUI package name: the layer name without its markers."""
-    return markers.parse(raw_name).base.strip()
-
-
 def check_layers(layers: Iterable[Any], *, path: Path | None = None) -> FileResult:
     """Check an already-opened document's layers against the layout rules.
 
     This is the entry a caller that has parsed the file uses: reopening it to
     check its shape would parse the same bytes twice and could, in principle,
     disagree with what the caller is about to build from.
+
+    *path* is what decides the role; without one the document declares nothing,
+    which is reported rather than assumed away.
     """
     top = [node_from_layer(layer) for layer in layers]
-    return FileResult(path or Path("<memory>"), check_tree(top))
+    role = roles.role_of(path) if path is not None else None
+    return FileResult(path or Path("<memory>"), check_tree(top, role=role))
 
 
 def check_file(path: Path) -> FileResult:
-    """Read *path* and return its package-layout findings."""
+    """Read *path* and return its layout findings."""
     try:
         psd = PSDImage.open(path)
         top = [node_from_layer(layer) for layer in psd]
@@ -180,95 +168,37 @@ def check_file(path: Path) -> FileResult:
                 )
             ],
         )
-    return FileResult(path, check_tree(top))
+    return FileResult(path, check_tree(top, role=roles.role_of(path)))
 
 
-def check_tree(top: Sequence[Node]) -> list[Issue]:
-    """Validate package markers anywhere in the tree.
+def check_tree(top: Sequence[Node], *, role: roles.Role | None) -> list[Issue]:
+    """Report what the document's own shape can still say about its package.
 
-    The layout is no longer fixed: a package is any group carrying ``#screen``
-    (interface) or ``#lib`` (library).  Groups without a marker are working
-    hierarchy and are ignored at export, so they are not findings.  A marker
-    inside another marked group is a warning and nothing more: the group exports
-    as an ordinary group of the outer package.
+    The path convention leaves little: one document is one package, so nothing
+    inside it can declare, nest or duplicate one.  Two things remain worth
+    saying -- the document names no package at all, or a kit names one and holds
+    nothing to put in it -- and both are about the file, not about a layer.
     """
-    issues: list[Issue] = []
-
-    def add(code: str, message: str, where: str = "") -> None:
-        severity: Severity
-        if code in ERROR_CODES:
-            severity = "error"
-        elif code in WARNING_CODES:
-            severity = "warning"
-        else:  # pragma: no cover - guards a typo in a call site
-            raise ValueError(f"undeclared diagnostic code: {code}")
-        issues.append(Issue(code, severity, message, where))
-
-    packages: dict[str, list[str]] = {}
-    declared = False
-
-    def walk(nodes: Sequence[Node], inside: str | None, path: str) -> None:
-        nonlocal declared
-        for node in nodes:
-            where = f"{path}/{node.name}" if path else node.name
-            parsed = markers.parse(node.name)
-            if not parsed.is_package_root:
-                if node.kind in {"group", "artboard"}:
-                    walk(node.children, inside, where)
-                continue
-            declared = True
-            if inside is not None:
-                add(
-                    "LAYOUT_PACKAGE_NESTED",
-                    f"`{node.name}` 位于包 `{inside}` 内部，按普通组处理；"
-                    "标记不生效，内容仍属于外层包",
-                    where,
-                )
-                walk(node.children, inside, where)
-                continue
-            if node.kind not in {"group", "artboard"}:
-                add(
-                    "LAYOUT_PACKAGE_MARKER_NOT_GROUP",
-                    f"`{node.name}` 带包标记，但它不是组（{node.kind}）；包根必须是组",
-                    where,
-                )
-                continue
-            if parsed.has("screen") and parsed.has("lib"):
-                add(
-                    "LAYOUT_PACKAGE_MARKER_CONFLICT",
-                    f"`{node.name}` 同时带 #screen 与 #lib；一个组只能声明一个包",
-                    where,
-                )
-                continue
-            package = parsed.base.strip()
-            if not package:
-                add(
-                    "LAYOUT_PACKAGE_NAME_EMPTY",
-                    f"`{node.name}` 去掉标记后没有名字，无法映射到 FGUI 包",
-                    where,
-                )
-                continue
-            packages.setdefault(package, []).append(where)
-            if not node.children:
-                add("LAYOUT_PACKAGE_EMPTY", f"包 `{package}` 是空的，导出后没有内容", where)
-            walk(node.children, package, where)
-
-    walk(top, None, "")
-
-    if not declared:
-        add(
-            "LAYOUT_NO_PACKAGE",
-            "没有 #screen 或 #lib 组；导出会退化为画板/整画布一个界面包。"
-            "需要多个包或组件库包时，给对应的组加标记",
-        )
-
-    for name, locations in sorted(packages.items()):
-        if len(locations) > 1:
-            add(
-                "LAYOUT_PACKAGE_DUPLICATE",
-                f"包名 `{name}` 重复：{'、'.join(locations)}；包名必须唯一",
+    if role is None:
+        return [
+            Issue(
+                "LAYOUT_NO_PACKAGE",
+                "error",
+                "PSD 不在约定目录下，无法确定它的包；放到 `library/<包名>/`、"
+                "`library/<包名>.psd` 或 `screens/**/<包名>.psd`",
             )
-    return issues
+        ]
+    if role.kind == roles.LIBRARY and not any(
+        node.kind in {"group", "smartobject"} for node in top
+    ):
+        return [
+            Issue(
+                "LAYOUT_PACKAGE_EMPTY",
+                "warning",
+                f"库 `{role.package}` 没有可导出的组件：顶层组或智能对象各是一个组件",
+            )
+        ]
+    return []
 
 
 def check_library_file(path: Path) -> tuple[FileResult, list[str]]:
@@ -311,27 +241,20 @@ def check_library_file(path: Path) -> tuple[FileResult, list[str]]:
             raise ValueError(f"undeclared diagnostic code: {code}")
         issues.append(Issue(code, severity, message, where))
 
-    # A #lib group declares a package; its direct children are the components
-    # (a group or a smart object -- the index decides which, so the checker and
-    # the exporter cannot disagree).  A kit saved without markers is still
-    # checked whole, so an existing library keeps its component-level
-    # diagnostics.
-    groups = library_module.lib_groups(layers)
-    containers = [(markers.parse(str(group.name or "")).base.strip(), list(group)) for group in groups]
-    if not containers:
-        containers = [("", layers)]
-    entries: list[library_module.ComponentEntry] = []
-    for package, children in containers:
-        found, problems = library_module.components_of(
-            children, package=package, file=str(path)
-        )
-        entries.extend(found)
-        for note in problems:
-            add("LIBRARY_ID_DUPLICATE", note)
+    # The package comes from the path; which layers are the components is the
+    # index's rule -- imported rather than restated, so the checker and the
+    # exporter cannot disagree about what a component is.
+    role = roles.role_of(path)
+    found, problems = library_module.components_of(
+        layers, package=role.package if role is not None else "", file=str(path)
+    )
+    entries = list(found)
+    for note in problems:
+        add("LIBRARY_ID_DUPLICATE", note)
     if not entries:
         add(
             "LIBRARY_NO_COMPONENT",
-            "库里没有可导出的组件。组件是 #lib 组的直接子节点（一个组或一个智能对象一个组件 id）。",
+            "库里没有可导出的组件。组件是文件的顶层组或智能对象（一个组或一个智能对象一个组件 id）。",
         )
     for entry in entries:
         if not library_module.is_segment_safe_id(entry.id):

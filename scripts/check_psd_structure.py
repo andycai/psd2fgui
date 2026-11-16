@@ -44,7 +44,6 @@ from psd2ui.structure import (
     check_library_file,
     check_tree,
     node_from_layer,
-    package_name,
     report_ids_across_files,
 )
 
@@ -70,7 +69,6 @@ __all__ = [
     "discover",
     "main",
     "node_from_layer",
-    "package_name",
     "report_ids_across_files",
 ]
 

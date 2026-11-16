@@ -113,9 +113,9 @@ def build(
         documents, settings, diags, library_index=library_index
     )
     report_library_state(documents, library_index, diags)
-    # Every `#lib` package the run can see, not only the external kits: a sample
-    # corpus may hold the library and the interface in one file, and a copy there
-    # is just as much a placement of another package's component.
+    # Every library package the run can see, not only the external kits: a run
+    # that includes a kit document has to recognise a copy of one of its
+    # components wherever the copy sits.
     group_components = library_group_components([root_doc, *linked, *library_docs])
     copies = library_copies(root_doc, group_components)
     packages = package_graph(
@@ -401,6 +401,40 @@ def library_copies(
     return found
 
 
+def _scope_subtree_roots(document: Any, scope: Any) -> list[str]:
+    """The top nodes of the package *scope* covers.
+
+    A package used to be a group, so its content started at the group's children.
+    A package the document's path names has no group: the whole canvas is the
+    package, and its content starts at the top-level layers.
+    """
+    if scope.layer_uid in document.nodes:
+        return [scope.layer_uid]
+    return list(document.root)
+
+
+def _scope_children(document: Any, scope: Any) -> list[str]:
+    """The nodes a package scope holds, with the kit container rule applied.
+
+    Reuses the rule a kit file uses for its own top level (see
+    :func:`psd2ui.library.document_root`): one wrapper group whose children are
+    themselves groups is transparent, anything else is content.
+    """
+    if scope.layer_uid in document.nodes:
+        return list(document.nodes[scope.layer_uid].children)
+    roots = list(document.root)
+    groups = [uid for uid in roots if document.nodes[uid].kind in _GROUP_KINDS]
+    if len(groups) == 1:
+        children = list(document.nodes[groups[0]].children)
+        if children and all(
+            document.nodes[child].kind in _GROUP_KINDS
+            for child in children
+            if child in document.nodes
+        ):
+            return children
+    return roots
+
+
 def _descendants(document: Any, uid: str) -> set[str]:
     """Every node below *uid*, the node itself excluded."""
     found: set[str] = set()
@@ -419,27 +453,24 @@ def _descendants(document: Any, uid: str) -> set[str]:
 def library_group_components(
     documents: Sequence[Any],
 ) -> dict[str, tuple[str, str]]:
-    """The group components every `#lib` package in *documents* declares.
+    """The group components every library package in *documents* declares.
 
     A group copy keeps its own uid, so unlike a smart object it cannot be made to
     share the kit's identity by rewriting it.  What the two documents do share is
     the digest :func:`library.group_fingerprint` computes, so that is the key.
 
-    Both an external kit and a `#lib` group in the document being built are read:
-    package identity is the `#lib` group, not the file it sits in (the same rule
-    :func:`definition_packages` applies).  Passing only the pulled-in kits left a
-    screen that copies its *own* document's library drawing a duplicate under its
-    own package, with the library emitted and nothing pointing at it.
+    Both an external kit and a library document in the run are read: package
+    identity is the document's path (the same rule :func:`definition_packages`
+    applies).  Reading only the pulled-in kits left a run that includes a kit's
+    own document drawing a duplicate under the screen's package, with the library
+    emitted and nothing pointing at it.
     """
     table: dict[str, tuple[str, str]] = {}
     for document in documents:
         for scope in document.screens:
             if scope.kind != screens.LIBRARY_PACKAGE:
                 continue
-            container = document.nodes.get(scope.layer_uid)
-            if container is None:
-                continue
-            for child_uid in container.children:
+            for child_uid in _scope_children(document, scope):
                 child = document.nodes.get(child_uid)
                 if child is None or child.kind not in _GROUP_KINDS:
                     continue
@@ -473,7 +504,8 @@ def resolve_copies(
         for scope in document.screens:
             if scope.kind != screens.LIBRARY_PACKAGE:
                 continue
-            _mark_subtree(document, scope.layer_uid, scope.package, inside)
+            for root_uid in _scope_subtree_roots(document, scope):
+                _mark_subtree(document, root_uid, scope.package, inside)
         for node in document.nodes.values():
             if node.smart is None or not node.smart.content_hash:
                 continue
@@ -526,9 +558,9 @@ def _mark_subtree(document: Any, uid: str, package: str, inside: dict[str, str])
 def definition_packages(documents: list[Any]) -> dict[str, str]:
     """The library package each definition lives in, by component uid.
 
-    Package identity is the ``#lib`` group, not a directory: a definition inside
-    a ``#lib`` group belongs to that package wherever the PSD file sits.  A
-    definition outside every ``#lib`` group has no package here and is owned by
+    Package identity is the document's path, not the definition's position: a
+    definition in a library document belongs to that document's package.  A
+    definition in a screen document has no library package here and is owned by
     the screen that uses it (see :func:`component_definition_packages`).
     """
     result: dict[str, str] = {}
@@ -537,7 +569,8 @@ def definition_packages(documents: list[Any]) -> dict[str, str]:
         for scope in document.screens:
             if scope.kind != screens.LIBRARY_PACKAGE:
                 continue
-            _mark_subtree(document, scope.layer_uid, scope.package, inside)
+            for root_uid in _scope_subtree_roots(document, scope):
+                _mark_subtree(document, root_uid, scope.package, inside)
         for definition in document.definitions:
             package = inside.get(definition.layer_uid)
             if package:
@@ -689,7 +722,7 @@ def ownership(
 
     When a library index is supplied, a component id the index knows is owned by
     that library package -- the id, not the uid, is what a screen and the library
-    agree on.  A definition inside a ``#lib`` group is owned by that package;
+    agree on.  A definition inside a library document is owned by that package;
     everything else keeps the uid-based rules the earlier plans set.
     """
     definitions: list[smartobjects.Definition] = []
@@ -725,7 +758,7 @@ def component_definition_packages(
 ) -> dict[str, str]:
     """Where each component is *defined*: a library package or a screen package.
 
-    A uid defined inside a ``#lib`` group belongs to that library package.  An
+    A uid defined in a library document belongs to that document's package.  An
     embedded definition that no package declares belongs to the first screen
     that uses it (document and screen order decide, so the answer is stable);
     a component used by several screens is written once, in the first one's
@@ -1070,19 +1103,19 @@ def ir_payload(
             if node is not None:
                 node_key[(root.doc_key, node.uid)] = key
 
-    # A #lib group holds components, not a screen.  Its direct child groups are
-    # components, so each gets a description; the group itself stays structure
+    # A library package holds components, not a screen.  Its top-level groups are
+    # components, so each gets a description; the canvas itself stays structure
     # and gets no display object.  A smart-object child is a component too, and
     # reaches its description through the smart-object branch below.
     component_root_uids = set(screen_roots) | set(scope_roots)
     library_roots: set[tuple[str, str]] = set()
 
     def _define_library_smart_object(document: Any, node: Any, package: str) -> str:
-        """Describe one smart object that a ``#lib`` group declares.
+        """Describe one smart object that a library package declares.
 
         A kit's component is routinely a smart object rather than a group --
         measured on this repository's two kits, six of six and one of one -- and
-        being a direct child of the package group is what asks for the
+        being a top-level node of the library document is what asks for the
         description.  The triggers in :func:`smart_object_is_component` answer a
         different question ("is this *placement* a component use?"); a definition
         does not need one, and requiring it made one file mean two things
@@ -1119,10 +1152,7 @@ def ir_payload(
         for scope in document.screens:
             if scope.kind == screens.SCREEN_PACKAGE:
                 continue
-            container = document.nodes.get(scope.layer_uid)
-            if container is None:
-                continue
-            for child_uid in container.children:
+            for child_uid in _scope_children(document, scope):
                 child = document.nodes.get(child_uid)
                 if child is None:
                     continue
@@ -1140,7 +1170,7 @@ def ir_payload(
                 # Same shape as ``_element_kind`` writes for a marked node: the
                 # kind is what the record *is* (a component), the role is what the
                 # artist asked it to be.  Writing the role code as the kind made a
-                # ``#lib`` child marked ``#btn`` unreadable -- measured: the whole
+                # library component marked ``#btn`` unreadable -- measured: the whole
                 # button vanished with gap "kind 'btn' 没有对应的编辑器元素".
                 kind, extra = _element_kind(child, document)
                 components[key] = {

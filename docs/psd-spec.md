@@ -36,22 +36,18 @@
 | 2.1.1 | PSD 必须由 Photoshop 存盘，保证每个图层带 `layer_id` | 部分层 `layer_id < 0` → `LAYER_ID_MISSING`（错误）；全部缺失 → `LAYER_ID_FALLBACK`（警告，结构路径兜底） | 遍历 `psd.descendants()`，`layer.layer_id >= 0` |
 | 2.1.2 | 同文档内 `layer_id` 不得重复 | `LAYER_ID_DUPLICATE`（错误） | 收集全部 `layer_id`，出现重复即违规 |
 
-### 2.2 包划分（标记优先，其次才是旧阶梯）
+### 2.2 包划分（路径决定）
 
-「包」由图层名尾部的标记声明，层级不固定：`#screen` 组是界面包，`#lib` 组是组件库包，两者可以出现在任意深度、任意数量，可以混在同一份 PSD 里。上层组只当工作层级，不导出。
+一份文档就是一个包，包名与种类由**路径**决定，见 [2.7](#27-包化导出结构检查器)：`screens/**/<名>.psd` 是界面包 `<名>`（整画布是一个 `Screen`），`library/<包名>/…` 与 `library/<包名>.psd` 是库包 `<包名>`（顶层组/智能对象各是一个组件），其余路径声明不了包。
 
-**嵌套即失效**：一个标记组落在另一个标记组内部时（`#screen` 里有 `#lib`、`#lib` 里有 `#screen`，以及更深的多层嵌套），内层标记不生效——那个组按**普通组**导出（名字里的标记照常剥离），内容仍属于外层包，只报一条警告。所以「包」永远是互不包含的兄弟子树。
+一个文件只有一个包，所以文档里不再有「第二个包」这回事：包名不重复、包不嵌套、包外内容这四类问题都随标记一起消失。`#screen`/`#lib` 不再声明包，画板也不再分屏——`screens/` 文档的整个画布就是一屏，画板只是一个普通组。
 
 | # | 要求 | 违规 | 检查方法 |
 | --- | --- | --- | --- |
-| 2.2.1 | 有 `#screen` / `#lib` 标记：**每个标记组一个包**（包名=剥离标记后的 base）；`#screen` 包在包根生成 `Screen` 组件，`#lib` 包没有 `Screen` | 标记在非组上 → `PACKAGE_MARKER_NOT_GROUP`（错误）；base 为空 → `PACKAGE_NAME_EMPTY`（错误）；同一组同时带 `#screen` 与 `#lib` → `MARKER_CONFLICT`（错误） | 递归遍历组，`markers.parse(name).is_package_root` |
-| 2.2.1a | 嵌套在另一个包里的标记不成为包，该组按普通组导出 | `PACKAGE_NESTED`（警告；不影响导出） | 递归时带着外层包名，再次遇到标记即警告并按普通组继续 |
-| 2.2.1b | 声明了包的文档，包外图层不导出，但必须可见地被忽略 | `PACKAGE_CONTENT_IGNORED`（警告；不阻断） | 遍历节点，`node.screen` 为空且不是包根 → 汇总计数（画板/整画布兜底时不适用） |
-| 2.2.2 | 无任何标记、但有画板：每个 artboard 一屏（屏名=画板名） | 无违规 | `[l for l in psd if l.kind == "artboard"]` 非空 |
-| 2.2.3 | 无标记且无画板：整画布一屏（屏名=文件名去扩展名） | 无违规 | 无 artboard 且无标记组 |
-| 2.2.4 | 包名（界面包与库包合计）在同一 PSD 内唯一 | `SCREEN_NAME_CONFLICT`（错误） | 收集各包 base 名，重复即违规 |
+| 2.2.1 | 文档路径落在 `screens/` 或 `library/` 约定目录下 | `PACKAGE_PATH`（错误） | `roles.role_of(path)` 非 None |
+| 2.2.2 | 包名取路径，不取图层名 | 无违规（规则本身） | 同上；`roles.role_of(path).package` |
 
-未被标记的内容（含 `__` 前缀的临时组）都是临时层：留在 PSD 里，不参与导出。文档声明了包时，落在外面的图层**汇总报一条** `PACKAGE_CONTENT_IGNORED`（消息里列前三个名字，`detail.layers` 存前十个），不再逐层报也不静默——整个组被漏在外面往往就是结构写错了。旧的 `RootUI` / `Modules` / 模块 / 通用组固定层级已取消。
+工作层级（`RootUI`、`Modules`、模块组）可以照旧保留，导出不看它们：它们和别的内容一样，都属于这唯一的一个包。
 
 ### 2.3 隐藏层
 
@@ -85,9 +81,9 @@
 | 2.4.15 | **组件的形态决定产物形态。** 组组件产出 controller / `gearDisplay` / `#slot` 子对象；智能对象组件只产出**一张放置栅格**（实测：带 3 个状态层的 SO，产物是 `<displayList>` 里一张 `<image>` 加空 `<Button/>`）。所以组件必须是组，SO 只承载像素 | 无违规（语义约定）。把组件做成 SO 不报错，但产物没有状态与槽位 | 生成器对两种形态的产出；`docs/PS中智能体对象应用.md` 六 |
 注意：智能对象内部若有多图层，出的是它扁平后的放置栅格——结构只保留在 2.4.10 的结构记录里，不在产物里。带角色标记的智能对象在 FGUI 里写成带 `extention` 的控件元素，组件体仍是它自己的那张图。
 
-跨文件的副本（2.4.13）带 `--library-index` 构建时，产物一侧写的是**跨包引用**：实例带 `src`（目标组件 id）、`pkg`（目标包 id）与 `fileName`（目标描述文件），kit 包在同一次运行里先写出、并标记为可导出（实测：编辑器工程里 1224 条跨包引用都带这三个属性）。所以 kit 的 PSD 与它的 `#lib` 包名是**产物契约的一部分**，改包名等于改引用的 `pkg`。
+跨文件的副本（2.4.13）带 `--library-index` 构建时，产物一侧写的是**跨包引用**：实例带 `src`（目标组件 id）、`pkg`（目标包 id）与 `fileName`（目标描述文件），kit 包在同一次运行里先写出、并标记为可导出（实测：编辑器工程里 1224 条跨包引用都带这三个属性）。所以 kit 的 PSD **在 `art/library/` 下的位置**是**产物契约的一部分**：包名由路径给出（2.2），搬动或改名等于改引用的 `pkg`。
 
-**同一个文件里的副本不需要索引。** 包身份来自 `#lib` 组而不是文件（见 2.2.1），所以 `#screen` 包里复制自**本文件** `#lib` 组件的组，按同一套结构指纹（2.4.14）重定向成跨包引用：`pkg` 指向同文档里那个库包，界面包与它之间因此多一条依赖边；构造索引只是为了**另一个文件**里的 kit。实测 2026-11-11，`art/screens/uiir_fgui_demo.psd` 的 `Main` 同时引用同文件的 `Common` 与 `art/library/UICommon.psd` 的 `UICommon`，产物里两条引用各带 `src` / `pkg` / `fileName`。
+**一个文件里的副本要在另一个文件里才谈得上复用。** 一份文档只有一个包，包名由路径给出（2.2），所以文档内部的组不可能成为「另一个包」里的组件：要跨文件复用，就把它放进 `art/library/<包名>/` 的库 PSD，再从界面 PSD 复制。构造索引是为了**另一个文件**里的 kit；`pkg` 指向的是库文件路径声明的那一个包。
 
 实测（2026-11-06，`#comp` 与复用对照）：同一份 PSD 里「纯组 `#comp` 复制一次」得到两个独立组件、`references` 为 0；「智能对象 `#comp` 复制一次」与「无标记智能对象复制一次」都得到 1 个定义 + 2 条 `references`。所以复用与否只取决于 `unique_id` 是否共享，与 `#comp` 无关；单实例的智能对象才需要 `#comp` 才会成为组件（见 2.4.9）。
 
@@ -109,42 +105,34 @@
 
 ### 2.7 包化导出（结构检查器）
 
-本节是 `scripts/check_psd_structure.py` 的判定依据：它只判「哪些组声明了包、包名是否可用」，不判组件内容、命名语义与复用。
-
-包由标记声明，层级不再固定：
+本节是 `scripts/check_psd_structure.py` 的判定依据，也是导出器的包规则：**包由路径决定**，图层名不参与。
 
 ```text
-任意工作层级
-└── ...
-
-WndShopMain #screen        # 界面包：包根生成 Screen 组件
-├── ...                    # 内容
-
-Common #lib                # 组件库包：没有 Screen 组件
-├── BtnPrimary             # 一个子组 = 一个组件
-└── ItemCard
+art/
+├── screens/
+│   ├── Shop.psd              # 界面包 Shop：整个画布一个 Screen 组件
+│   └── Shop/ShopMain.psd     # 界面包 ShopMain（子目录只是分组）
+└── library/
+    ├── Common/Btn.psd        # 库包 Common：顶层组/智能对象各是一个组件
+    └── Shared.psb            # 库包 Shared
 ```
 
-**两条归属规则（闭集）**：
+**归属规则（闭集）**：
 
-1. `#screen` 组 → 界面包：包名 = 剥离标记后的 base；包根生成名为 `Screen` 的组件，其余组件写在 `<包>/components/`，图片写在 `<包>/images/`。
-2. `#lib` 组 → 组件库包：包名 = base；**没有** `Screen` 组件，`#lib` 的直接子节点（组**或智能对象**）是组件（同样写 `<包>/components/`），图片写 `<包>/images/`。
+1. `screens/**/<名>.psd` → 界面包：包名 = 文件名去掉扩展名；整个画布是包，包根生成 `Screen` 组件，图片写 `<包>/images/`。
+2. `library/<包名>/<文件>.psd`、`library/<包名>.psd` → 组件库包：包名 = `<包名>`；顶层节点（组**或智能对象**）是组件，写 `<包>/components/`。
+3. 其余路径 → 声明不了包：检查器报 `LAYOUT_NO_PACKAGE`（错误），语义层（IR 引擎）拒绝出包；旧版 legacy 生成器仍能读这份文档，但它的组件划分来自 v1 的名字后缀，与包约定无关（见下「谁来出包」）。
 
-没有被标记的图层/组是临时层：保留在 PSD 里，导出时整棵忽略；声明了包的文档会把漏在外面的图层数报成 `PACKAGE_CONTENT_IGNORED`（见 2.2.1b，由导出器报，不属于本表）。旧版 `RootUI > Modules > <模块> > <界面>` 固定目录与 `__` 前缀约定都已取消。
+最近的一层约定目录胜出（`library/kit/screens/Shop.psd` 是界面包 `Shop`）。文档内部不再有第二个包：组名、图层名、`#screen`/`#lib` 都不声明包，整份文档就是一个包。旧版 `RootUI > Modules > <模块> > <界面>` 固定目录、`__` 前缀、以及 `#screen`/`#lib` 标记都已取消。
 
 | # | 要求 | 违规 | 检查方法 |
 | --- | --- | --- | --- |
-| 2.7.1 | 包标记必须落在组（或画板）上 | `LAYOUT_PACKAGE_MARKER_NOT_GROUP`（错误） | `markers.parse(name).is_package_root` 且 `kind ∈ {group, artboard}` |
-| 2.7.2 | 剥离标记后的包名非空 | `LAYOUT_PACKAGE_NAME_EMPTY`（错误） | `markers.parse(name).base.strip()` |
-| 2.7.3 | 同一 PSD 内包名唯一（界面包与库包合计） | `LAYOUT_PACKAGE_DUPLICATE`（错误） | 收集全部包名 |
-| 2.7.4 | 同一组不能同时声明两种包 | `LAYOUT_PACKAGE_MARKER_CONFLICT`（错误） | `has("screen") and has("lib")` |
-| 2.7.5 | 包内不得再声明包：内层标记不生效，该组按普通组导出（内容仍属外层包） | `LAYOUT_PACKAGE_NESTED`（警告） | 在已声明的包子树内再次出现标记，带外层包名继续递归以报出更深层的标记 |
-| 2.7.6 | 空包组导出后没有内容 | `LAYOUT_PACKAGE_EMPTY`（警告） | `len(children) == 0` |
-| 2.7.7 | 没有任何包标记时仍可导出（画板/整画布一个界面包），但要提示 | `LAYOUT_NO_PACKAGE`（警告） | 全文档无 `#screen`/`#lib` |
+| 2.7.1 | 文档路径落在约定目录下 | `LAYOUT_NO_PACKAGE`（错误） | `roles.role_of(path)` 非 None |
+| 2.7.2 | 库文档至少有一个顶层组或智能对象 | `LAYOUT_PACKAGE_EMPTY`（警告） | `any(node.kind in {"group","smartobject"})` |
 
-**检查与导出的分工**：`structure.check_tree` 是检查器，按上表给码；`uiir/screens.py:_marked_scopes` 是导出器，按同一标记规则取包，对同一份文档给出一致的包集合。`--strict-structure` 让警告也阻断。
+**检查与导出的分工**：`structure.check_tree` 是检查器，`uiir/roles.py:role_of` 是唯一的路径规则；检查器、导出器、库索引都调它，所以三者对同一份文档给出同一个包。`--strict-structure` 让警告也阻断。
 
-**谁来出包**：`psd2ui build` 的 fgui 阶段默认按本文规则出包——文档声明了包就一个标记组一个包（`#screen` 有 `Screen`、`#lib` 没有），包名取 base 而不是 PSD 文件名；没有声明包时退回一文件一包。前一种经 IR 实现，后一种走 legacy 生成器，两边不得各自实现一套标记规则。
+**谁来出包**：`psd2ui build` 的 fgui 阶段按路径出包——落在约定目录下走 IR（`screens/` 出界面包、`library/` 出库包），不落在约定目录下走 legacy 生成器（一文件一包，只出界面）。两个生成器都在，但包规则只有一份。
 
 `spec.json` 的形状与命令行 `--json` 一致（`psd2ui.structure-check/1`）。它单独成文件，因为本节的码表与 7.2/7.3 的 uiir 码表是两套闭集，混在一起会让「布局不合规」和「构建会失败」失去区分。
 
@@ -157,7 +145,7 @@ python scripts/check_psd_structure.py art/screens/ --strict  # 目录扫描
 
 目录扫描会连**诊断语料**一起判：`art/screens/` 里的 `uiir_fgui_negative.psd` 是故意违规的负向语料，`--strict` 扫整个目录时按设计失败（退出码 1）。验证单份文档是否合规用上面前两行。
 
-**迁移**（仅当文件采用旧布局）：在界面组名尾加 `#screen`，在组件库组名尾加 `#lib`；原来的 `RootUI`、`Modules`、模块层和 `Common`/`Shared` 名字都可以保留当工作层级，导出只认标记组。`__` 前缀不必再写——未标记的组本来就会忽略。
+**迁移**（仅当文件采用旧布局）：把界面 PSD 移到 `art/screens/<名>.psd`、把组件库移到 `art/library/<包名>/<文件>.psd` 或 `art/library/<包名>.psd`；`RootUI`、`Modules` 这些工作层级可以原样保留，导出不看它们；名字里的 `#screen`/`#lib` 不再是标记，留着不影响产物。
 
 ## 3. 标记语言（唯一权威词表）
 
@@ -192,8 +180,6 @@ value    := 1*( 字母 / 数字 / "," / "_" / "-" / "." )
 
 | 标记 | 值 | 语义 |
 | --- | --- | --- |
-| `#screen` | 无 | 包根：该组 = 一个界面包（包名=剥离后的 base）；导出时在包根生成 `Screen` 组件；使该层（含隐藏）被保留 |
-| `#lib` | 无 | 包根：该组 = 一个组件库包（包名=剥离后的 base）；没有 `Screen` 组件，直接子节点（组或智能对象）是组件；使该层（含隐藏）被保留 |
 | `#comp` | 无 | 组件根：该组生成为独立组件；使该层（含隐藏）被保留 |
 | `#keep` | 无 | 隐藏层仍保留进产物 |
 
@@ -236,7 +222,7 @@ value    := 1*( 字母 / 数字 / "," / "_" / "-" / "." )
 
 | 诊断码 | 级别 | 触发 | 处置 |
 | --- | --- | --- | --- |
-| `MARKER_CONFLICT` | 错误 | 同层出现两个类型标记（`btn`+`toggle` 组合豁免），或同时出现 `#screen` 与 `#lib` | 只保留一个 |
+| `MARKER_CONFLICT` | 错误 | 同层出现两个类型标记（`btn`+`toggle` 组合豁免） | 只保留一个 |
 | `MARKER_DUPLICATE` | 警告 | 同一标记重复出现 | 按第一个处理，删多余的 |
 | `UNKNOWN_MARKER` | 警告 | 尾部 token（含紧贴名字的 `#词`）与某个 code 只差一次编辑（换位算一次）或只差大小写，或命中 code 但值不合法（`#btn=red`、`#pin=1,0,1`）；不足 3 个字符的 token、纯数字与 3–8 位十六进制不报 | 修正拼写或改为普通名字；typo 词保留在展示名里可见 |
 
@@ -244,7 +230,7 @@ value    := 1*( 字母 / 数字 / "," / "_" / "-" / "." )
 
 1. **展示名清洗**：资源/文件名由图层名派生——`[^A-Za-z0-9_-]` → `_`，连续 `_` 折叠为一个，首尾 `_` 去掉；清洗后为空则用组件类型名兜底。中文名会变成下划线串，属预期（改名不影响身份，见第 1 节）。
 2. **重名去重**：同文档内展示名冲突时追加 `_2`、`_3`…，顺序固定（屏根优先，再按文档序），同输入必得同名。
-3. **标记剥离**：`#screen` 等标记解析后从展示名剥掉，base 部分作为屏名/包名。
+3. **标记剥离**：`#` 之后的标记解析后从展示名剥掉（名字只影响展示名，不影响身份）；屏名/包名不再取名字，只取路径（见 2.2）。
 4. **组件实例名**：一个实例的展示名取**该实例自己的图层名**，不取组件的定义名——同一定义的多个放置是多个控件，必须能被分别引用。同一 displayList 内两个实例同名时（复制图层是常态），后出现的追加计数后缀（`卡片2`、`卡片3`…），替换逐条记进 `06-fgui/report.json` 的 `instance_renames`，不静默改名。
 5. **身份格式**（供 harness 核对产物，不是输入要求）：图层实例 `<docKey>:layer:<layer_id>`；整画布界面 `<docKey>:canvas`；组件 `so:<unique_id>`；`docKey` = 相对项目根的路径去扩展名，项目根由 `--project-root` 给出（默认 cwd）——同一项目里它是常量，改它等于给每层身份与每个 FGUI item id 改名。缺失图层 ID 的层（`layer_id < 0`）兜底身份为 `<docKey>:path:<父链哈希>:<序号>`（该身份对插入兄弟不稳定，2.1.1 的错误就是要拦住它）；全文档缺失时另报 `LAYER_ID_FALLBACK` 警告。
 6. **build 链（默认 `auto` 模式）**：不用图层名判定组件类型，对命名没有任何硬性要求；清洗/去重实现点同为 `classify/naming.py`。`--mode suffix` 遗留模式见第 5 节。
@@ -288,9 +274,9 @@ value    := 1*( 字母 / 数字 / "," / "_" / "-" / "." )
    验证：`uv run --project pyproject psd2ui uiir <psd> --check` 无 `LAYER_ID_MISSING` / `LAYER_ID_FALLBACK` / `LAYER_ID_DUPLICATE`。
 2. **剥离全部 v1 后缀**：`X.btn` → `X`。后缀在 uiir 链是普通名字，不剥也能跑，但会污染展示名与检索；剥离是规范要求。
    验证：图层名不再匹配第 5 节词表（可用正则 `\.(btn|tmpbtn|sv|sld|tg|ipt|dpd|label|tmptxt|tips|iptlb|img|mark|fill|fillcolor|filled|vbar|vbarbg|bg|sliced)$` 扫描）。
-3. **多屏整理**（仅当文件含多个界面）：每个界面组名尾加 `#screen`，每个组件库组名尾加 `#lib`；上层目录随便怎么套都行，未标记的组会被忽略。
-   验证：`--check` 无 `PACKAGE_MARKER_NOT_GROUP` / `PACKAGE_NAME_EMPTY` / `SCREEN_NAME_CONFLICT`。
-4. **复用改智能对象**：普通复制 SO（同 `unique_id`）= 多实例；「通过拷贝新建」= 变体；跨 PSD 共享改为链接 SO，目标文件放哪里不限，库包由目标 PSD 里的 `#lib` 组声明。单个、不跨文件复用的智能对象**不用打标记**，按图片出图（[2.4.8](#24-智能对象与复用)）。
+3. **按包归位**（仅当文件还没放在约定目录下）：界面 PSD 移到 `art/screens/<名>.psd`（一屏一个文件），组件库移到 `art/library/<包名>/<文件>.psd`；工作层级怎么套都行，导出不看它们。
+   验证：`--check` 无 `PACKAGE_PATH`。
+4. **复用改智能对象**：普通复制 SO（同 `unique_id`）= 多实例；「通过拷贝新建」= 变体；跨 PSD 共享改为链接 SO，目标文件放哪里不限，库包由目标 PSD 的路径声明。单个、不跨文件复用的智能对象**不用打标记**，按图片出图（[2.4.8](#24-智能对象与复用)）。
    验证：`--check` 无 `LINK_*` / `SO_OWNER_CONFLICT`。
 5. **烘焙调整层**：把调整层与被调整层合并为像素层。
    验证：`--check` 无 `EFFECT_UNSUPPORTED`。
@@ -330,7 +316,7 @@ uv run --project pyproject psd2ui uiir <psd> --check --project ui_project.json -
 # 只检查图层层级结构（2.7），不写产物；有错误退出码 1，干净则 0
 uv run --project pyproject python scripts/check_psd_structure.py art/screens/ugui-demo.psd
 
-# 组件库：写索引并报告缺口；目录里有 PSD 没有 #lib 组、组件 id 重复、id 不能当文件名时退出码 1（码表见 7.4.1）
+# 组件库：写索引并报告缺口；目录里有 PSD 没有可导出的顶层组或智能对象、组件 id 重复、id 不能当文件名时退出码 1（码表见 7.4.1）
 uv run --project pyproject psd2ui library art/library
 uv run --project pyproject psd2ui library art/library --check
 
@@ -350,11 +336,11 @@ uv run --project pyproject python scripts/check_psd_structure.py art/screens/ --
 
 ### 7.2 错误码（阻断）
 
-`LINK_MISSING` / `LINK_CYCLE` / `LINK_DEPTH` / `SO_UNREADABLE` / `SO_OWNER_CONFLICT` / `LAYER_ID_MISSING` / `LAYER_ID_DUPLICATE` / `MARKER_CONFLICT` / `ID_COLLISION` / `EFFECT_UNSUPPORTED` / `SCREEN_NAME_CONFLICT` / `LINK_SCOPE` / `PACKAGE_MARKER_NOT_GROUP` / `PACKAGE_NAME_EMPTY` / `ADJUSTMENT_OVER_STATES` / `LIST_ITEM_ORPHAN`
+`LINK_MISSING` / `LINK_CYCLE` / `LINK_DEPTH` / `SO_UNREADABLE` / `SO_OWNER_CONFLICT` / `LAYER_ID_MISSING` / `LAYER_ID_DUPLICATE` / `MARKER_CONFLICT` / `ID_COLLISION` / `EFFECT_UNSUPPORTED` / `SCREEN_NAME_CONFLICT` / `LINK_SCOPE` / `PACKAGE_PATH` / `ADJUSTMENT_OVER_STATES` / `LIST_ITEM_ORPHAN`
 
 ### 7.3 警告码（不阻断）
 
-`PACKAGE_NESTED` / `PACKAGE_CONTENT_IGNORED` / `RENDER_FALLBACK` / `BASELINE_STALE` / `LAYER_ID_FALLBACK` / `UNKNOWN_MARKER` / `MARKER_DUPLICATE` / `SO_OWNER_MOVED` / `DOC_RENAMED` / `BAKED_ADJUSTMENT` / `EFFECT_NOT_PAINTED` / `NAME_NOT_IDENTIFIER` / `LIB_LOCAL_EDIT` / `LIB_UNKNOWN_COMPONENT`
+`RENDER_FALLBACK` / `BASELINE_STALE` / `LAYER_ID_FALLBACK` / `UNKNOWN_MARKER` / `MARKER_DUPLICATE` / `SO_OWNER_MOVED` / `DOC_RENAMED` / `BAKED_ADJUSTMENT` / `EFFECT_NOT_PAINTED` / `NAME_NOT_IDENTIFIER` / `LIB_LOCAL_EDIT` / `LIB_UNKNOWN_COMPONENT`
 
 两表是闭集（`uiir/diagnostics.py` 的 `ERROR_CODES` / `WARNING_CODES`）；本文列出全部成员，harness 可按字面比对。**表里每个码都有产出者**：没有产出者的码已从闭集与本文删除（实测 grep 源码计数为 0），因为一条永远报不出的诊断会让读者以为检查覆盖了它。
 
@@ -385,19 +371,14 @@ IR 侧把有图的形状当图片元素输出；没有图的（裁剪层，其�
 | 码 | 级别 | 含义 |
 | --- | --- | --- |
 | `PSD_UNREADABLE` | 错误 | 文件无法由 psd-tools 打开或遍历 |
-| `LAYOUT_PACKAGE_MARKER_NOT_GROUP` | 错误 | `#screen` / `#lib` 落在一个不是组（也不是画板）的层上 |
-| `LAYOUT_PACKAGE_MARKER_CONFLICT` | 错误 | 同一个组同时带 `#screen` 与 `#lib` |
-| `LAYOUT_PACKAGE_NAME_EMPTY` | 错误 | 包组去掉标记后没有名字 |
-| `LAYOUT_PACKAGE_DUPLICATE` | 错误 | 同一 PSD 内包名重复（界面包与库包合计） |
-| `LAYOUT_PACKAGE_NESTED` | 警告 | 包标记出现在另一个包的子树里：内层标记不生效，该组按普通组导出 |
-| `LAYOUT_PACKAGE_EMPTY` | 警告 | 包组没有子层，导出后没有内容 |
-| `LAYOUT_NO_PACKAGE` | 警告 | 全文档没有 `#screen` / `#lib`，导出退化为画板/整画布一个界面包 |
+| `LAYOUT_NO_PACKAGE` | 错误 | 路径既不在 `screens/` 也不在 `library/` 下：没有路径就没有包名，无从导出 |
+| `LAYOUT_PACKAGE_EMPTY` | 警告 | 库文档的顶层没有组或智能对象，导出后没有组件 |
 
-标记组之外的图层不产生本表任何一行：它们是临时层，留在 PSD 里，结构检查器当它们不存在；导出器忽略它们，但会汇总报一条 `PACKAGE_CONTENT_IGNORED`（2.2.1b）。
+一份文档是什么，只由路径决定（第 1 节），文档内部再怎么摆都改不了它，所以这一节只剩「它叫什么」和「它有没有东西」两件事可报。其余的形状检查（嵌套、重名、标记落点）都不再存在：文件之间不共享包名，文档里也没有第二个包。
 
 #### 7.4.1 库模式（`--library`）
 
-在 `#lib` 包内，组件是 `#lib` 组的直接子节点：一个组，或一个智能对象。组件 id = 图层名剥离标记后的 base（会变成 `<id>.psd` 供界面链接）。
+在库文档（`library/**/*.psd`、`*.psb`）里，组件是顶层节点：一个组，或一个智能对象。组件 id = 图层名剥离标记后的 base（会变成 `<id>.psd` 供界面链接）。
 
 智能对象形态是常态而非例外：实测 2026-11-08，`art/library/通用按钮库.psd` 的 6 个组件全是智能对象，`art/library/Shared.psb` 的 `Button` 也是。组件的**状态与槽位**从它的内容里读——组读直接子层，智能对象读它内部文档（Photoshop 会把内容包在一个与对象同名的组里，这一层要看穿）。内部是图片（例如嵌入 PNG）的智能对象声明不了任何东西，不是缺陷；内部是文档但读不出来时，`psd2ui library` 在 `problems` 里点名该组件，状态与槽位按未声明处理。
 
@@ -414,8 +395,8 @@ IR 侧把有图的形状当图片元素输出；没有图的（裁剪层，其�
 | `LIBRARY_SLOT_EMPTY` | 警告 | 槽位标记没有值 |
 
 **组件判定规则**（导出器与各读取方共用同一条，见 `psd2ui.library.document_root`）：
-在 `#lib` 组内，若只有一个直接子组、且该子组的直接子层**全都是组**，它就是容器，容器透明、其子组才是组件；
-否则 `#lib` 组的直接子节点（组或智能对象）就是组件。这条规则由「恰好只有一个子组」单独判定是错的——
+若顶层只有一个组、且该组的直接子层**全都是组**，它就是容器，容器透明、其子组才是组件；
+否则顶层节点（组或智能对象）就是组件。这条规则由「恰好只有一个子组」单独判定是错的——
 一个只含一个组件组加一个背景像素层的结果有恰好一个组，会把该组件当成根。
 
 本表是检查器的闭集；脚本里的 `ERROR_CODES` / `WARNING_CODES` 是机械真源，`scripts/tests/test_check_psd_structure.py` 会把本表与脚本对拍。它与 7.2/7.3 的 uiir 码表互不覆盖。
@@ -446,7 +427,7 @@ IR 侧把有图的形状当图片元素输出；没有图的（裁剪层，其�
 - 参数：一个 `<psd>` 文件，外加 `--json`、`--strict`（警告也阻断）、`--project-root`。
 - 退出码：`0` 无错误；`1` 有错误（或 `--strict` 下有警告）；`2` 用法错误。提示不计入判定。
 - `--json` 的 schema 为 `psd2ui.spec-report/1`：`issues[]`（`code` / `severity` / `section` / `where` / `message`）、`notes[]`（同形，级别恒为 `note`）、`adjustments[]`（`section` / `fix` / `severity` / `count` / `codes` / `where`）与 `counts`。
-- 不覆盖库模式：库 PSD 的规范在 7.4.1，用 `scripts/check_psd_structure.py --library`；本脚本对声明了 `#lib` 的文档也只按界面文档规则判。
+- 不覆盖库模式：库 PSD 的规范在 7.4.1，用 `scripts/check_psd_structure.py --library`；本脚本对 `art/library/` 下的文档也只按界面文档规则判。
 
 ```bash
 # 单份文档的规范报告：问题 + 需要调整的项目

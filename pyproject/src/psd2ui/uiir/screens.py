@@ -1,21 +1,15 @@
 """Screen identification and the package graph (plan v2 §6.4).
 
-Packages are declared by markers, not by a fixed directory tree.  Any group
-carrying ``#screen`` becomes an interface package and any group carrying
-``#lib`` becomes a library package; the two differ only in what the generator
-writes: an interface package gets a ``Screen`` component at its root, a library
-package holds components and pictures only.  Markers may sit at any depth, so
-the PSD keeps whatever working hierarchy the artist likes -- unmarked groups are
-temporary and are ignored at export.
+What a document is and which package it belongs to comes from its path, not from
+a marker: ``screens/**/<X>.psd`` is the interface package ``X`` and
+``library/...`` is a library package.  :mod:`psd2ui.uiir.roles` holds the three
+rules; this module turns the answer into the one scope a document can have.
 
-A document with no marker at all keeps the older ladder so a single-screen file
-needs no annotation:
-
-1. artboards -- each one is a screen, named after the artboard;
-2. otherwise the whole canvas is one screen, named after the file.
-
-Markers always win over the ladder, because artboards only describe screens and
-cannot express a library package.
+Every document is one package, so every document is one whole canvas.  What the
+two kinds differ in is what the generator writes: an interface package gets a
+``Screen`` component at its root, a library package holds components and pictures
+only.  Packages no longer nest, so there is nothing to say about a marker inside
+another one.
 """
 
 from __future__ import annotations
@@ -24,30 +18,25 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
-from psd2ui.uiir import diagnostics, identity, markers
+from psd2ui.uiir import diagnostics, identity, roles
 
-SCREEN_PACKAGE = "screen"
-LIBRARY_PACKAGE = "library"
-
-#: The ``source`` a :class:`Screen` carries when a marker declared it.  Named
-#: here so a caller can ask "came this package from a marker?" without spelling
-#: the strings a second time and drifting from the producer.
-MARKER_SOURCES = frozenset({"screen-marker", "lib-marker"})
-
-#: Layer kinds that can carry a package marker.
-_PACKAGE_KINDS = frozenset({"group", "artboard"})
+SCREEN_PACKAGE = roles.SCREEN
+LIBRARY_PACKAGE = roles.LIBRARY
 
 
 @dataclass
 class Screen:
-    """One package declared by a marker (or by the legacy ladder)."""
+    """The one package a document declares, spanning its whole canvas."""
 
     name: str
     package: str
     doc_key: str
     layer_uid: str
     bbox: tuple[int, int, int, int]
-    source: str = "canvas"
+    #: ``path`` -- the package is the document the path names.  Kept in the
+    #: record because a reader of ``uiir.json`` needs to know what decided the
+    #: scope, and a future rule would have to say something else here.
+    source: str = "path"
     #: ``screen`` for an interface package (it gets a ``Screen`` component),
     #: ``library`` for a component package (it does not).
     kind: str = SCREEN_PACKAGE
@@ -84,187 +73,40 @@ class Package:
         return record
 
 
-def _children(layer: Any) -> Iterable[Any]:
-    return iter(layer)
-
-
-def declares_packages(layers: Iterable[Any]) -> bool:
-    """Whether any layer name carries a package marker.
-
-    The same predicate :func:`_marked_scopes` uses, so "does this document
-    declare packages?" and "which packages does it have?" cannot disagree.  A
-    marker on a non-group still counts: the document meant to declare a package
-    and the marker is what has to be corrected.
-
-    Read before the scopes exist because a caller may need the answer to decide
-    how to phrase a finding about the document's name.
-    """
-    for layer in layers:
-        if markers.parse(str(layer.name or "")).is_package_root:
-            return True
-        if layer.is_group() and declares_packages(_children(layer)):
-            return True
-    return False
-
-
-def _marked_scopes(
-    psd: Any,
-    *,
-    doc_key: str,
-    uid_of_layer: Any,
-    where_of: Any,
-    diags: diagnostics.Diagnostics,
-) -> tuple[list[Screen], bool]:
-    """Every ``#screen`` and ``#lib`` group, in document order, plus a flag.
-
-    The flag is true when the document *declares* a package even if the
-    declaration is invalid.  It suppresses the legacy ladder: a typo in a marker
-    must not silently become a whole-canvas screen.
-
-    Markers may sit at any depth: the groups above one are working hierarchy and
-    are never exported.  Two packages cannot own one subtree, so a marker inside
-    another marked group is inert: the group is exported like any other group of
-    the outer package, and the marker only produces a warning.  Its own subtree
-    is searched, so a marker two levels inside a package is reported as well
-    rather than passing silently.
-    """
-    scopes: list[Screen] = []
-    declared = False
-
-    def walk(layers: Iterable[Any], inside: str | None) -> None:
-        nonlocal declared
-        for layer in layers:
-            parsed = markers.parse(layer.name)
-            if parsed.is_package_root:
-                declared = True
-                if inside is not None:
-                    # Nesting is decided before anything else about the marker:
-                    # nothing reads it, so it cannot be invalid in any way that
-                    # would matter.  Descending with the outer package keeps the
-                    # warning honest for markers further down.
-                    diags.warning(
-                        "PACKAGE_NESTED",
-                        f"`{layer.name}` 位于包 `{inside}` 内部，导出时按普通组处理；"
-                        "标记不生效，内容仍属于外层包",
-                        where_of(layer),
-                    )
-                    walk(_children(layer), inside)
-                    continue
-                if layer.kind not in _PACKAGE_KINDS:
-                    diags.error(
-                        "PACKAGE_MARKER_NOT_GROUP",
-                        f"`{layer.name}` 带包标记，但它不是组（{layer.kind}）；"
-                        "包根必须是组",
-                        where_of(layer),
-                    )
-                    continue
-                base = parsed.base.strip()
-                if not base:
-                    diags.error(
-                        "PACKAGE_NAME_EMPTY",
-                        f"`{layer.name}` 去掉标记后没有名字，无法映射到 FGUI 包",
-                        where_of(layer),
-                    )
-                    continue
-                kind = SCREEN_PACKAGE if parsed.has("screen") else LIBRARY_PACKAGE
-                scopes.append(
-                    _scope(
-                        layer,
-                        source=(
-                            "screen-marker" if kind == SCREEN_PACKAGE else "lib-marker"
-                        ),
-                        kind=kind,
-                        name=base,
-                        doc_key=doc_key,
-                        uid_of_layer=uid_of_layer,
-                    )
-                )
-                walk(_children(layer), base)
-                continue
-            if layer.is_group():
-                walk(_children(layer), inside)
-
-    walk(psd, None)
-    return scopes, declared
-
-
-def _scope(
-    layer: Any,
-    *,
-    source: str,
-    kind: str,
-    doc_key: str,
-    uid_of_layer: Any,
-    name: str | None = None,
-) -> Screen:
-    package = name if name is not None else layer.name
-    return Screen(
-        name=package,
-        package=package,
-        doc_key=doc_key,
-        layer_uid=_uid(doc_key, uid_of_layer, layer),
-        bbox=tuple(layer.bbox),
-        source=source,
-        kind=kind,
-    )
-
-
 def identify(
     psd: Any,
     *,
+    role: roles.Role | None,
     doc_key: str,
-    file_stem: str,
-    uid_of_layer: Any,
-    kept: Any = None,
-    where_of: Any,
     diags: diagnostics.Diagnostics,
 ) -> list[Screen]:
-    """Return the packages of *psd*: markers first, then the legacy ladder.
+    """The document's package, or a finding when its path declares none.
 
-    *kept* is accepted for callers that already computed it but is no longer
-    consulted: unmarked content outside a package is temporary by rule, not a
-    leftover that needs a diagnostic.
+    A document that matches neither convention gets an error and no package: the
+    only alternative would be to invent a name, and an invented name is the kind
+    of wrong that looks right in the output and matches nothing in the PSD.  The
+    error is what makes the run fail, so the empty list is never delivered
+    silently.
     """
-    marked, declared = _marked_scopes(
-        psd,
-        doc_key=doc_key,
-        uid_of_layer=uid_of_layer,
-        where_of=where_of,
-        diags=diags,
-    )
-    if declared:
-        return marked
-
-    artboards = [layer for layer in psd if layer.kind == "artboard"]
-    if artboards:
-        return [
-            Screen(
-                name=layer.name,
-                package=layer.name,
-                doc_key=doc_key,
-                layer_uid=_uid(doc_key, uid_of_layer, layer),
-                bbox=tuple(layer.bbox),
-                source="artboard",
-            )
-            for layer in artboards
-        ]
-
+    if role is None:
+        diags.error(
+            "PACKAGE_PATH",
+            "PSD 不在约定目录下，无法确定它的包；放到 `library/<包名>/`、"
+            "`library/<包名>.psd` 或 `screens/**/<包名>.psd`",
+            doc_key,
+        )
+        return []
     width, height = psd.size
     return [
         Screen(
-            name=file_stem,
-            package=file_stem,
+            name=role.package,
+            package=role.package,
             doc_key=doc_key,
             layer_uid=identity.canvas_uid(doc_key),
             bbox=(0, 0, width, height),
-            source="canvas",
+            kind=role.kind,
         )
     ]
-
-
-def _uid(doc_key: str, uid_of_layer: Any, layer: Any) -> str:
-    node = uid_of_layer.get(id(layer))
-    return node or identity.layer_uid(doc_key, layer.layer_id)
 
 
 def screen_packages(screens: Iterable[Screen]) -> dict[str, Package]:

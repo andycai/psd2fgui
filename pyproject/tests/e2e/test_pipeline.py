@@ -18,9 +18,8 @@ from psd2ui import pipeline
 
 pytestmark = pytest.mark.slow  # shares demo_build, which parses the whole document
 
-#: The nodes a canonical build runs, in order.  ``ir`` is absent: the sample
-#: declares no package, so the semantic layer is gated out and that is pinned
-#: separately below.
+#: The nodes a canonical build runs, in order.  ``ir`` is absent: it writes no
+#: numbered stage directory, and its gate is pinned separately below.
 NODE_NAMES = ("parse", "classify", "assets", "fgui")
 NODE_STAGES = ("01-parse", "02-classify", "03-assets", "06-fgui")
 
@@ -98,15 +97,24 @@ def test_the_successful_path_returns_every_node_as_ok(demo_build):
     }
 
 
-def test_the_semantic_layer_is_skipped_for_a_document_that_declares_no_package(demo_build):
-    """The sample has no #screen/#lib group, so only the legacy engine reads it.
-
-    A gated-out node is recorded as ``skipped``, never omitted: a reader must be
-    able to tell "did not need it" from "ran and passed".
-    """
+def test_the_semantic_layer_runs_for_a_document_whose_path_names_a_package(demo_build):
+    """The sample lives in ``screens/``, so ``auto`` reads it semantically."""
     _, statuses = demo_build
 
-    assert statuses["ir"] == pipeline.SKIPPED
+    assert statuses["ir"] == pipeline.OK
+
+
+def test_the_legacy_engine_does_not_pay_for_the_semantic_layer(tmp_path):
+    """A gated-out node is ``skipped``, never omitted: a reader can tell "did not
+    need it" from "ran and passed".
+
+    The gate is asked before anything runs, so this pins it without a build.
+    """
+    run = pipeline.context(
+        "art/screens/ugui-demo.psd", out=tmp_path / "out", fgui_engine="legacy"
+    )
+
+    assert pipeline.ir_required(run) is False
 
 
 def test_every_stage_node_leaves_its_own_report_behind(demo_build):

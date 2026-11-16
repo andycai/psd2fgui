@@ -16,9 +16,7 @@ from typing import Any
 
 from psd2ui.generate.fgui import generator
 from psd2ui.generate.fgui_ir import generator as ir_generator
-from psd2ui.uiir import build as ir_build
-from psd2ui.uiir import markers
-from psd2ui.uiir import screens as screens_module
+from psd2ui.uiir import roles
 
 STAGE = generator.STAGE
 REPORT_SCHEMA = generator.REPORT_SCHEMA
@@ -50,9 +48,9 @@ def register(subparsers: argparse._SubParsersAction) -> None:
         choices=("auto", "legacy", "ir"),
         default="auto",
         help=(
-            "auto: packages declared with #screen/#lib come from the IR, which "
-            "keeps one package per marker group; a document that declares none "
-            "keeps the legacy one-package-per-file output (default). "
+            "auto: a document whose path names a package (under screens/ or "
+            "library/) comes from the IR, one package per document; a document "
+            "outside both keeps the legacy one-package-per-file output (default). "
             "legacy: the classifier's component tree, always one package per "
             "document. ir: read uiir.json, which requires `psd2ui uiir --assets` first"
         ),
@@ -73,11 +71,10 @@ def _run(args: argparse.Namespace) -> int:
 def run_fgui(out_dir: str, project_dir: str, *, engine: str = "auto") -> int:
     """Generate the FairyGUI project into *project_dir* and return an exit code.
 
-    A document that names its packages with ``#screen`` / ``#lib`` states a
-    layout the one-package-per-file model cannot express, so those documents are
+    A document whose path names a package (``screens/**`` or ``library/**``) is
     generated from the IR, where the packages already are (docs/psd-spec.md
-    §2.2).  Everything else keeps the legacy output, which the committed
-    products and their acceptance checks were built from.
+    §1).  Everything else keeps the legacy output, which the committed products
+    and their acceptance checks were built from.
     """
     if engine == "legacy":
         generator.generate(out_dir, project_dir)
@@ -119,64 +116,26 @@ def _read_ir(out_dir: str) -> Mapping[str, Any] | None:
     return payload if isinstance(payload, Mapping) else None
 
 
-def declares_packages(out_dir: str, *, project_root: str | Path = ".") -> bool:
-    """Whether the document names its packages with markers.
+def declares_packages(out_dir: str) -> bool:
+    """Whether the document's path names a package.
 
-    Asked of the IR when the source PSD can be found, because the answer must not
-    depend on what the earlier stages kept: the classifier drops hidden layers,
-    so a document whose only marker group is hidden would look marker-less and
-    fall back to one package per file -- the very layout the markers exist to
-    replace, with nothing in the output saying so.  The IR reads the PSD, so a
-    hidden marker still declares its package (measured: it does).
-
-    When the recorded source cannot be located -- a caller may hand this stage an
-    ``--out`` directory whose parse report came from elsewhere -- the classifier's
-    own view is the fallback rather than an exception: a wrong guess degrades to
-    the legacy layout, while refusing would break a stage for a caller that did
-    nothing wrong.
+    The path is the answer (§1): a PSD under ``screens/`` or ``library/`` is a
+    package, anything else declares nothing and is built as one package per file
+    so an unsorted document still produces something.  Asked of the IR first,
+    because an IR-only out directory has no 01-parse stage to ask; the parse
+    stage records the same path, so both answers agree by construction.
     """
     ir = _read_ir(out_dir)
     if ir is not None:
-        # `psd2ui uiir` writes the answer: a screen whose rung is a marker source
-        # is a package the document declared.  Asked of the IR first because an
-        # IR-only out directory has no 01-parse stage to ask.
-        screens = ir.get("screens") or {}
-        return any(
-            isinstance(scope, Mapping) and scope.get("rung") in screens_module.MARKER_SOURCES
-            for scope in screens.values()
-        )
+        documents = ir.get("documents") or {}
+        return any(roles.role_of(str(key)) is not None for key in documents)
     document = generator.stage_input(out_dir)
     if not document or not document.get("path"):
         raise ValueError(
             "out directory holds neither uiir.json nor an 01-parse document; "
-            "cannot tell whether the document declares packages"
+            "cannot tell whether the document declares a package"
         )
-    source = _source_path(str(document["path"]))
-    declared = (
-        _markers_from_source(source, project_root=project_root) if source is not None else None
-    )
-    if declared is not None:
-        return declared
-    return _markers_in_tree(out_dir)
-
-
-def _markers_from_source(source: Path, *, project_root: str | Path = ".") -> bool | None:
-    """The IR's answer for one PSD, or None when it cannot be read.
-
-    *project_root* is the same base the semantic layer will use.  It used to be
-    ``source.parent`` here, so the two questions were asked against two different
-    documents' worth of identity; only the boolean was read, which hid the
-    disagreement rather than making it harmless.
-    """
-    try:
-        result = ir_build.build(source, project_root=project_root)
-    except (OSError, ValueError):
-        return None
-    return any(
-        scope.source in screens_module.MARKER_SOURCES
-        for parsed in result.documents
-        for scope in parsed.screens
-    )
+    return roles.role_of(str(document["path"])) is not None
 
 
 def _source_path(recorded: str) -> Path | None:
@@ -184,7 +143,7 @@ def _source_path(recorded: str) -> Path | None:
 
     The record is relative to the working directory the parse stage ran in, which
     is not necessarily this process's; the checkout root is the second place to
-    look, and that is where a ``psd/`` path normally lives.
+    look, and that is where an ``art/`` path normally lives.
     """
     for base in (Path.cwd(), Path(__file__).resolve().parents[4]):
         candidate = Path(recorded)
@@ -194,17 +153,6 @@ def _source_path(recorded: str) -> Path | None:
     return None
 
 
-def _markers_in_tree(out_dir: str) -> bool:
-    """The classifier's view: any node whose original layer name has a marker."""
-    tree = generator.stage_document(out_dir, generator.TREE_STAGE, generator.TREE_NAME)
-    nodes = tree.get("nodes") or {}
-    return any(
-        markers.parse(str(node.get("layer") or node.get("name") or "")).is_package_root
-        for node in nodes.values()
-        if isinstance(node, Mapping)
-    )
-
-
 def _write_ir(out_dir: str) -> None:
     """Build the semantic layer the IR engine reads, from the stage's own input."""
     from psd2ui.commands.uiir import run_uiir
@@ -212,9 +160,12 @@ def _write_ir(out_dir: str) -> None:
     document = generator.stage_input(out_dir)
     if not document or not document.get("path"):
         raise ValueError(
-            "01-parse/stage.json carries no input document; the marker layout "
+            "01-parse/stage.json carries no input document; the path layout "
             "needs the source PSD to build the IR"
         )
-    code = run_uiir(psd_path=str(document["path"]), out_dir=out_dir, assets=True)
+    source = _source_path(str(document["path"]))
+    if source is None:
+        raise ValueError(f"找不到源 PSD：{document['path']}")
+    code = run_uiir(psd_path=str(source), out_dir=out_dir, assets=True)
     if code != 0:
         raise ValueError("uiir 报告阻断性诊断，未生成包：见上方错误码")

@@ -245,9 +245,10 @@ def ir_required(run: Context) -> bool:
     """Whether this run needs the semantic layer (the ``ir`` node).
 
     Only the FairyGUI target reads the IR, and only one of its engines does: the
-    IR engine, or an ``auto`` engine on a document that declares packages with
-    ``#screen``/``#lib``.  The legacy engine reads the classifier's tree, so a
-    document without markers never pays for a semantic layer it would not use.
+    IR engine, or an ``auto`` engine on a document whose path declares a package.
+    The legacy engine reads the classifier's tree, so a document outside
+    ``screens/`` and ``library/`` never pays for a semantic layer it would not
+    use.
     """
     if not run.selects("fgui") or run.fgui_engine == "legacy":
         return False
@@ -255,7 +256,7 @@ def ir_required(run: Context) -> bool:
         return True
     from psd2ui.commands.fgui import declares_packages
 
-    return declares_packages(str(run.out), project_root=run.project_root)
+    return declares_packages(str(run.out))
 
 
 @dataclass(frozen=True)

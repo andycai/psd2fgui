@@ -2,16 +2,13 @@
 
 The layout rules of `docs/psd-spec.md` §2.7 used to live only in the command-line
 checker, so the same document could fail that check and pass `uiir --check` with
-no way to reconcile the two.  Measured on `art/screens/ugui-demo.psd`: the checker reported two
-errors while `uiir` passed.
+no way to reconcile the two.
 
 The rules now live in :mod:`psd2ui.structure`, the command line imports them, and
 `uiir` applies them to the document it has already parsed.  What these tests pin:
 
 * the two callers cannot disagree, because there is one implementation;
-* the verdict is always reported, and blocking only on request -- the committed
-  sample is buildable by design and fails the layout rules, so making them block
-  by default would fail the baseline for being what it is;
+* the verdict is always reported, and blocking only on request;
 * the layout findings stay out of the pipeline's diagnostic code tables, which the
   spec keeps as separate closed sets.
 """
@@ -51,18 +48,32 @@ def _solid(size, colour=(200, 30, 30, 255)) -> Image.Image:
 
 
 def _compliant_psd(tmp_path: Path) -> Path:
-    """A document whose hierarchy the layout rules accept.
-
-    GameUI > Common #lib > BtnPrimary: a working wrapper, one ``#lib`` group and
-    one component group.  This is the shape §2.7 asks for, and the pipeline
-    builds it as a single canvas screen.
-    """
+    """A screen document: its path names the package, so its shape cannot fail."""
     psd = PSDImage.frompil(_solid((80, 60), (0, 0, 0, 0)))
     root = Group.new(psd, "GameUI")
-    common = Group.new(root, "Common #lib")
-    button = Group.new(common, "BtnPrimary")
-    PixelLayer.frompil(_solid((20, 10)), button, "plate")
-    path = tmp_path / "psd" / "GameUI.psd"
+    PixelLayer.frompil(_solid((20, 10)), root, "plate")
+    path = tmp_path / "art" / "screens" / "GameUI.psd"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    psd.save(path)
+    return path
+
+
+def _empty_kit_psd(tmp_path: Path) -> Path:
+    """A kit whose top level holds no group or smart object: nothing to export."""
+    psd = PSDImage.frompil(_solid((40, 30), (0, 0, 0, 0)))
+    PixelLayer.frompil(_solid((5, 5)), psd, "bg")
+    path = tmp_path / "art" / "library" / "Empty.psd"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    psd.save(path)
+    return path
+
+
+def _unplaced_psd(tmp_path: Path) -> Path:
+    """A document outside every convention: nothing can name its package."""
+    psd = PSDImage.frompil(_solid((40, 30), (0, 0, 0, 0)))
+    root = Group.new(psd, "Stray")
+    PixelLayer.frompil(_solid((5, 5)), root, "bg")
+    path = tmp_path / "art" / "unsorted" / "Stray.psd"
     path.parent.mkdir(parents=True, exist_ok=True)
     psd.save(path)
     return path
@@ -101,35 +112,42 @@ def test_checking_an_open_document_does_not_reopen_it(cli, monkeypatch):
     monkeypatch.setattr(structure, "PSDImage", type("X", (), {"open": staticmethod(refuse)}))
     result = structure.check_layers(psd, path=DEMO_PSD)
 
-    assert result.warnings
+    assert result.issues == []
 
 
 # --- what the rules say -----------------------------------------------------
 
 
 def test_a_compliant_hierarchy_has_no_findings(tmp_path):
-    psd = PSDImage.open(_compliant_psd(tmp_path))
+    path = _compliant_psd(tmp_path)
+    psd = PSDImage.open(path)
 
-    result = structure.check_layers(psd)
+    result = structure.check_layers(psd, path=path)
 
     assert result.issues == [], [issue.message for issue in result.issues]
     assert result.status == "pass"
 
 
-def test_two_top_level_packages_are_fine(tmp_path):
-    """The layout is flat now: two marked groups are two packages."""
+def test_a_kit_with_components_has_no_findings(tmp_path):
+    """Two top-level groups in a kit are two components, not a layout problem."""
     psd = PSDImage.frompil(_solid((40, 30), (0, 0, 0, 0)))
-    one = Group.new(psd, "One #screen")
-    PixelLayer.frompil(_solid((5, 5)), one, "bg")
-    two = Group.new(psd, "Two #lib")
-    Group.new(two, "Btn")
-    path = tmp_path / "psd" / "Two.psd"
+    for name in ("BtnPrimary", "ItemCard"):
+        group = Group.new(psd, name)
+        PixelLayer.frompil(_solid((5, 5)), group, "bg")
+    path = tmp_path / "art" / "library" / "Common" / "Buttons.psd"
     path.parent.mkdir(parents=True, exist_ok=True)
     psd.save(path)
 
     result = structure.check_file(path)
 
     assert result.issues == [], [issue.message for issue in result.issues]
+
+
+def test_an_unplaced_document_is_an_error(tmp_path):
+    result = structure.check_file(_unplaced_psd(tmp_path))
+
+    assert [issue.code for issue in result.issues] == ["LAYOUT_NO_PACKAGE"]
+    assert not result.ok
 
 
 # --- the command line -------------------------------------------------------
@@ -142,18 +160,18 @@ def _run_check(psd: Path, tmp_path: Path, **kwargs) -> int:
 
 
 def test_uiir_reports_the_layout_findings_without_blocking(tmp_path, capfd):
-    """The sample is buildable and fails the layout rules; that must be visible."""
-    status = _run_check(DEMO_PSD, REPO_ROOT)
+    """A kit with nothing in it is buildable and fails the layout rules."""
+    status = _run_check(_empty_kit_psd(tmp_path), tmp_path)
 
     assert status == 0
     err = capfd.readouterr().err
     assert "§2.7" in err
-    assert "LAYOUT_NO_PACKAGE" in err
+    assert "LAYOUT_PACKAGE_EMPTY" in err
     assert "不阻断" in err
 
 
 def test_strict_structure_makes_the_layout_findings_block(tmp_path, capfd):
-    status = _run_check(DEMO_PSD, REPO_ROOT, strict_structure=True)
+    status = _run_check(_empty_kit_psd(tmp_path), tmp_path, strict_structure=True)
 
     assert status == 1
     assert "阻断" in capfd.readouterr().err
@@ -169,26 +187,24 @@ def test_a_compliant_document_reports_a_pass(tmp_path, capfd):
 
 
 def test_the_layout_verdict_is_written_beside_the_ir(tmp_path):
+    psd = _unplaced_psd(tmp_path)
     out = tmp_path / "out"
-    uiir_command.run_uiir(
-        psd_path=DEMO_PSD, out_dir=out, project_root=REPO_ROOT, assets=True
-    )
+    uiir_command.run_uiir(psd_path=psd, out_dir=out, project_root=tmp_path, assets=True)
 
     payload = json.loads((out / uiir_command.LAYOUT_NAME).read_text(encoding="utf-8"))
     assert payload["schema"] == structure.SCHEMA
     assert payload["strict"] is False
     codes = {issue["code"] for issue in payload["files"][0]["issues"]}
     assert "LAYOUT_NO_PACKAGE" in codes
-    assert payload["summary"]["warnings"] == len(codes)
+    assert payload["summary"]["errors"] == len(codes)
 
 
 def test_the_layout_report_is_deterministic(tmp_path):
+    psd = _unplaced_psd(tmp_path)
     first = tmp_path / "a"
     second = tmp_path / "b"
     for out in (first, second):
-        uiir_command.run_uiir(
-            psd_path=DEMO_PSD, out_dir=out, project_root=REPO_ROOT, assets=True
-        )
+        uiir_command.run_uiir(psd_path=psd, out_dir=out, project_root=tmp_path, assets=True)
 
     assert (first / uiir_command.LAYOUT_NAME).read_bytes() == (
         second / uiir_command.LAYOUT_NAME

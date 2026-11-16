@@ -113,8 +113,8 @@ def _product(project_dir: Path, recorded: Any) -> Path:
 def _check_library_package(report: Mapping[str, Any], project: Path) -> dict[str, str]:
     """A document with no interface: every described file must exist.
 
-    docs/psd-spec.md §2.7 allows a library-only PSD (a PSD with only #lib
-    groups), and such a document has no screen to compare a display list
+    docs/psd-spec.md §2.7 allows a library-only PSD (a document under
+    ``library/``), and such a document has no screen to compare a display list
     against.  What can still be judged is assembly: the report names
     descriptions and pictures, and every one of them has to be on disk.
     """
@@ -204,7 +204,7 @@ def check_fgui(out_dir: Path, fgui_project: Path) -> dict[str, str]:
     if display is None:
         raise AssemblyError(entry, f"{path} has no <{FGUI_DISPLAY_LIST}>")
     actual = [child.get("id") for child in display]
-    # The IR engine describes several packages, one per #screen/#lib group, so
+    # The IR engine describes several packages, one per document, so
     # the Screen being checked is a *package* root and its display list holds
     # that package's content.  The component tree describes the whole document,
     # so the two lists are not two spellings of one thing and comparing them

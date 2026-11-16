@@ -141,7 +141,7 @@ def test_an_existing_closure_record_is_never_overwritten(generated, upstream) ->
     closure.write_text(sentinel, encoding="utf-8")
     with pytest.MonkeyPatch.context() as patch:
         patch.chdir(generated["project"].parent)
-        assert run_fgui(upstream, "fguiproject") == 0
+        assert run_fgui(upstream, "fguiproject", engine="legacy") == 0
     assert closure.read_text(encoding="utf-8") == sentinel
 
 
@@ -198,7 +198,7 @@ def _two_document_project(tmp_path):
             stage_report.write_text(json.dumps(payload), encoding="utf-8")
         with pytest.MonkeyPatch.context() as patch:
             patch.chdir(tmp_path)
-            assert run_fgui(out, "shared") == 0
+            assert run_fgui(out, "shared", engine="legacy") == 0
         projects.append(out)
     return tmp_path / "shared", projects
 

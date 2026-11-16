@@ -75,24 +75,11 @@ class Rule:
 RULES: dict[str, Rule] = {
     # --- layout (§7.4) ----------------------------------------------------
     "PSD_UNREADABLE": Rule("§7.4", "确认文件是完整的 PSD/PSB，必要时在 Photoshop 里重新另存"),
-    "LAYOUT_PACKAGE_MARKER_NOT_GROUP": Rule(
-        "§2.7.1", "把 #screen / #lib 移到组（或画板）的名字尾部：包根必须是组"
+    "LAYOUT_PACKAGE_EMPTY": Rule(
+        "§2.7.2", "往库文件顶层放组件组或智能对象；空文件没有可导出的组件"
     ),
-    "LAYOUT_PACKAGE_MARKER_CONFLICT": Rule(
-        "§2.7.4", "同一组只留一个包标记：要界面就留 #screen，要组件库就留 #lib"
-    ),
-    "LAYOUT_PACKAGE_NAME_EMPTY": Rule(
-        "§2.7.2", "标记前补一个包名，例如 `WndShop #screen`、`Common #lib`"
-    ),
-    "LAYOUT_PACKAGE_DUPLICATE": Rule(
-        "§2.7.3", "同一 PSD 内包名（界面包与库包合计）必须唯一：给其中一个包根改名"
-    ),
-    "LAYOUT_PACKAGE_NESTED": Rule(
-        "§2.7.5", "把该组移出外层包；想让它当普通组就删掉内层标记"
-    ),
-    "LAYOUT_PACKAGE_EMPTY": Rule("§2.7.6", "往包组里放内容，或删掉这个空包组"),
     "LAYOUT_NO_PACKAGE": Rule(
-        "§2.7.7", "给界面组名尾加 #screen（组件库加 #lib）；不加也会导出，但会退化成整画布/画板一个界面包"
+        "§2.7.1", "把文件放到 art/screens/<名>.psd 或 art/library/<包名>/ 下：包由路径决定"
     ),
     # --- save and layer ids (§2.1) ---------------------------------------
     "LAYER_ID_MISSING": Rule(
@@ -105,21 +92,14 @@ RULES: dict[str, Rule] = {
         "§2.1.1", "全部图层都没有 layer_id：用 Photoshop 重新存盘；当前只能按结构路径识别图层"
     ),
     # --- packages (§2.2) --------------------------------------------------
-    "PACKAGE_MARKER_NOT_GROUP": Rule(
-        "§2.2.1", "把 #screen / #lib 移到组（或画板）的名字尾部：包根必须是组"
-    ),
-    "PACKAGE_NAME_EMPTY": Rule(
-        "§2.2.1", "标记前补一个包名，例如 `WndShop #screen`、`Common #lib`"
+    "PACKAGE_PATH": Rule(
+        "§2.2.1", "把文件放到 art/screens/<名>.psd 或 art/library/<包名>/ 下：包由路径决定"
     ),
     "SCREEN_NAME_CONFLICT": Rule(
-        "§2.2.4", "同一 PSD 内包名（界面包与库包合计）必须唯一：给其中一个包根改名"
+        "§2.2.2", "两个文件声明了同一个包名：包名取路径，给其中一个文件（或目录）改名"
     ),
     "LINK_SCOPE": Rule(
-        "§2.2", "界面包不能被依赖、包依赖不能成环：组件只放在 #lib 库里，界面包不去依赖别的包"
-    ),
-    "PACKAGE_NESTED": Rule("§2.2.1a", "把该组移出外层包；想让它当普通组就删掉内层标记"),
-    "PACKAGE_CONTENT_IGNORED": Rule(
-        "§2.2.1b", "把它们移进对应的 #screen / #lib 组；是临时层就删掉"
+        "§2.2", "界面包不能被依赖、包依赖不能成环：组件只放在 art/library/ 的库文档里，界面包不去依赖别的包"
     ),
     # --- smart objects and reuse (§2.4) ----------------------------------
     "LINK_MISSING": Rule(
@@ -137,11 +117,11 @@ RULES: dict[str, Rule] = {
         "§2.4.13", "屏幕里的副本与库里的定义不一致：用库里最新的组件替换这一处，或反向更新库"
     ),
     "LIB_UNKNOWN_COMPONENT": Rule(
-        "§2.4.13", "库索引里没有这个组件 id：把组件放进 #lib 库并重跑 psd2ui library，或删掉残留的 id"
+        "§2.4.13", "库索引里没有这个组件 id：把组件放进 art/library/ 下的库文档并重跑 psd2ui library，或删掉残留的 id"
     ),
     # --- markers (§3) -----------------------------------------------------
     "MARKER_CONFLICT": Rule(
-        "§3.2", "同一层只留一个类型标记（#btn/#list/… 互斥，#btn 与 #toggle 例外）；#screen 与 #lib 也只能留一个"
+        "§3.2", "同一层只留一个类型标记（#btn/#list/… 互斥，#btn 与 #toggle 例外）"
     ),
     "MARKER_DUPLICATE": Rule("§3.2", "同一个标记写了两次、只认第一个：删掉重复的那个"),
     "UNKNOWN_MARKER": Rule("§3.1", "疑似拼错的标记：改成正确的小写 code，或删掉它（名字会原样保留）"),
@@ -184,7 +164,7 @@ NOTES: dict[str, Rule] = {
     "DUPLICATE_COMPONENT_NAME": Rule(
         "§2.4.1",
         "同一个名字对应几份互不关联的定义：选中一处修改不会同步另一处；要么全用普通复制（共享 uid），"
-        "要么「通过拷贝新建」后把名字改成不同的，要么把组件搬进 #lib 库由库统一拥有",
+        "要么「通过拷贝新建」后把名字改成不同的，要么把组件搬进 art/library/ 的库文档由库统一拥有",
     ),
     "ROLE_NAME_WITHOUT_MARKER": Rule(
         "§3.2",
@@ -335,21 +315,14 @@ def _kept(layer: Any) -> bool:
     )
 
 
-def _has_package(layer: Any) -> bool:
-    """Whether the layer declares a package -- the shared rule of §2.2."""
-    return markers.parse(str(layer.name or "")).is_package_root
-
-
 def dropped_hidden(layers: Iterable[Any]) -> list[str]:
     """Hidden subtrees that produce nothing, as slash-separated layer paths.
 
-    Localised to layers inside a declared package (or the whole document when no
-    package is declared): content outside every package is already reported by
-    ``PACKAGE_CONTENT_IGNORED``, and repeating it here would double-report one
-    mistake.  A dropped subtree is named once, not once per child.
+    One document is one package (see §2.2), so every layer on the canvas is
+    inside it and every dropped subtree is reportable.  A dropped subtree is
+    named once, not once per child.
     """
     top = list(layers)
-    packaged = any(_has_package(layer) for layer in _walk_layers(top))
     kept: dict[int, bool] = {}
 
     def compute(layer: Any) -> bool:
@@ -362,18 +335,16 @@ def dropped_hidden(layers: Iterable[Any]) -> list[str]:
 
     found: list[str] = []
 
-    def visit(layer: Any, path: str, in_package: bool) -> None:
-        inside = in_package or _has_package(layer)
+    def visit(layer: Any, path: str) -> None:
         if not kept[id(layer)]:
-            if inside or not packaged:
-                found.append(path)
+            found.append(path)
             return
         if layer.is_group():
             for child in layer:
-                visit(child, f"{path}/{child.name}", inside)
+                visit(child, f"{path}/{child.name}")
 
     for layer in top:
-        visit(layer, str(layer.name), False)
+        visit(layer, str(layer.name))
     return found
 
 

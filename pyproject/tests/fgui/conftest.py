@@ -49,7 +49,9 @@ def generated(tmp_path_factory: pytest.TempPathFactory, upstream: Path) -> dict:
     base = tmp_path_factory.getbasetemp()
     with pytest.MonkeyPatch.context() as patch:
         patch.chdir(base)
-        assert run_fgui(upstream, PROJECT_DIRNAME) == 0
+        # This suite pins the classifier-driven generator; the sample lives
+        # under `art/screens/`, so auto would route it to the IR engine.
+        assert run_fgui(upstream, PROJECT_DIRNAME, engine="legacy") == 0
     project = base / PROJECT_DIRNAME
     report = json.loads((upstream / "06-fgui" / "report.json").read_text(encoding="utf-8"))
     return {"out": upstream, "project": project, "report": report}

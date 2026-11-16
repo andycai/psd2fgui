@@ -22,8 +22,16 @@ from psd_tools.api.layers import AdjustmentLayer
 
 from psd2ui.parse import effects as effect_engine
 from psd2ui.parse import text as text_engine
-from psd2ui.uiir import diagnostics, flatten, identity, markers, screens, smartobjects
-from psd2ui.uiir.screens import Screen, declares_packages
+from psd2ui.uiir import (
+    diagnostics,
+    flatten,
+    identity,
+    markers,
+    roles,
+    screens,
+    smartobjects,
+)
+from psd2ui.uiir.screens import Screen
 
 SCHEMA = "psd2ui.uiir/1"
 
@@ -295,6 +303,13 @@ def read_document(
         used.add(candidate)
         return candidate, used_fallback
 
+    # The path says what the document is and which package it belongs to (§1);
+    # everything below reads that one answer instead of re-deriving it.  The
+    # source path is asked, not the doc key: a file outside the project root has
+    # no relative path, and its directories still say what it is.
+    role = roles.role_of(path)
+    library_document = role is not None and role.kind == roles.LIBRARY
+
     def walk(
         layers: Iterable[Any],
         parent: str | None,
@@ -389,12 +404,6 @@ def read_document(
                     + "；请只保留一个",
                     uid,
                 )
-            if name.has("screen") and name.has("lib"):
-                diags.error(
-                    "MARKER_CONFLICT",
-                    "同一图层不能同时是界面包和组件库包：#screen 与 #lib 只能留一个",
-                    uid,
-                )
             if name.has("item") and not _owns_list_item(layer):
                 # `#item` names a `#list`'s item template, so it only means
                 # something on one of that group's direct children.  Reported
@@ -445,31 +454,17 @@ def read_document(
                     _children(layer),
                     uid,
                     [*ancestors, identity.slug(node.name) or "group"],
-                    # A `#lib` group makes everything below it a library
+                    # A library document makes everything in it a library
                     # component, which decides the component id (smartobjects).
-                    in_library or name.has("lib"),
+                    in_library or library_document,
                 )
 
     walk(_children(psd), None, [])
 
-    # A project may state the name its products use; without one the file's own
-    # stem is the name.  The override exists because renaming a PSD is not always
-    # possible, and a Chinese stem cannot be a code identifier.
-    package_name = (names or {}).get(doc) or path.stem
-    _report_naming(
-        doc, path.stem, package_name, diags, declared=declares_packages(psd)
-    )
+    _report_naming(doc, path.stem, role.package if role else path.stem, diags)
 
-    screen_list = screens.identify(
-        psd,
-        doc_key=doc,
-        file_stem=package_name,
-        uid_of_layer=uid_of_layer,
-        kept={key for key, value in keep.items() if value},
-        where_of=lambda layer: uid_of_layer.get(id(layer), doc),
-        diags=diags,
-    )
-    _assign_screens(screen_list, nodes, root, psd, uid_of_layer)
+    screen_list = screens.identify(psd, role=role, doc_key=doc, diags=diags)
+    _assign_screens(screen_list, nodes, root)
 
     try:
         source = path.resolve().relative_to(project_root.resolve()).as_posix()
@@ -477,8 +472,6 @@ def read_document(
         source = path.name
     flatten_records = tuple(flatten.plan_document(nodes=nodes, root=root))
     _report_flatten(flatten_records, diags, nodes, root, adjustment_kinds)
-    _drop_temporary_findings(screen_list, nodes, diags)
-    _warn_unscoped_content(screen_list, nodes, diags)
 
     return Document(
         doc_key=doc,
@@ -510,8 +503,6 @@ def _report_naming(
     stem: str,
     package_name: str,
     diags: diagnostics.Diagnostics,
-    *,
-    declared: bool = False,
 ) -> None:
     """Say when a document's name cannot be a code identifier, and what to do.
 
@@ -520,13 +511,6 @@ def _report_naming(
     relative path), and the name the products use.  What a reader needs to know is
     whether that last one is usable as an identifier, because a package name is
     also what code generation turns into a class name.
-
-    *declared* says the document names its own packages with ``#screen`` /
-    ``#lib``, and then the stem is not a product name at all: the markers are, and
-    they are already identifiers.  The stem still reaches the manifest's `doc_key`,
-    so the finding stays -- only the reason and the consequence change, because
-    telling an artist the FGUI package inherits a name it demonstrably does not
-    leave them editing the wrong thing.
 
     A warning rather than an error: the products build and open either way.  The
     consequence is specific and stated, along with the two ways to resolve it,
@@ -541,12 +525,6 @@ def _report_naming(
         message = (
             f"ui_project.json 为 {doc_key!r} 指定的名字 {package_name!r} "
             f"不能作为代码标识符（只接受 ASCII 字母数字/_/-）。{hint}"
-        )
-    elif declared:
-        message = (
-            f"文档名 {stem!r} 不能作为代码标识符（只接受 ASCII 字母数字/_/-）；"
-            f"FGUI 包名来自 `#screen` / `#lib` 组名、不受它影响，"
-            f"但它会写进清单的 doc_key。{hint}"
         )
     else:
         message = (
@@ -636,87 +614,18 @@ def _report_flatten(
         )
 
 
-def _covered_by_packages(
-    screen_list: Sequence[screens.Screen], nodes: dict[str, UiNode]
-) -> set[str]:
-    """Every uid a package owns, plus the package roots themselves."""
-    covered = {item.layer_uid for item in screen_list}
-    covered.update(uid for uid, node in nodes.items() if node.screen)
-    covered.update(
-        uid for uid, node in nodes.items() if markers.parse(node.name).is_package_root
-    )
-    return covered
-
-
-def _is_marker_rung(screen_list: Sequence[screens.Screen]) -> bool:
-    """Whether the packages come from markers, not from the canvas rung."""
-    return bool(screen_list) and not any(
-        item.source in {"canvas", "artboard"} for item in screen_list
-    )
-
-
-def _drop_temporary_findings(
-    screen_list: Sequence[screens.Screen],
-    nodes: dict[str, UiNode],
-    diags: diagnostics.Diagnostics,
-) -> None:
-    """Temporary layers are ignored at export, so their findings are ignored too.
-
-    Only a document whose packages all come from markers has temporary content:
-    the canvas and artboard rungs claim the whole document.  A marked layer keeps
-    its findings even when the marker itself is the defect (a marker on a pixel
-    layer, a nested marker), because that is the layer the reader has to fix.
-    """
-    if not _is_marker_rung(screen_list):
-        return
-    covered = _covered_by_packages(screen_list, nodes)
-    diags.drop_where(lambda where: where in nodes and where not in covered)
-
-
-def _warn_unscoped_content(
-    screen_list: Sequence[screens.Screen],
-    nodes: dict[str, UiNode],
-    diags: diagnostics.Diagnostics,
-) -> None:
-    """Report content the declared packages do not cover (§2.2.1b).
-
-    Unmarked content is temporary by rule, so this stays a warning -- but a whole
-    group left outside the packages is usually a structure mistake, and dropping
-    it in silence is the part nobody notices (measured: a screen root and 86
-    layers beside it, built as one 307-node screen with no finding at all).
-    """
-    if not _is_marker_rung(screen_list):
-        return
-    covered = _covered_by_packages(screen_list, nodes)
-    outside = [node.name for uid, node in nodes.items() if uid not in covered]
-    if not outside:
-        return
-    shown = "、".join(outside[:3])
-    more = " 等" if len(outside) > 3 else ""
-    diags.warning(
-        "PACKAGE_CONTENT_IGNORED",
-        f"文档声明了包，但有 {len(outside)} 个图层不在任何包内（{shown}{more}）；"
-        "导出时会被忽略。要导出就把它们放进 #screen / #lib 组，是临时层就删掉",
-        "",
-        count=len(outside),
-        layers=outside[:10],
-    )
-
-
 def _assign_screens(
     screen_list: list[screens.Screen],
     nodes: dict[str, UiNode],
     root: list[str],
-    psd: Any,
-    uid_of_layer: dict[int, str],
 ) -> None:
+    """Tag every node with the package it belongs to.
+
+    One document is one package, so every node of the document carries its name;
+    there is no "outside a package" left to tag with nothing.
+    """
     for screen in screen_list:
-        if screen.source == "canvas":
-            members = root
-        else:
-            node = nodes.get(screen.layer_uid)
-            members = node.children if node is not None else []
-        for uid in members:
+        for uid in root:
             _tag_screen(uid, nodes, screen.name)
 
 

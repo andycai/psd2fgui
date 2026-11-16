@@ -66,7 +66,7 @@ def test_the_project_adapts_to_a_canvas_that_is_not_the_sample(tmp_path):
 
     with pytest.MonkeyPatch.context() as patch:
         patch.chdir(tmp_path)
-        assert run_fgui(out, "fguiproject") == 0
+        assert run_fgui(out, "fguiproject", engine="legacy") == 0
 
     adaption = json.loads(
         (tmp_path / "fguiproject" / "settings" / "Adaptation.json").read_text(encoding="utf-8")

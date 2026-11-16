@@ -73,7 +73,7 @@ def _group_with_adjustment(tmp_path: Path, *, states: bool = False, hidden: bool
     _make_adjustment(layer)
     decorated.visible = not hidden
     _without_merged_picture(psd)
-    path = tmp_path / "psd" / "WindowDemo.psd"
+    path = tmp_path / "art" / "screens" / "WindowDemo.psd"
     path.parent.mkdir(parents=True, exist_ok=True)
     psd.save(path)
     return path
@@ -166,7 +166,7 @@ def test_an_adjustment_layer_with_no_group_above_it_is_still_an_error(tmp_path):
     loose = PixelLayer.frompil(_solid((8, 8)), psd, "curve")
     _make_adjustment(loose)
     _without_merged_picture(psd)
-    path = tmp_path / "psd" / "Loose.psd"
+    path = tmp_path / "art" / "screens" / "Loose.psd"
     path.parent.mkdir(parents=True, exist_ok=True)
     psd.save(path)
 

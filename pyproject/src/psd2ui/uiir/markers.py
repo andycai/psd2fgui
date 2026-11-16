@@ -123,15 +123,6 @@ class Parsed:
     unknown: list[str] = field(default_factory=list)
     duplicates: list[str] = field(default_factory=list)
 
-    @property
-    def is_component_root(self) -> bool:
-        return "comp" in self.markers or "screen" in self.markers
-
-    @property
-    def is_package_root(self) -> bool:
-        """Whether the layer declares a package (``#screen`` or ``#lib``)."""
-        return "screen" in self.markers or "lib" in self.markers
-
     def has(self, code: str) -> bool:
         return code in self.markers
 

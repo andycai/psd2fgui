@@ -101,13 +101,14 @@ def test_the_missing_font_and_degraded_node_inventories_are_visible(demo_build):
 def test_the_manifest_is_the_only_aggregate_written_by_the_build(demo_build):
     root, _ = demo_build
 
-    # run.json is telemetry and is explicitly allowed to vary (core D-2); no
-    # other top-level aggregate exists.
+    # run.json is telemetry and is explicitly allowed to vary (core D-2), and the
+    # semantic layer leaves its own two records plus the spec it was read
+    # against.  None of those is an aggregate; no other top-level aggregate
+    # exists.
     assert (root / "manifest.json").is_file()
-    assert {path.name for path in root.iterdir() if path.is_file()} == {
-        "manifest.json",
-        "run.json",
-    }
+    written = {path.name for path in root.iterdir() if path.is_file()}
+    semantic = {"uiir.json", "diagnostics.json", "spec.json"}
+    assert written - semantic == {"manifest.json", "run.json"}
 
 
 # --- the interface entries (contract 2, D-9, T-01) --------------------------

@@ -87,6 +87,11 @@ def run_variant(
         mode=mode,
         variant=name,
         fgui_project=run.fgui_project,
+        # A variant perturbs layer names, and only the classifier's tree can be
+        # read after that: the semantic layer refuses a variant outright (see
+        # pipeline._ir).  Pinned rather than inferred, so a document that happens
+        # to sit under a package directory does not turn the harness red.
+        fgui_engine="legacy",
     )
     missing = sorted(target for target in TARGETS if not run.products().get(target))
     if missing:
