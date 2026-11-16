@@ -26,6 +26,11 @@ ERROR_CODES = frozenset(
         "SO_OWNER_CONFLICT",
         "LAYER_ID_MISSING",
         "LAYER_ID_DUPLICATE",
+        # Two files of one kit claim the same layer id.  A kit's uid is
+        # ``<package>:layer:<id>`` so that splitting a kit across files keeps
+        # every id it hands out (§4); that also makes the id the package's, and
+        # two files carrying layer 7 would each think they own one component.
+        "LAYER_ID_ACROSS_FILES",
         "MARKER_CONFLICT",
         "ID_COLLISION",
         "EFFECT_UNSUPPORTED",

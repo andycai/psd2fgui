@@ -35,6 +35,7 @@
 | --- | --- | --- | --- |
 | 2.1.1 | PSD 必须由 Photoshop 存盘，保证每个图层带 `layer_id` | 部分层 `layer_id < 0` → `LAYER_ID_MISSING`（错误）；全部缺失 → `LAYER_ID_FALLBACK`（警告，结构路径兜底） | 遍历 `psd.descendants()`，`layer.layer_id >= 0` |
 | 2.1.2 | 同文档内 `layer_id` 不得重复 | `LAYER_ID_DUPLICATE`（错误） | 收集全部 `layer_id`，出现重复即违规 |
+| 2.1.3 | 同一库包的文件之间 `layer_id` 不得重复 | `LAYER_ID_ACROSS_FILES`（错误） | 库文档的 uid 是 `<包名>:layer:<id>`（见 4），所以 id 属于包而不属于文件；跨文件收集 uids，同一 uid 出现在两个文件即违规，指出两个来源文件 |
 
 ### 2.2 包划分（路径决定）
 
@@ -46,6 +47,7 @@
 | --- | --- | --- | --- |
 | 2.2.1 | 文档路径落在 `screens/` 或 `library/` 约定目录下 | `PACKAGE_PATH`（错误） | `roles.role_of(path)` 非 None |
 | 2.2.2 | 包名取路径，不取图层名 | 无违规（规则本身） | 同上；`roles.role_of(path).package` |
+| 2.2.3 | 一个包可以由多个文件组成（同一 `library/<包名>/` 下多个 PSD）：包内 id 必须在这些文件之间唯一。实现上库索引按 id 建键、引用按 id 查库，所以**整个项目内** id 唯一（比 FGUI 的包内命名空间更严） | 组件 id 撞 → `LIBRARY_ID_ACROSS_FILES`（错误）；图层 id 撞 → `LAYER_ID_ACROSS_FILES`（错误） | 组件 id 由 `scripts/check_psd_structure.py --library` 跨文件比对（`structure.report_ids_across_files`）；uid 由 IR 构建比对已读文档的 uids（`uiir/build.py` 的 `report_uid_conflicts`）；冲突报错点名两个来源文件，不自动加前缀（前缀会随文件搬到另一个包而漂移） |
 
 工作层级（`RootUI`、`Modules`、模块组）可以照旧保留，导出不看它们：它们和别的内容一样，都属于这唯一的一个包。
 
@@ -234,7 +236,7 @@ value    := 1*( 字母 / 数字 / "," / "_" / "-" / "." )
 2. **重名去重**：同文档内展示名冲突时追加 `_2`、`_3`…，顺序固定（屏根优先，再按文档序），同输入必得同名。
 3. **标记剥离**：`#` 之后的标记解析后从展示名剥掉（名字只影响展示名，不影响身份）；屏名/包名不再取名字，只取路径（见 2.2）。
 4. **组件实例名**：一个实例的展示名取**该实例自己的图层名**，不取组件的定义名——同一定义的多个放置是多个控件，必须能被分别引用。同一 displayList 内两个实例同名时（复制图层是常态），后出现的追加计数后缀（`卡片2`、`卡片3`…），替换逐条记进 `06-fgui/report.json` 的 `instance_renames`，不静默改名。
-5. **身份格式**（供 harness 核对产物，不是输入要求）：图层实例 `<docKey>:layer:<layer_id>`；整画布界面 `<docKey>:canvas`；组件 `so:<unique_id>`；`docKey` = 相对项目根的路径去扩展名，项目根由 `--project-root` 给出（默认 cwd）——同一项目里它是常量，改它等于给每层身份与每个 FGUI item id 改名。缺失图层 ID 的层（`layer_id < 0`）兜底身份为 `<docKey>:path:<父链哈希>:<序号>`（该身份对插入兄弟不稳定，2.1.1 的错误就是要拦住它）；全文档缺失时另报 `LAYER_ID_FALLBACK` 警告。
+5. **身份格式**（供 harness 核对产物，不是输入要求）：图层实例 `<docKey>:layer:<layer_id>`；整画布界面 `<docKey>:canvas`；组件 `so:<unique_id>`；`docKey` = 相对项目根的路径去扩展名，项目根由 `--project-root` 给出（默认 cwd）——同一项目里它是常量，改它等于给每层身份与每个 FGUI item id 改名。**库文档例外**：`library/**` 的文档参与 uid 计算时用**包名**代替 `docKey`（`<包名>:layer:<layer_id>`、`<包名>:canvas`），因为 kit 拆文件是 Photoshop 的性能手段，不该换 id；跨包搬文件则换 id，那是另一个组件。同包两文件撞同一个 `layer_id` → `LAYER_ID_ACROSS_FILES`。缺失图层 ID 的层（`layer_id < 0`）兜底身份为 `<docKey>:path:<父链哈希>:<序号>`（该身份对插入兄弟不稳定，2.1.1 的错误就是要拦住它）；全文档缺失时另报 `LAYER_ID_FALLBACK` 警告。
 6. **build 链（默认 `auto` 模式）**：不用图层名判定组件类型，对命名没有任何硬性要求；清洗/去重实现点同为 `classify/naming.py`。`--mode suffix` 遗留模式见第 5 节。
 
 ## 5. Legacy 后缀标注体系
@@ -338,7 +340,7 @@ uv run --project pyproject python scripts/check_psd_structure.py art/screens/ --
 
 ### 7.2 错误码（阻断）
 
-`LINK_MISSING` / `LINK_CYCLE` / `LINK_DEPTH` / `SO_UNREADABLE` / `SO_OWNER_CONFLICT` / `LAYER_ID_MISSING` / `LAYER_ID_DUPLICATE` / `MARKER_CONFLICT` / `ID_COLLISION` / `EFFECT_UNSUPPORTED` / `SCREEN_NAME_CONFLICT` / `LINK_SCOPE` / `PACKAGE_PATH` / `ADJUSTMENT_OVER_STATES` / `LIST_ITEM_ORPHAN`
+`LINK_MISSING` / `LINK_CYCLE` / `LINK_DEPTH` / `SO_UNREADABLE` / `SO_OWNER_CONFLICT` / `LAYER_ID_MISSING` / `LAYER_ID_DUPLICATE` / `LAYER_ID_ACROSS_FILES` / `MARKER_CONFLICT` / `ID_COLLISION` / `EFFECT_UNSUPPORTED` / `SCREEN_NAME_CONFLICT` / `LINK_SCOPE` / `PACKAGE_PATH` / `ADJUSTMENT_OVER_STATES` / `LIST_ITEM_ORPHAN`
 
 ### 7.3 警告码（不阻断）
 
@@ -390,7 +392,7 @@ IR 侧把有图的形状当图片元素输出；没有图的（裁剪层，其�
 | --- | --- | --- |
 | `LIBRARY_ID_NOT_SEGMENT` | 错误 | 组件 id 不能直接当文件名（含 `/`、`\\`、`..` 或为空） |
 | `LIBRARY_ID_DUPLICATE` | 错误 | 同一个库里组件 id 重复；id 是界面引用的键，必须唯一 |
-| `LIBRARY_ID_ACROSS_FILES` | 错误 | 同一组件 id 在多个库文件里定义 |
+| `LIBRARY_ID_ACROSS_FILES` | 错误 | 同一组件 id 在多个库文件里定义；报错点名两个来源文件，不自动加前缀（前缀会随文件搬到另一个包而漂移） |
 | `LIBRARY_COMPONENT_EMPTY` | 错误 | 组件没有像素，导出后是空文件 |
 | `LIBRARY_NO_COMPONENT` | 警告 | 库里没有可导出的组件（通常是散图层没有归组） |
 | `LIBRARY_STATE_MISSING` | 警告 | 组件缺少 `@up/@over/@down/@selected/@disabled` 中的某几态 |

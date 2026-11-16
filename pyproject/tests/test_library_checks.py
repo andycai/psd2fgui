@@ -227,6 +227,18 @@ def test_an_id_defined_in_two_kits_is_an_error_on_both(checker, tmp_path):
         for result in results
     )
     assert all(result.failed(strict=False) for result in results)
+    # Each report names the other file: the fix is a rename on one side, and a
+    # reader looking at one kit has to know which file to open.
+    def shared(result):
+        return next(
+            issue.message
+            for issue in result.issues
+            if issue.code == "LIBRARY_ID_ACROSS_FILES"
+        )
+
+    assert "A.psd" in shared(results[1])
+    assert "B.psd" in shared(results[0])
+    assert "btn" in shared(results[0])
 
 
 def test_the_library_codes_are_in_the_published_table(checker):

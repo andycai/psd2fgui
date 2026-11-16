@@ -459,3 +459,44 @@ def test_a_component_used_by_two_screens_is_defined_once(tmp_path: Path) -> None
     )
     assert "LINK_SCOPE" not in [item.code for item in diags]
     assert component_packages == {"so:shared": "WndBag"}
+
+
+def test_two_files_of_one_kit_claiming_one_layer_id_is_an_error() -> None:
+    """The id belongs to the package, so two files may not both own layer 7."""
+    from psd2ui.uiir import diagnostics
+
+    def document(doc: str, uids: dict[int, str]) -> object:
+        return type(
+            "Doc", (), {"doc_key": doc, "source": f"{doc}.psd", "uids": uids}
+        )()
+
+    diags = diagnostics.Diagnostics()
+    build.report_uid_conflicts(
+        [
+            document("art/library/Common/One", {7: "Common:layer:7"}),
+            document("art/library/Common/Two", {7: "Common:layer:7", 8: "Common:layer:8"}),
+        ],
+        diags,
+    )
+    assert [item.code for item in diags] == ["LAYER_ID_ACROSS_FILES"]
+    message = diags.items[0].message
+    assert "art/library/Common/One.psd" in message
+    assert "art/library/Common/Two.psd" in message
+
+
+def test_two_packages_may_number_their_layers_alike() -> None:
+    """The check is per package: equal layer ids in different kits are normal."""
+    from psd2ui.uiir import diagnostics
+
+    def document(doc: str, uid: str) -> object:
+        return type("Doc", (), {"doc_key": doc, "source": f"{doc}.psd", "uids": {7: uid}})()
+
+    diags = diagnostics.Diagnostics()
+    build.report_uid_conflicts(
+        [
+            document("art/library/Common/Kit", "Common:layer:7"),
+            document("art/library/Shared/Kit", "Shared:layer:7"),
+        ],
+        diags,
+    )
+    assert [item.code for item in diags] == []

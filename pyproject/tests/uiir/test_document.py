@@ -286,3 +286,44 @@ def test_an_item_template_without_a_list_parent_is_an_orphan():
 
     assert _owns_list_item(_FakeLayer("孤儿 #item")) is False
     assert _owns_list_item(_FakeLayer("孤儿 #item", _FakeLayer("Header"))) is False
+
+
+def test_splitting_a_kit_across_files_keeps_every_uid(tmp_path: Path) -> None:
+    """A kit is a package: the file a component lives in is not its identity.
+
+    Splitting a kit into a second file is a Photoshop performance move.  If the
+    uid followed the path, every item id, editor reference and transition below
+    it would break -- so the uid segment is the package name.
+    """
+    one = make_psd(
+        tmp_path / "art" / "library" / "Common" / "One.psd",
+        groups={"btn": ["bg", "label"]},
+        layer_ids={"btn": 7, "bg": 8, "label": 9},
+    )
+    other = make_psd(
+        tmp_path / "art" / "library" / "Common" / "Hero" / "Two.psd",
+        groups={"btn": ["bg", "label"]},
+        layer_ids={"btn": 7, "bg": 8, "label": 9},
+    )
+    before, _ = walk(one, tmp_path)
+    after, _ = walk(other, tmp_path)
+    # uids is keyed by the PSD layer object, so the *values* are the identity.
+    assert sorted(before.uids.values()) == sorted(after.uids.values())
+    assert sorted(before.uids.values()) == ["Common:layer:7", "Common:layer:8", "Common:layer:9"]
+
+
+def test_a_kit_in_another_package_is_another_component(tmp_path: Path) -> None:
+    """Moving a file across packages must change the uids, not preserve them."""
+    common = make_psd(
+        tmp_path / "art" / "library" / "Common" / "Kit.psd",
+        groups={"btn": ["bg"]},
+        layer_ids={"btn": 7, "bg": 8},
+    )
+    shared = make_psd(
+        tmp_path / "art" / "library" / "Shared" / "Kit.psd",
+        groups={"btn": ["bg"]},
+        layer_ids={"btn": 7, "bg": 8},
+    )
+    first, _ = walk(common, tmp_path)
+    second, _ = walk(shared, tmp_path)
+    assert set(first.uids.values()).isdisjoint(second.uids.values())

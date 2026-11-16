@@ -78,6 +78,7 @@ def identify(
     *,
     role: roles.Role | None,
     doc_key: str,
+    uid_doc: str | None = None,
     diags: diagnostics.Diagnostics,
 ) -> list[Screen]:
     """The document's package, or a finding when its path declares none.
@@ -87,6 +88,10 @@ def identify(
     of wrong that looks right in the output and matches nothing in the PSD.  The
     error is what makes the run fail, so the empty list is never delivered
     silently.
+
+    *uid_doc* is the segment the canvas uid is built from; a kit passes its
+    package name so that splitting the kit across files keeps every id it hands
+    out.
     """
     if role is None:
         diags.error(
@@ -102,7 +107,7 @@ def identify(
             name=role.package,
             package=role.package,
             doc_key=doc_key,
-            layer_uid=identity.canvas_uid(doc_key),
+            layer_uid=identity.canvas_uid(uid_doc or doc_key),
             bbox=(0, 0, width, height),
             kind=role.kind,
         )

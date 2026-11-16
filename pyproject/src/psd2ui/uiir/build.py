@@ -108,6 +108,7 @@ def build(
     # written in terms of one.
     resolved = resolve_copies([root_doc, *linked, *library_docs], library_docs, diags)
     documents = [root_doc, *linked, *library_docs]
+    report_uid_conflicts(documents, diags)
 
     owners, component_packages = ownership(
         documents, settings, diags, library_index=library_index
@@ -614,6 +615,35 @@ def library_group_components(
         by_fingerprint=by_fingerprint,
         by_shape={key: tuple(value) for key, value in by_shape.items()},
     )
+
+
+def report_uid_conflicts(
+    documents: Sequence[Any], diags: diagnostics.Diagnostics
+) -> None:
+    """Two files of one kit must not hand out the same layer id.
+
+    A kit's layer uid is ``<package>:layer:<id>`` (§4), so splitting one kit
+    across files keeps every id it hands out -- and makes the id the *package's*
+    rather than the file's.  Two files of one package that both carry layer 7
+    would then claim one component, and neither file is wrong on its own, so
+    nothing local can notice.  Reported instead of renumbered: the fix is a
+    person changing one file's `lyid` (or moving that file into its own package),
+    not a suffix that drifts with file order.
+    """
+    owners: dict[str, list[Any]] = {}
+    for document in documents:
+        for uid in document.uids.values():
+            owners.setdefault(uid, []).append(document)
+    for uid, claimants in sorted(owners.items()):
+        if len(claimants) < 2:
+            continue
+        sources = "、".join(claimant.source for claimant in claimants)
+        diags.error(
+            "LAYER_ID_ACROSS_FILES",
+            f"图层 id 冲突：{uid} 同时由 {sources} 定义；同一包内的图层 id 必须唯一，"
+            "改掉其中一个文件的 lyid，或把它放进另一个包",
+            claimants[0].doc_key,
+        )
 
 
 def resolve_copies(

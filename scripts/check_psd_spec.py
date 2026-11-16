@@ -88,6 +88,9 @@ RULES: dict[str, Rule] = {
     "LAYER_ID_DUPLICATE": Rule(
         "§2.1.2", "图层 layer_id 重复：用 Photoshop 重新另存；仍重复说明是工具补写的，需要重建这些图层"
     ),
+    "LAYER_ID_ACROSS_FILES": Rule(
+        "§2.1.3", "同一包内两个文件的图层 id 撞了：改掉其中一个文件的 lyid，或把它放进另一个包"
+    ),
     "LAYER_ID_FALLBACK": Rule(
         "§2.1.1", "全部图层都没有 layer_id：用 Photoshop 重新存盘；当前只能按结构路径识别图层"
     ),

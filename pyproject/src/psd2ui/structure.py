@@ -277,12 +277,14 @@ def check_library_file(path: Path) -> tuple[FileResult, list[str]]:
 
 
 def report_ids_across_files(pairs: Sequence[tuple[FileResult, Sequence[str]]]) -> list[FileResult]:
-    """Flag an id defined in more than one kit.
+    """Flag an id defined in more than one kit, naming both files.
 
-    A screen references an id, and the exporter writes ``<id>.psd`` per kit, so
-    two kits offering the same id would give two component files the same name
-    and the link would point at whichever came last.  Reported on every file
-    involved, because a reader looking at one kit needs to know.
+    An id is the name a component is exported under, and the library index is
+    keyed by it (``LibraryIndex.components``), so a lookup by id has to find one
+    component -- two kits offering the same id would resolve to whichever was
+    scanned last.  Reported on every file involved, with the other file named in
+    the message: the fix is a person renaming one component, not a prefix (a
+    prefix would drift the moment a file moved to another package §4).
     """
     owners: dict[str, list[int]] = {}
     for position, (_, ids) in enumerate(pairs):
@@ -290,17 +292,20 @@ def report_ids_across_files(pairs: Sequence[tuple[FileResult, Sequence[str]]]) -
             owners.setdefault(component_id, []).append(position)
     results: list[FileResult] = []
     for position, (result, _) in enumerate(pairs):
-        shared = sorted(
-            component_id
-            for component_id, places in owners.items()
-            if len(places) > 1 and position in places
-        )
-        if shared:
+        clashes: list[str] = []
+        for component_id, places in sorted(owners.items()):
+            if position not in places or len(places) < 2:
+                continue
+            others = "、".join(
+                str(pairs[other][0].path) for other in places if other != position
+            )
+            clashes.append(f"{component_id}（另见 {others}）")
+        if clashes:
             result.issues.append(
                 Issue(
                     "LIBRARY_ID_ACROSS_FILES",
                     "error",
-                    "组件 id 在多个库里重复定义：" + "、".join(shared),
+                    "组件 id 在多个库里重复定义：" + "；".join(clashes),
                 )
             )
         results.append(result)

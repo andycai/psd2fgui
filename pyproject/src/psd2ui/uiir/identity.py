@@ -10,7 +10,10 @@ not allowed to merge:
 
 The one hole in the promise is the document key itself: it is derived from the
 PSD's path, so renaming the file changes every uid below it.  That hole is
-handled by content hash in :class:`DocKeys`, not by documentation.
+handled by content hash in :class:`DocKeys`, not by documentation.  A library
+document closes its side of the hole by not passing a document key at all: its
+uid segment is the package (§4), so splitting a kit across files keeps every id
+it hands out, while moving a file to another package deliberately does not.
 """
 
 from __future__ import annotations

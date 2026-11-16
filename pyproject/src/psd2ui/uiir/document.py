@@ -284,12 +284,28 @@ def read_document(
     uid_of_layer: dict[int, str] = {}
     used: set[str] = set()
 
+    # The path says what the document is and which package it belongs to (§1);
+    # everything below reads that one answer instead of re-deriving it.  The
+    # source path is asked, not the doc key: a file outside the project root has
+    # no relative path, and its directories still say what it is.
+    role = roles.role_of(path)
+    library_document = role is not None and role.kind == roles.LIBRARY
+    # A kit's layers are identified by its *package*, not by its file: splitting
+    # one kit into a "performance" file and a "hero" file for Photoshop's sake
+    # must not change a single item id, or every scene reference and transition
+    # in the editor breaks.  Moving a file to another package is a different
+    # component, and a new id there is the correct behaviour.
+    uid_doc = role.package if role is not None and library_document else doc
+
     def make_uid(layer: Any, ancestors: list[str], index: int) -> tuple[str, bool]:
         layer_id = layer.layer_id
         if layer_id >= 0:
-            candidate = identity.layer_uid(doc, layer_id)
+            candidate = identity.layer_uid(uid_doc, layer_id)
             used_fallback = False
         else:
+            # The fallback uid is structural, so two files of one package with
+            # the same shape would produce the same one.  It keeps the document
+            # key, and a document without `lyid` is reported anyway.
             candidate = identity.fallback_uid(doc, ancestors, index)
             used_fallback = True
         if candidate in used:
@@ -302,13 +318,6 @@ def read_document(
             candidate = f"{candidate}#{counter}"
         used.add(candidate)
         return candidate, used_fallback
-
-    # The path says what the document is and which package it belongs to (§1);
-    # everything below reads that one answer instead of re-deriving it.  The
-    # source path is asked, not the doc key: a file outside the project root has
-    # no relative path, and its directories still say what it is.
-    role = roles.role_of(path)
-    library_document = role is not None and role.kind == roles.LIBRARY
 
     def walk(
         layers: Iterable[Any],
@@ -463,7 +472,9 @@ def read_document(
 
     _report_naming(doc, path.stem, role.package if role else path.stem, diags)
 
-    screen_list = screens.identify(psd, role=role, doc_key=doc, diags=diags)
+    screen_list = screens.identify(
+        psd, role=role, doc_key=doc, uid_doc=uid_doc, diags=diags
+    )
     _assign_screens(screen_list, nodes, root)
 
     try:
