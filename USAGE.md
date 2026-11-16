@@ -89,8 +89,10 @@ uv run --project pyproject psd2ui <command> --help
 
 | 目录 | 放什么 | 例子 |
 | --- | --- | --- |
-| `art/screens/` | 界面文档：一屏一份，字段包含 `#screen` 标记或整画布单界面 | `art/screens/ugui-demo.psd` → `artifacts/ugui-demo/`、`fguiproject/` |
-| `art/library/` | 组件库 kit：只放声明 `#lib` 的 PSD/PSB，`psd2ui library` 的默认扫描目录 | `art/library/Shared.psb` → `art/library/index.json` |
+| `art/screens/` | 界面文档：一屏一份，包名 = 文件名 | `art/screens/ugui-demo.psd` → `artifacts/ugui-demo/`、`fguiproject/` |
+| `art/library/` | 组件库：`<包名>/` 目录或 `<包名>.psd`，`psd2ui library` 的默认扫描目录 | `art/library/Shared.psb` → `art/library/index.json` |
+
+**这类目录下面是整个包模型的唯一来源**：`art/screens/**/<名>.psd` 是界面包 `<名>`，`art/library/<名>/` 下的所有 PSD/PSB 合起来是一个库包 `<名>`，`art/library/<名>.psd` 是库包 `<名>`。其它位置报 `PACKAGE_PATH` 错误；图层里写 `#screen`/`#lib`/`#comp` 不再声明任何东西（见 `docs/psd-spec.md` §2.2）。
 
 移动或改名 PSD 会改 `docKey`，也就改了产物目录名与每一层的身份（见 `docs/psd-spec.md` 第 4 节）；两者不能靠 `git mv` 单独完成，必须重跑 `build`。
 
@@ -111,7 +113,7 @@ uv run --project pyproject psd2ui build fgui --src art/screens/bag.psd          
 
 | 端 | 位置 |
 | --- | --- |
-| FairyGUI | `fguiproject/`（工程文件 `game.fairy`；`#screen` 包在 `assets/<包>/Screen.xml`，其余组件在 `assets/<包>/components/`，图片在 `assets/<包>/images/`） |
+| FairyGUI | `fguiproject/`（工程文件 `game.fairy`；界面包在 `assets/<包>/Screen.xml`，其余组件在 `assets/<包>/components/`，图片在 `assets/<包>/images/`） |
 
 ### 参数
 
@@ -259,9 +261,9 @@ uv run --project pyproject psd2ui clean \
 
 一个界面要复用另一份 PSD 里的组件时，两份文档之间只有两件东西能对得上：**链接的文件**与**逐字节相同的副本**。组件库为这两条路准备索引与归属。
 
-**声明。** kit PSD 用 `#lib` 组声明库包；`#lib` 的直接子节点（组或智能对象）就是一个组件，组件 id = 图层名去掉标记后的 base。状态层与 `#slot` 在组件内部声明，判定规则见 [`docs/psd-spec.md`](docs/psd-spec.md) §7.4.1。
+**声明。** kit 的包名由路径给出：`art/library/<包名>/` 目录下的每份 PSD/PSB 都归这个包，`art/library/<包名>.psd` 一份文件一个包。库文档的**顶层组或智能对象各是一个组件**，组件 id = 图层名去掉标记后的 base；顶层只有一个组、且它的直接子层全是组时，那个组是透明容器。状态层与 `#slot` 在组件内部声明，判定规则见 [`docs/psd-spec.md`](docs/psd-spec.md) §7.4.1。
 
-**建索引。** 索引回答两件不打开每份 kit 也能回答的问题：这个组件 id 存在吗、属于哪个包；哪些组件还缺状态层。库目录是约定的位置（给一个只放 kit PSD 的目录，`art/library` 是默认值；不存在就先建目录并把 kit 放进去，也可以直接指向 kit 所在目录——混放的界面 PSD 会被当成没有 `#lib` 组的 kit 报出来）：
+**建索引。** 索引回答两件不打开每份 kit 也能回答的问题：这个组件 id 存在吗、属于哪个包；哪些组件还缺状态层。库目录是约定的位置（给一个只放 kit PSD 的目录，`art/library` 是默认值；不存在就先建目录并把 kit 放进去——放在 `library/` 之外的 PSD 会被报成「不在约定目录下」）：
 
 ```bash
 uv run --project pyproject psd2ui library art/library                      # 扫描目录，写 art/library/index.json
@@ -272,10 +274,10 @@ uv run --project pyproject psd2ui library art/library --project-root . \
 
 | 参数 | 说明 |
 | --- | --- |
-| `dir`（位置） | 扫描目录（默认 `art/library`）；递归找 `.psd`/`.psb`，包来自 `#lib` 组 |
+| `dir`（位置） | 扫描目录（默认 `art/library`）；递归找 `.psd`/`.psb`，包来自路径段（`<包名>/` 或 `<包名>.psd`） |
 | `--out <index.json>` | 索引路径（默认 `<dir>/index.json`） |
 | `--project-root <dir>` | 索引里记录的路径相对谁（默认 cwd）；与 `build --project-root` 用同一个值 |
-| `--check` | 不写文件；目录里有 PSD 没有 `#lib` 组、组件 id 重复（同文件或跨文件）、id 不能当文件名、`#lib` 组没有可导出组件时退出码 1 |
+| `--check` | 不写文件；目录里有 PSD 不在 `library/` 约定下、组件 id 重复（同文件或跨文件）、id 不能当文件名、库文档没有可导出的顶层组或智能对象时退出码 1 |
 | `--screen name=ir.json` | 可重复；从给定的 `uiir.json` 数引用次数 |
 | `--min-references <n>` | 配 `--screen` 用，只报引用至少 n 次的组件（默认 2） |
 
@@ -293,7 +295,7 @@ uv run --project pyproject psd2ui build fgui --src art/screens/shop.psd \
 （`art/screens/shop.psd` 是示例路径，换成实际的界面文档。）
 
 - 界面里**复制**来的组件按 payload 哈希回到 kit 的定义（哈希对不上再按组件 id）；kit 文档被读进同一次运行并作为独立包写出，界面那一侧写的是**跨包引用**（`src`/`pkg`/`fileName`），不是组件的副本。这条需要 `ir` 节点（`--engine ir`，或 `auto` 遇上声明了包的文档）；
-- 同一份 PSD 里的 `#lib` 包**不需要索引**：包身份来自 `#lib` 组，`#screen` 里复制自本文件库组件的组同样按结构指纹写成跨包引用。索引只解决**另一个文件**里的 kit；
+- 同一份 PSD 里的组件**不需要索引**：一个 PSD 就是一个包，屏里复制自本文件库组件的组按结构指纹认成跨包引用。索引只解决**另一个文件**里的 kit；
 - 不带索引时同一组件在每个界面各存一份，包之间互不认账；链接的智能对象走链接路径，不受影响；
 - 哈希与 id 都对不上的组件报 `LIB_UNKNOWN_COMPONENT` 警告，并按图片处理（本身就带标记、或被多处引用的对象不报：它不靠库就已是组件）。
 
@@ -392,11 +394,18 @@ demo 屏实测：3 处差异，全部是 `PingFang SC` 在本机不存在导致�
 
 ### 包怎么划
 
-包由图层名尾部的标记声明，层级不固定：`#screen` 组是界面包，`#lib` 组是组件库包，两者可以出现在任意深度、任意数量，也可以混在同一份 PSD 里；上层组只当工作层级。界面包在包根生成 `Screen` 组件，库包只有组件与图片。没标记的图层/组是临时层，导出时整棵忽略；声明了包的文档会把漏在外面的图层汇总报成一条 `PACKAGE_CONTENT_IGNORED`（计数＋前几个名字），不再静默（`__` 前缀约定已取消）。
+包只由路径给出，与图层名无关（详见 `docs/psd-spec.md` §2.2）：
 
-嵌套即失效：一个标记组落在另一个标记组内部时（`#screen` 里有 `#lib`、`#lib` 里有 `#screen`，以及更深的多层嵌套），内层标记不生效，那个组按**普通组**导出（名字里的标记照常剥离），内容仍属外层包，只报一条 `PACKAGE_NESTED` 警告。所以包永远是互不包含的兄弟子树。
+| 路径 | 包 |
+| --- | --- |
+| `art/screens/**/<名>.psd` | 界面包 `<名>`（`screens/` 下的子目录不参与命名） |
+| `art/library/<名>/` 下的每份 `.psd`/`.psb` | 库包 `<名>`（一个包的多个文件共享一套 uid） |
+| `art/library/<名>.psd` | 库包 `<名>` |
+| 其它 | 声明不了包：`PACKAGE_PATH` 错误 |
 
-**`build` 也按这条规则出包。** `build` 的 fgui 阶段用 `--engine auto`（默认）：文档只要声明了包，就按标记组各出一个包（`ShopList#screen` / `ShopDetail#screen` / `ShopShared#lib` → 三个包 `ShopList`、`ShopDetail`、`ShopShared`，前两个有 `Screen`，库包没有），包名与 PSD 文件名无关；一份文档声明了多个包，就产出多个包。没有声明包的旧文档仍按一文件一包生成，产物与从前逐字节相同。
+一个 PSD 就是一个包，一张画布就是那个包的全部内容：界面包在包根生成 `Screen` 组件，库包只有组件与图片。图层名里的 `#screen`/`#lib` 不再声明包，`#comp` 已取消（三个 token 仍会被剥掉，但不再决定任何东西；写了会报 `UNKNOWN_MARKER` 以外无其它效果）。
+
+**`build` 也按这条规则出包。** `build` 的 fgui 阶段用 `--engine auto`（默认）：路径承诺了包的文档（`screens/` 或 `library/` 下）由语义层生成，一个文档一个包；不在约定下的旧文档仍按一文件一包走 legacy 引擎，产物与从前逐字节相同。
 
 ### 检查输入 PSD（不写任何文件）
 
@@ -411,7 +420,7 @@ uv run --project pyproject psd2ui uiir art/screens/ugui-demo.psd --check \
     --project ui_project.json --project-root .
 ```
 
-诊断码分两级：**错误码**（如 `LAYER_ID_MISSING`、`PACKAGE_MARKER_NOT_GROUP`、`LINK_MISSING`、`EFFECT_UNSUPPORTED`）阻断构建；**警告码**（如 `FONT_FALLBACK`、`RENDER_FALLBACK`、`UNKNOWN_MARKER`）不阻断但必须全部可见。完整闭集见 `psd-spec.md` 第 7 节。
+诊断码分两级：**错误码**（如 `LAYER_ID_MISSING`、`PACKAGE_PATH`、`LINK_MISSING`、`EFFECT_UNSUPPORTED`）阻断构建；**警告码**（如 `FONT_FALLBACK`、`RENDER_FALLBACK`、`UNKNOWN_MARKER`）不阻断但必须全部可见。完整闭集见 `psd-spec.md` 第 7 节。
 
 ### 构建产物
 
@@ -442,7 +451,7 @@ uv run --project pyproject psd2ui uiir art/screens/ugui-demo.psd --out artifacts
 - `owners`：组件 uid → 拥有它的包；
 - `font_map`：字体替换表。
 
-链接智能对象的目标不再受库根限制；组件库包由 PSD 里的 `#lib` 组声明。文件存在但畸形时构建直接报错，不静默回退默认。
+链接智能对象的目标不再受库根限制；组件库包由目标 PSD 的**路径**声明（`library/<名>/` 或 `library/<名>.psd`）。文件存在但畸形时构建直接报错，不静默回退默认。
 
 ### 库索引与布局检查
 
@@ -508,7 +517,7 @@ uv run --project pyproject python pyproject/scripts/check_golden.py artifacts/ug
 # （短码贴名字写，不加分隔符；九宫格不再是短码，改为构建期自动检测；需 node）
 node pyproject/scripts/check_marker_panel.mjs
 
-# 组件库自检：库不一致时退出码 1（无 #lib 组、组件 id 重复、id 不能当文件名、#lib 组没有可导出组件）
+# 组件库自检：库不一致时退出码 1（不在 library/ 约定下、组件 id 重复、id 不能当文件名、没有可导出的顶层组或智能对象）
 uv run --project pyproject psd2ui library art/library --check
 
 # 结构检查（库模式一套码表，见 docs/psd-spec.md §7.4）

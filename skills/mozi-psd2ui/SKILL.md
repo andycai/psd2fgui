@@ -1,6 +1,6 @@
 ---
 name: mozi-psd2ui
-description: 用 psd2ui 把 PSD 设计稿转成 FairyGUI 工程，检查输入 PSD 是否符合规范，排查转换失败、产物确定性与验收项。用户提到 psd2ui、psd2fgui、PSD 转 FairyGUI、uiir、图层标记（#btn/@down/#screen）、构建失败时使用。
+description: 用 psd2ui 把 PSD 设计稿转成 FairyGUI 工程，检查输入 PSD 是否符合规范，排查转换失败、产物确定性与验收项。用户提到 psd2ui、psd2fgui、PSD 转 FairyGUI、uiir、图层标记（#btn/@down/#slot）、构建失败时使用。
 disable-model-invocation: true
 ---
 
@@ -44,7 +44,7 @@ uv run --project pyproject python scripts/check_psd_structure.py art/screens/<na
 
 判据分两步，别把两者混成一个退出码：
 
-- `uiir --check` 退出码 0 = 没有阻断性诊断。错误码（`LAYER_ID_MISSING`、`PACKAGE_MARKER_NOT_GROUP`、`LINK_MISSING`、`EFFECT_UNSUPPORTED` …）阻断构建；警告码（`RENDER_FALLBACK`、`UNKNOWN_MARKER` …）不阻断但必须逐条转述给用户，不许静默略过。码表闭集见 `docs/psd-spec.md` §7。
+- `uiir --check` 退出码 0 = 没有阻断性诊断。错误码（`LAYER_ID_MISSING`、`PACKAGE_PATH`、`LINK_MISSING`、`EFFECT_UNSUPPORTED` …）阻断构建；警告码（`RENDER_FALLBACK`、`UNKNOWN_MARKER` …）不阻断但必须逐条转述给用户，不许静默略过。码表闭集见 `docs/psd-spec.md` §7。
 - `check_psd_structure.py` 退出码：0 通过、1 有错误（`--strict` 下警告也算）、2 用法错误或目录内没有 PSD。
 - `uiir --check` 报出的 `LAYOUT_*`（§2.7 包布局）默认**只报不阻**，退出码仍是 0；要它失败加 `--strict-structure`。所以「退出码 0」不等于「布局合规」。`--check` 不写任何文件；要 `spec.json` 或 `uiir.json` 才给 `--out`。
 

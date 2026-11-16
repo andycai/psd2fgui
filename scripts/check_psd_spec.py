@@ -268,9 +268,8 @@ class Report:
         """The actionable list: one entry per action, not per code or per layer.
 
         Two code tables describe the same defect (the pipeline's
-        ``PACKAGE_NAME_EMPTY`` and the layout checker's
-        ``LAYOUT_PACKAGE_NAME_EMPTY``), so grouping by code would hand a reader
-        the same instruction twice.  The action is the grouping key; the codes
+        ``PACKAGE_PATH`` and the layout checker's ``LAYOUT_NO_PACKAGE``), so
+        grouping by code would hand a reader the same instruction twice.  The action is the grouping key; the codes
         that raised it are carried along instead.
         """
         groups: dict[str, list[Finding]] = {}
