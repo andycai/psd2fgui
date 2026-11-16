@@ -188,6 +188,18 @@
       "states": [],
       "uid": "so:8a7c1524-6c00-1943-82f3-28f69280ed0b"
     },
+    "卡片": {
+      "content_hash": "d6148d4ff4a14c38e07fbf7f8adf9f00016d4e0a7f8acd03827da2faee1d5f2a",
+      "file": "art/library/uiir-demo/uiir-demo.psd",
+      "package": "uiir-demo",
+      "shape_hash": "71915a1c113d200889ace288dbd133e3081f00185cf58072d98918378fe8af39",
+      "size": [
+        240,
+        140
+      ],
+      "slots": [],
+      "states": []
+    },
     "危险按钮": {
       "content_hash": "8201362acb613d5a96e0a32310cee43f5594fcca73675fbeddaef92f9d3f4469",
       "file": "art/library/UICommon.psd",
@@ -206,6 +218,24 @@
         "down",
         "selected",
         "disabled"
+      ]
+    },
+    "图标按钮": {
+      "content_hash": "964c815d818567bfa77590ede6a1db9d9ae7b15e61f9a1f43377dce0487b28da",
+      "file": "art/library/uiir-demo/uiir-demo.psd",
+      "package": "uiir-demo",
+      "shape_hash": "26b6f14f4bdbc0f6b4d8dff738aa83c00604f23a61aafb5413b698411837ccea",
+      "size": [
+        180,
+        56
+      ],
+      "slots": [
+        "icon",
+        "title"
+      ],
+      "states": [
+        "up",
+        "down"
       ]
     }
   },

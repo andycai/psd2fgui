@@ -208,7 +208,7 @@ def test_two_item_templates_are_reported_and_the_list_stays_a_component(tmp_path
 def test_every_picture_a_list_row_names_is_packed_into_its_package(tmp_path):
     """A row's icon is a `ui://` URL on the `<item>`, not a `src` on a display object.
 
-    Measured before the fix on art/screens/uiir_fgui_demo.psd: `defaultItem` resolved, so
+    Measured before the fix on art/screens/Main.psd: `defaultItem` resolved, so
     the product looked assembled, while neither row's picture was in
     `package.xml` -- every row drew nothing.
     """

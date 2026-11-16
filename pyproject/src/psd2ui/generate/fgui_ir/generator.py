@@ -1098,7 +1098,8 @@ def _package_resources(specs: Sequence[package.ComponentSpec], package_id: str) 
     Read from the display objects that are about to be written, not from the IR's
     node table: a node the element table refuses is in that table and not in the
     output, and a picture only a button's icon URL names is in the output and in
-    no node record.  Measured on art/screens/uiir_fgui_demo.psd: the Common package
+    no node record.  Measured on the whole-canvas demo document (now
+    art/screens/Main.psd): the Common package
     shipped five pictures, two of which nothing drew.
     """
     used: set[str] = set()

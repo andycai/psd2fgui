@@ -194,7 +194,7 @@ def test_a_cross_package_instance_is_resolved_through_its_package(tmp_path, monk
 # component instance, and a *different* id for a smart object's placement
 # (`834urxc7`), whose definition is still `u6x3ml1e`.
 #
-# Measured on art/screens/uiir_fgui_demo.psd: this item failed all twelve
+# Measured on art/screens/Main.psd: this item failed all twelve
 # component children with "(no component record)" while every one of those files
 # existed and `ofgui validate` reported the project VALID.  The earlier fixtures
 # put the editor id in `node`, so the table and the lookup agreed and the check

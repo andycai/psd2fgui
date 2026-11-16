@@ -270,24 +270,25 @@ def test_a_middle_that_cannot_stretch_either_way_is_refused():
 
 # --- measured against the other sample document ------------------------------
 #
-# These two plates live in ``uiir_fgui_demo.psd``, not in the ``ugui-demo`` tree
-# the fixtures above read, so they are read from the document directly.
+# These two plates live in ``Main.psd`` / ``Popup.psd``, not in the ``ugui-demo``
+# tree the fixtures above read, so they are read from the documents directly.
 
 
-def _plate(name: str):
+def _plate(plate: str):
     import numpy as np
     from psd_tools import PSDImage
 
     from psd2ui.assets import export
 
-    psd = PSDImage.open(REPO_ROOT / "art" / "screens" / "uiir_fgui_demo.psd")
-    for layer in psd.descendants():
-        if layer.name == name:
-            image = layer.topil()
-            if image is None:
-                raise ValueError(f"{name} has no raster")
-            return np.asarray(image.convert("RGBA"))
-    raise KeyError(name)
+    for name in ("Main.psd", "Popup.psd"):
+        psd = PSDImage.open(REPO_ROOT / "art" / "screens" / name)
+        for layer in psd.descendants():
+            if layer.name == plate:
+                image = layer.topil()
+                if image is None:
+                    raise ValueError(f"{plate} has no raster")
+                return np.asarray(image.convert("RGBA"))
+    raise KeyError(plate)
 
 
 def test_the_sample_plate_with_solid_bands_is_a_slice():

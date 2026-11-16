@@ -174,10 +174,10 @@ def test_an_unknown_component_is_reported_as_a_gap_not_a_failure():
 def test_an_object_that_is_a_component_on_its_own_is_not_a_library_gap():
     """A shared uid asks for a component; the index was never the reason.
 
-    Measured on ``art/screens/uiir_fgui_demo.psd``: its embedded card object is
-    placed twice, so the product keeps it as one component with two references.
-    Reporting it as "treated as a picture" described the opposite of what
-    happened.
+    Measured on ``art/screens/Main.psd`` (once the whole-canvas demo): its
+    embedded card object is placed twice, so the product keeps it as one
+    component with two references. Reporting it as "treated as a picture"
+    described the opposite of what happened.
     """
     diags = diagnostics.Diagnostics()
     documents = [

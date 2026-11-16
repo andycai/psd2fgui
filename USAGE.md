@@ -299,10 +299,10 @@ uv run --project pyproject psd2ui build fgui --src art/screens/shop.psd \
 - 不带索引时同一组件在每个界面各存一份，包之间互不认账；链接的智能对象走链接路径，不受影响；
 - 哈希与 id 都对不上的组件报 `LIB_UNKNOWN_COMPONENT` 警告，并按图片处理（本身就带标记、或被多处引用的对象不报：它不靠库就已是组件）。
 
-仓库里的两个例子：`art/library/UICommon.psd` 的包是 `UICommon`（路径给的），`UICommon #lib` 是透明容器，组件是它里面的 `危险按钮`；`art/screens/ugui-kit-demo.psd` 的七个控件全部来自 `art/library/ugui-kit/`，其中 `BlueBt` 在屏里放了两次（一次原名、一次 `BlueBt 副本`），两次都认成同一个组件的实例。后者的规范命令带索引：
+仓库里的例子：`art/library/UICommon.psd` 的包是 `UICommon`（路径给的），`UICommon #lib` 是透明容器，组件是它里面的 `危险按钮`；`art/screens/ugui-kit-demo.psd` 的七个控件全部来自 `art/library/ugui-kit/`，其中 `BlueBt` 在屏里放了两次（一次原名、一次 `BlueBt 副本`），两次都认成同一个组件的实例；`art/screens/Main.psd` 屏里的 `图标按钮引用` 是 `art/library/uiir-demo/` 里 `图标按钮` 的实例，文字被覆盖成「复制」，走的是「内容一致 + 文字覆盖」那一层。这些命令都带索引：
 
 ```bash
-uv run --project pyproject psd2ui build fgui --src art/screens/uiir_fgui_demo.psd \
+uv run --project pyproject psd2ui build fgui --src art/screens/Main.psd \
     --library-index art/library/index.json
 ```
 
@@ -322,7 +322,7 @@ uv run --project pyproject python pyproject/scripts/export_components.py \
 `build` 只服务一份文档（它的验收报告回答「这一个界面对不对」）。生产上要的是很多份文档共用一个工程，`batch` 加的就是这层编排。
 
 ```bash
-uv run --project pyproject psd2ui batch art/screens/ugui-demo.psd art/screens/uiir_fgui_demo.psd --out artifacts/batch
+uv run --project pyproject psd2ui batch art/screens/Main.psd art/screens/Popup.psd --out artifacts/batch
 uv run --project pyproject psd2ui batch art/screens/a.psd art/screens/b.psd --out artifacts/batch \
     --fgui-engine ir --dry-run
 ```
