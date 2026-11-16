@@ -459,9 +459,17 @@ def library_copies(
     """
     if not components.members:
         return {}
+    # A node that is itself a definition of this document is a component, not a
+    # copy of one: a kit holding two byte-identical buttons means two components
+    # (the artist may be about to make them differ), and reading the second as an
+    # instance of the first would silently delete one from the product.
+    definitions = {member.uid for member in components.members}
+    own = {uid for uid in document.uids.values() if uid in definitions}
     found: dict[str, GroupCopy] = {}
     for node in document.nodes.values():
         if node.kind not in _GROUP_KINDS or node.layer is None:
+            continue
+        if node.uid in own:
             continue
         with contextlib.suppress(Exception):
             match = _match_copy(node, components, diags)

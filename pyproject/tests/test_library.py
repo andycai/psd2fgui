@@ -84,11 +84,19 @@ def test_a_pixel_layer_never_becomes_a_component_id():
 
 def test_the_rule_is_the_same_one_the_exporter_states():
     """Both sides read document_root, so "component" cannot mean two things."""
-    root, _ = library.document_root([_group("Root", [])])
+    root, inside = library.document_root(
+        [_group("Common", [_group("A", []), _group("B", [])])]
+    )
     assert root is not None
-    assert root.name == "Root"
+    assert root.name == "Common"
+    assert [child.name for child in inside] == ["A", "B"]
     flat, _ = library.document_root([Fake("a"), Fake("b")])
     assert flat is None
+    # An empty group is a component with nothing in it, not a container with no
+    # components: `all()` is vacuously true for it, and reporting "this kit
+    # exports nothing" would hide which group is at fault.
+    alone, _ = library.document_root([_group("Root", [])])
+    assert alone is None
 
 
 # --- what a component records ------------------------------------------------

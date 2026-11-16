@@ -134,17 +134,34 @@ def check_names(
 
     Called on the screens, not on the package dict: the dict is keyed by name,
     so a collision would already have been silently merged by then.
+
+    A library package legitimately arrives several times -- one kit may span
+    several files under ``library/<name>/`` and keep one package (§2.2.3), and
+    the ids are what must stay unique there.  So the count is per kind, and the
+    only cross-kind rule is that a library must not take an interface's name.
     """
-    counts: dict[str, int] = {}
+    owners: dict[str, set[str]] = {}
     for screen in screen_list:
-        counts[screen.package] = counts.get(screen.package, 0) + 1
-    for name in sorted(counts):
-        if counts[name] > 1:
+        owners.setdefault(screen.package, set()).add(screen.kind)
+    screens_: dict[str, int] = {}
+    for screen in screen_list:
+        if screen.kind == SCREEN_PACKAGE:
+            screens_[screen.package] = screens_.get(screen.package, 0) + 1
+    for name in sorted(owners):
+        kinds = owners[name]
+        if len(kinds) > 1:
+            diags.error(
+                "SCREEN_NAME_CONFLICT",
+                f"包名 {name} 同时被界面包与库包使用，无法唯一确定包；请给其中一个改名",
+                name,
+                packages=len(kinds),
+            )
+        elif screens_.get(name, 0) > 1:
             diags.error(
                 "SCREEN_NAME_CONFLICT",
                 f"包名 {name} 重复，无法唯一确定包；请给包根改名",
                 name,
-                packages=counts[name],
+                packages=screens_[name],
             )
 
 

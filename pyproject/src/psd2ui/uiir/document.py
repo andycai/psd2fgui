@@ -12,6 +12,7 @@ layer objects so pixels and text stay reachable for later stages.
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Mapping, Iterable, Sequence, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -320,10 +321,16 @@ def read_document(
     used: set[str] = set()
 
     # The path says what the document is and which package it belongs to (§1);
-    # everything below reads that one answer instead of re-deriving it.  The
-    # source path is asked, not the doc key: a file outside the project root has
-    # no relative path, and its directories still say what it is.
-    role = roles.role_of(path)
+    # everything below reads that one answer instead of re-deriving it.  Only the
+    # part inside the project counts, so a project checked out under a directory
+    # called ``library`` or ``screens`` cannot adopt documents it never placed.
+    # A document outside the root keeps its absolute path: ``--project-root``
+    # says where paths are recorded, not where the art lives, and the convention
+    # still has to name a package for a PSD opened from elsewhere.
+    relative = path.resolve()
+    with contextlib.suppress(ValueError):
+        relative = relative.relative_to(project_root.resolve())
+    role = roles.role_of(relative)
     library_document = role is not None and role.kind == roles.LIBRARY
     # A kit's layers are identified by its *package*, not by its file: splitting
     # one kit into a "performance" file and a "hero" file for Photoshop's sake

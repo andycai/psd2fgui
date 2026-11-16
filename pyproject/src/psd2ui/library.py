@@ -225,7 +225,10 @@ def container_children(
     if len(groups) != 1:
         return None
     inside = list(children(groups[0]))
-    if all(is_group(child) for child in inside):
+    # An empty group is not a container: `all()` is vacuously true for it, and a
+    # container with no components would report "this kit exports nothing"
+    # instead of naming the empty component it actually holds.
+    if inside and all(is_group(child) for child in inside):
         return inside
     return None
 

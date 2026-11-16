@@ -18,6 +18,7 @@ one edge between them, and one reference instead of a duplicate.
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from PIL import Image
@@ -319,3 +320,89 @@ def test_an_identical_copy_needs_no_override(tmp_path):
     assert reference["overrides"] == {}
     # The kit's own caption is drawn, so this slot is not overridden here.
     assert reference["unfilled_slots"] == ["title"]
+
+
+# --- the same match, one layer further out -----------------------------------
+#
+# The three cases above are built from real PSDs, which psd-tools can only fill
+# with pixels: it has no way to write a caption.  So the "only the wording
+# changed" case is pinned here instead, on the matching function itself -- the
+# branch that turns a shape hit into a reference is the same one either way, and
+# without this test it could be deleted with every other test still green.
+
+
+class _Leaf:
+    """A layer with pixels, and a caption record when it is a text layer."""
+
+    def __init__(self, name: str, *, ink: bytes = b"\x01", text: str | None = None) -> None:
+        self.name = name
+        self.kind = "type" if text is not None else "pixel"
+        self.bbox = (0, 0, 8, 4)
+        self.visible = True
+        self._ink = ink
+        self.text = {"text": text, "font": "PingFang SC"} if text is not None else None
+
+    def topil(self) -> Image.Image:
+        return Image.frombytes("L", (1, 1), self._ink)
+
+    def is_group(self) -> bool:
+        return False
+
+
+class _Holder:
+    """A group of leaves, enough for the fingerprints to read."""
+
+    def __init__(self, name: str, children: list[_Leaf]) -> None:
+        self.name = name
+        self.kind = "group"
+        self.bbox = (0, 0, 8, 4)
+        self.visible = True
+        self._children = children
+
+    def __iter__(self):
+        return iter(self._children)
+
+    def is_group(self) -> bool:
+        return True
+
+
+def _button(caption: str, *, ink: bytes = b"\x01") -> _Holder:
+    return _Holder(
+        "btn_ok",
+        [
+            _Leaf("bg", ink=b"\x09"),
+            _Leaf("title #slot=title", ink=ink, text=caption),
+        ],
+    )
+
+
+def test_a_retyped_caption_is_the_component_with_an_override():
+    """A copy whose only edit is wording travels as an override, not as local art.
+
+    This is the middle of the three kinds: the content digest says "different",
+    the shape says "the same", and the diff says "the difference is a caption".
+    """
+    kit = _button("OK")
+    copy = _button("确认", ink=b"\x02")
+    entry = build.GroupComponent(
+        package="UICommon",
+        uid="UICommon:layer:1",
+        component_id="btn_ok",
+        states=(),
+        slots=("title",),
+        layer=kit,
+    )
+    components = build.GroupComponents(
+        members=(entry,),
+        by_fingerprint={library.group_fingerprint(kit): entry},
+        by_shape={library.group_shape(kit): (entry,)},
+    )
+    node = SimpleNamespace(uid="Shop:layer:9", name="btn_ok", kind="group", layer=copy)
+    document = SimpleNamespace(nodes={node.uid: node}, uids={})
+    diags = build.diagnostics.Diagnostics()
+
+    found = build.library_copies(document, components, diags)
+
+    assert [item.code for item in diags] == []
+    assert found[node.uid].kind == library.COPY_TEXT
+    assert found[node.uid].overrides == {"title": "确认"}

@@ -121,6 +121,29 @@ def test_duplicate_package_names_are_reported() -> None:
     assert [item.code for item in diags] == ["SCREEN_NAME_CONFLICT"]
 
 
+def test_one_kit_in_two_files_is_still_one_package() -> None:
+    # §2.2.3: a kit may span several files under `library/<name>/`; every one of
+    # them names the same package, and the ids -- not the names -- are what has
+    # to stay unique.
+    diags = diagnostics.Diagnostics()
+    split = [
+        screens.Screen("Common", "Common", "a", "Common:layer:1", (0, 0, 1, 1), kind="library"),
+        screens.Screen("Common", "Common", "b", "Common:layer:2", (0, 0, 1, 1), kind="library"),
+    ]
+    screens.check_names(split, diags)
+    assert [item.code for item in diags] == []
+
+
+def test_a_library_may_not_take_an_interface_name() -> None:
+    diags = diagnostics.Diagnostics()
+    both = [
+        screens.Screen("Shop", "Shop", "a", "a:canvas", (0, 0, 1, 1)),
+        screens.Screen("Shop", "Shop", "b", "b:canvas", (0, 0, 1, 1), kind="library"),
+    ]
+    screens.check_names(both, diags)
+    assert [item.code for item in diags] == ["SCREEN_NAME_CONFLICT"]
+
+
 def test_a_screen_package_cannot_be_depended_on() -> None:
     assert screens.allowed_edge(screens.LIBRARY_PACKAGE, screens.SCREEN_PACKAGE) is False
     assert screens.allowed_edge(screens.SCREEN_PACKAGE, screens.SCREEN_PACKAGE) is False

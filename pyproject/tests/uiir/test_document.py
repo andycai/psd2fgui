@@ -47,6 +47,19 @@ def test_every_visible_layer_of_the_demo_is_walked(demo_psd: Path) -> None:
     assert visible <= walked
 
 
+def test_a_directory_above_the_project_does_not_name_a_package(tmp_path: Path) -> None:
+    # The convention is spelled from the project root (§2.7).  Scanning the whole
+    # absolute path would let an ancestor that happens to be called `library` or
+    # `screens` -- a CI checkout, a home directory -- adopt an unplaced document.
+    project = tmp_path / "library" / "project"
+    source = make_psd(project / "art" / "unsorted" / "Stray.psd", layers=["bg"])
+
+    document, diags = walk(source, project)
+
+    assert [scope.name for scope in document.screens] == []
+    assert "PACKAGE_PATH" in codes(diags)
+
+
 def test_a_layer_uid_is_derived_from_its_id_not_its_name(demo_psd: Path) -> None:
     from psd2ui.uiir import document as document_module
 
