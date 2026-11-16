@@ -1117,8 +1117,7 @@ def smart_object_is_component(
 
     Three things ask for reuse, and each is a promise a picture would break:
 
-    * a marker -- ``#comp`` or a role code; the artist asked for a control or a
-      reusable component;
+    * a role marker -- the artist asked for a control;
     * a uid several layers share -- one definition, many instances, and slicing
       it as N pictures would silently turn one edited artwork into N copies;
     * a component id the library index knows -- the library owns the definition,
@@ -1131,7 +1130,7 @@ def smart_object_is_component(
     """
     if node.smart is None:
         return False
-    if node.markers.has("comp") or any(node.markers.has(code) for code in ROLE_MARKERS):
+    if any(node.markers.has(code) for code in ROLE_MARKERS):
         return True
     if instances.get(node.smart.uid, 0) > 1:
         return True
@@ -1528,7 +1527,7 @@ def ir_payload(
 
     # Parent links are attached in a second pass so document order cannot decide
     # whether a parent exists yet.  A group is an element; only screen roots and
-    # "#comp" groups are components, so a child must not silently create one.
+    # library components are components, so a child must not silently create one.
     children_of: dict[str, list[str]] = {}
     for document in [*documents[:1], *library_documents]:
         for node in document.nodes.values():
@@ -1616,8 +1615,6 @@ def _element_kind(node: Any, document: Any) -> tuple[str, dict[str, Any]]:
         # what a layer *is* in the editor's vocabulary (btn, list, ...) and
         # "item" is a relationship to one owner.
         return ("component", {"component": True, "list_item": True})
-    if node.markers.has("comp"):
-        return ("component", {"component": True})
     if node.kind in _GROUP_KINDS:
         return ("group", {})
     return ("image", {})

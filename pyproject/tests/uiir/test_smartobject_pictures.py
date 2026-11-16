@@ -141,7 +141,9 @@ def test_a_shared_uid_or_a_marker_is_what_asks_for_reuse():
     assert build.smart_object_is_component(
         _node("button #btn"), instances=alone, known_component_ids=()
     )
-    assert build.smart_object_is_component(
+    # `#comp` is not a marker any more: a lone unmarked object that only carries
+    # it is still a picture, which is what "one file, one component" replaced.
+    assert not build.smart_object_is_component(
         _node("button #comp"), instances=alone, known_component_ids=()
     )
     # A uid several layers share is reuse even without a marker.

@@ -193,12 +193,28 @@ def test_a_glued_state_and_a_glued_marker_strip_together() -> None:
     assert parsed.markers == {"btn": ""}
 
 
-@pytest.mark.parametrize("name", ["图标#btn", "红色块#comp", "底#keep"])
+@pytest.mark.parametrize("name", ["图标#btn", "红色块#list", "底#keep"])
 def test_a_glued_letter_code_is_a_marker(name: str) -> None:
     """No code is numeric, so nothing has to be told apart from an ordinal."""
     parsed = markers.parse(name)
     assert parsed.markers != {}
-    assert parsed.unknown == []
+
+
+def test_the_retired_comp_code_is_kept_visible_and_reported() -> None:
+    """`#comp` is not in the vocabulary; what it decided is decided elsewhere.
+
+    A group is a component because of where it sits (a library document's
+    top-level group), and reuse is recognised by content, so the token has no
+    meaning left.  It stays in the base name rather than being stripped -- hiding
+    a token the reader no longer understands is how a name and its file drift
+    apart -- and it is reported, because the product really does change: the
+    group it marked used to be a component and is now an ordinary group.
+    """
+    parsed = markers.parse("card #comp")
+
+    assert parsed.markers == {}
+    assert parsed.base == "card #comp"
+    assert parsed.unknown == ["#comp"]
 
 
 @pytest.mark.parametrize("name", ["图标#grid", "红色块#9", "等级#9", "面板 #9"])

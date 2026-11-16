@@ -145,11 +145,26 @@ def test_a_component_marked_with_a_role_is_indexed_under_its_bare_name():
     names its file, so the reference could never find its entry and
     `unfilled_slots` stayed empty for every screen.
     """
-    group = _group("card #comp", [Fake("@up")])
+    group = _group("card #btn", [Fake("@up")])
 
     entries, _ = library.components_of([_group("Kit", [group])], package="Common", file="Kit.psd")
 
     assert [entry.id for entry in entries] == ["card"]
+
+
+def test_a_retired_marker_stays_in_the_name():
+    """`#comp` is gone from the vocabulary; a name carrying it is just a name.
+
+    It used to mean "this group is a component", which the container and path
+    rules answer now.  Keeping it out of the id would be the old behaviour
+    without the old meaning, so the token stays where it was typed and the
+    reader reports it as unrecognised.
+    """
+    group = _group("card #comp", [Fake("@up")])
+
+    entries, _ = library.components_of([_group("Kit", [group])], package="Common", file="Kit.psd")
+
+    assert [entry.id for entry in entries] == ["card #comp"]
 
 
 def test_a_component_without_area_is_reported_not_indexed():

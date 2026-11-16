@@ -21,7 +21,7 @@ state  := "@" ( "up"|"down"|"over"|"selected"|"disabled" )
 page   := "@page:" 1*(ALPHA_DIGIT / "_")
 ext    := name state                    ; 扩展：状态可紧贴名字（bg@down，§7.4 的写法）
 ext    := name page                     ; 扩展：页名同样可紧贴（bg@page:pressed）
-ext    := name marker                   ; 扩展：标记同样可紧贴（CopyEntry#screen）
+ext    := name marker                   ; 扩展：标记同样可紧贴（按钮#btn）
 unknown := "#" 2*(ALPHA) [ "=" value ]  ; 疑似拼错的标记；纯数字/纯十六进制不算
 ```
 
@@ -43,10 +43,13 @@ SCHEMA = "psd2ui.markers/1"
 
 #: Codes the parser accepts (§4.2 table).  The value says whether the code takes
 #: an ``=`` value; a code that does not take one but carries one is not a marker.
+#: ``#comp`` is not here any more: whether a group is a component is decided by
+#: where it sits (a library document's top-level group), and a screen-local
+#: structure that is meant to be reused belongs in the library.  A name still
+#: carrying it is reported as an unknown marker, which is the advice that helps.
 MARKER_CODES: dict[str, bool] = {
     "screen": False,
     "lib": False,
-    "comp": False,
     "item": False,
     "btn": False,
     "toggle": False,
@@ -84,12 +87,19 @@ TYPE_FAMILY = frozenset(
 
 STATES = frozenset({"up", "down", "over", "selected", "disabled"})
 
-#: Retired codes and what replaced them.  Empty on purpose: ``#grid``/``#9`` were
-#: removed outright once nine-slice detection stopped needing a marker (the
-#: border comes from the pixels now), and a name still carrying one is just a
-#: name -- reporting it would ask the artist to delete a token that no longer
-#: does anything.
-RETIRED_CODES: dict[str, str] = {}
+#: Retired codes and what replaced them.  A code listed here is *reported* when a
+#: name still carries it, because the artist believed it did something.
+#:
+#: ``#grid``/``#9`` are not here on purpose: they were removed once nine-slice
+#: detection stopped needing a marker (the border comes from the pixels now), so
+#: a name still carrying one is correct as it stands and reporting it would ask
+#: the artist to delete a token whose removal changes nothing.
+#:
+#: ``#comp`` is here with no replacement, because its removal *does* change the
+#: product: the group it marked was a component and is now an ordinary group, and
+#: a lone smart object carrying it was a component and is now a picture.  What it
+#: decided is decided elsewhere -- by where the document sits and by content.
+RETIRED_CODES: dict[str, str] = {"comp": ""}
 
 _STATE_ORDER = ("up", "over", "down", "selected", "disabled")
 

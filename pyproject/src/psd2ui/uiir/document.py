@@ -185,7 +185,13 @@ def _enabled_effects(layer: Any) -> list[str]:
 
 
 def _is_kept(layer: Any, parsed: markers.Parsed) -> bool:
-    """Whether a layer contributes content, even when it is hidden."""
+    """Whether a layer contributes content, even when it is hidden.
+
+    ``#comp`` used to be one of these conditions; it is no longer a marker, so a
+    name carrying it is just a name and keeps nothing.  The rest stand: a state
+    layer is content the component needs, and ``#keep`` is the one way to say
+    "hidden, but export it" -- menus and dialogs ship closable by default.
+    """
     return bool(
         layer.visible
         or parsed.states
@@ -193,7 +199,6 @@ def _is_kept(layer: Any, parsed: markers.Parsed) -> bool:
         or parsed.has("keep")
         or parsed.has("screen")
         or parsed.has("lib")
-        or parsed.has("comp")
     )
 
 
@@ -217,6 +222,36 @@ def _keep_flags(layers: Iterable[Any], parsed: dict[int, markers.Parsed]) -> dic
     return keep
 
 
+def _report_unknown_markers(
+    name: markers.Parsed, uid: str, diags: diagnostics.Diagnostics
+) -> None:
+    """Report tokens that look like markers but are not, and say why.
+
+    A retired code needs no code to rename it to: ``#comp`` decided whether a
+    layer was a component, and that question is answered by the document's place
+    and by content now, so there is nothing to write instead of it.  What the
+    artist does need to know is that the token is inert.
+    """
+    retired = {
+        token: markers.RETIRED_CODES[token[1:].split("=")[0]]
+        for token in name.unknown
+        if token[1:].split("=")[0] in markers.RETIRED_CODES
+    }
+    renames = [
+        f"{old} → #{new}" if new else f"{old}（已取消）"
+        for old, new in sorted(retired.items())
+    ]
+    diags.warning(
+        "UNKNOWN_MARKER",
+        "无法识别的标记，已按普通名字处理："
+        + "、".join(name.unknown)
+        + ("；已改名：" + "、".join(renames) if renames else ""),
+        uid,
+        tokens=name.unknown,
+        retired=retired,
+    )
+
+
 def read_document(
     psd: Any,
     *,
@@ -230,7 +265,7 @@ def read_document(
     """Walk *psd* into the semantic tree and audit its identity (§8.3).
 
     Hidden layers are visited but only kept when they carry state, ``#keep``,
-    ``#screen`` or ``#comp``, or contain such a layer -- otherwise a state layer
+    ``#screen`` or contain such a layer -- otherwise a state layer
     hidden behind a collapsed group would vanish from the IR.
     """
     doc = identity.doc_key(path, project_root)
@@ -379,26 +414,7 @@ def read_document(
                 )
 
             if name.unknown:
-                retired = {
-                    token: markers.RETIRED_CODES[token[1:].split("=")[0]]
-                    for token in name.unknown
-                    if token[1:].split("=")[0] in markers.RETIRED_CODES
-                }
-                advice = (
-                    "；已改名："
-                    + "、".join(f"{old} → #{new}" for old, new in sorted(retired.items()))
-                    if retired
-                    else ""
-                )
-                diags.warning(
-                    "UNKNOWN_MARKER",
-                    "无法识别的标记，已按普通名字处理："
-                    + "、".join(name.unknown)
-                    + advice,
-                    uid,
-                    tokens=name.unknown,
-                    retired=retired,
-                )
+                _report_unknown_markers(name, uid, diags)
             if name.duplicates:
                 diags.warning(
                     "MARKER_DUPLICATE",

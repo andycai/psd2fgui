@@ -88,8 +88,10 @@ def test_package_descriptions_point_at_the_subdirectories(generated) -> None:
     root = ET.fromstring(
         (generated["project"] / "assets" / "WndRank" / "package.xml").read_text(encoding="utf-8")
     )
+    resources = root.find("resources")
+    assert resources is not None
     paths = [
-        (item.tag, item.get("name"), item.get("path")) for item in root.find("resources")
+        (item.tag, item.get("name"), item.get("path")) for item in resources
     ]
     for tag, name, path in paths:
         if tag == "image":
@@ -161,8 +163,9 @@ def test_a_library_component_places_its_children_relative_to_itself(tmp_path, mo
 
     written = sorted((tmp_path / "fguiproject" / "assets" / "Common" / "components").glob("*.xml"))
     assert written, "the component must be described"
-    item = ET.parse(written[0]).getroot().find("displayList")[0]
-    assert item.get("xy") == "10,10"
+    display = ET.parse(written[0]).getroot().find("displayList")  # noqa: S314 - written here
+    assert display is not None
+    assert display[0].get("xy") == "10,10"
 
 
 def test_a_cross_package_instance_is_written_as_a_reference(tmp_path, monkeypatch):

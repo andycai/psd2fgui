@@ -322,7 +322,6 @@ def _kept(layer: Any) -> bool:
         or parsed.has("keep")
         or parsed.has("screen")
         or parsed.has("lib")
-        or parsed.has("comp")
     )
 
 
