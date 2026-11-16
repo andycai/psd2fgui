@@ -42,3 +42,4 @@
 - [2026-10-27｜缺陷] **PUT 大段替换会吞掉边界行：** 用 `PUT N.=M` 重写多行块时把相邻的 return、调用行、测试夹具一并吃掉，本会话三次红灯皆源于此 -> 多行重写用 write 整文件或锚点更窄的 PUT，落盘后立即重读受影响区域再继续 ｜ 执行者: test
 - [2026-10-30｜缺陷] **同一坑第二次（替换吞行）：** 用脚本 `replace` 重写 `references[key] = {…}` 块时漏掉末尾的 `references[key] = reference`，`references` 整体变空；全量测试的既有用例抓到。复现同类：把「块的最后一个赋值/调用」当锚点，替换文本里显式重写它 ｜ 执行者: test
 - [2026-11-09｜缺陷] **路径批量替换会改坏两类文本：** 全仓 `sed` 换 `psd/demo.psd` 一类路径时，(a) 把 docstring 里的历史叙述（"a check that always read artifacts/demo"）一并改成当前路径，句子变成假话；(b) 只改了断言字面量而没改配对的 setUp 路径，`html/demo` 与 `html/ugui-demo` 对不上。全量 pytest 抓到 (b)，(a) 只有逐文件读 diff 才发现 -> 替换前先 `git grep -n` 把命中分三类（当前路径 / 历史叙述 / 成对字面量），替换后逐条读 `git diff` 再跑全量 ｜ 执行者: test
+- [2026-11-16｜缺陷] **`--in-place` 报告成功却不落盘：** `photocraft-cli run <f> --cmd layer.setProps … --in-place` 三个命令都回 `{"result":null}`，`git status` 却是空的（文件一个字节没变）；同样的命令写 `--out /tmp/x.psd` 就真的改了 -> 改入库的 PSD 一律 `--out` 到临时文件，再用 `cmp`/`git diff --stat` 确认变了再 `mv` 回去；「命令没报错」不等于「文件变了」 ｜ 执行者: check
