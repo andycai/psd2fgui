@@ -563,7 +563,7 @@ def _report_naming(
     else:
         message = (
             f"文档名 {stem!r} 不能作为代码标识符（只接受 ASCII 字母数字/_/-）；"
-            f"FGUI 包名沿用它，代码生成将需要额外映射。{hint}"
+            f"FGUI 包名沿用它，生成的 C# 类名会退回 `Package<hash>`，常量表也跟着不可读。{hint}"
         )
     diags.warning(
         "NAME_NOT_IDENTIFIER",
