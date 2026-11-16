@@ -281,7 +281,7 @@ uv run --project pyproject psd2ui library art/library --project-root . \
 | `--screen name=ir.json` | 可重复；从给定的 `uiir.json` 数引用次数 |
 | `--min-references <n>` | 配 `--screen` 用，只报引用至少 n 次的组件（默认 2） |
 
-索引 schema 是 `psd2ui.library/1`：每个组件记 `package`、`file`、`states`、`slots`、`size`；智能对象另记 `uid` 与 `content_hash`（payload 的 sha256）。组形式的组件没有 payload，也就没有哈希，只能按 id 匹配。
+索引 schema 是 `psd2ui.library/1`：每个组件记 `package`、`file`、`states`、`slots`、`size`、`shape_hash`（结构指纹，不含像素；§2.4.14 的第 2 层靠它）；智能对象另记 `uid` 与 `content_hash`（payload 的 sha256，第 1 层靠它）。组形式的组件没有 payload，所以只有 `shape_hash`，没有 `content_hash`。
 
 退出码：0 干净退出；1 库不一致（上面 `--check` 列的四种）；2 目录里一个 `.psd`/`.psb` 都找不到（用法错误，不是「库是空的」）。
 
@@ -294,12 +294,12 @@ uv run --project pyproject psd2ui build fgui --src art/screens/shop.psd \
 
 （`art/screens/shop.psd` 是示例路径，换成实际的界面文档。）
 
-- 界面里**复制**来的组件按 payload 哈希回到 kit 的定义（哈希对不上再按组件 id）；kit 文档被读进同一次运行并作为独立包写出，界面那一侧写的是**跨包引用**（`src`/`pkg`/`fileName`），不是组件的副本。这条需要 `ir` 节点（`--engine ir`，或 `auto` 遇上声明了包的文档）；
-- 同一份 PSD 里的组件**不需要索引**：一个 PSD 就是一个包，屏里复制自本文件库组件的组按结构指纹认成跨包引用。索引只解决**另一个文件**里的 kit；
+- 界面里**复制**来的组件按内容认回 kit 的定义，分三层：内容一致 → 实例；只有文字不同 → 实例加上文字覆盖；差异里含美术（颜色、图片、尺寸）→ 保留本地组并报 `LIB_COPY_DIVERGED`（判据见 [`docs/psd-spec.md`](docs/psd-spec.md) §2.4.14）。命中之后 kit 文档被读进同一次运行并作为独立包写出，界面那一侧写的是**跨包引用**（`src`/`pkg`/`fileName`），不是组件的副本。这条需要 `ir` 节点（`--engine ir`，或 `auto` 遇上包路径下的文档）；
+- 复用只能**跨文件**：一个 PSD 就是一个包，屏所在的那份文档里没有「本文件的库」，要复用的结构得放进 `art/library/` 下的另一份 kit。索引的作用是告诉构建该读哪几份 kit，并省掉逐个扫描；
 - 不带索引时同一组件在每个界面各存一份，包之间互不认账；链接的智能对象走链接路径，不受影响；
 - 哈希与 id 都对不上的组件报 `LIB_UNKNOWN_COMPONENT` 警告，并按图片处理（本身就带标记、或被多处引用的对象不报：它不靠库就已是组件）。
 
-仓库里的例子就是这两条各一份：`art/screens/uiir_fgui_demo.psd` 的 `Main` 引用同文件的 `Common`，以及 `art/library/UICommon.psd` 的 `UICommon`。它的规范命令带索引：
+仓库里的两个例子：`art/library/UICommon.psd` 的包是 `UICommon`（路径给的），`UICommon #lib` 是透明容器，组件是它里面的 `危险按钮`；`art/screens/ugui-kit-demo.psd` 的七个控件全部来自 `art/library/ugui-kit/`，其中 `BlueBt` 在屏里放了两次（一次原名、一次 `BlueBt 副本`），两次都认成同一个组件的实例。后者的规范命令带索引：
 
 ```bash
 uv run --project pyproject psd2ui build fgui --src art/screens/uiir_fgui_demo.psd \
