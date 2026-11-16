@@ -177,12 +177,15 @@ def test_a_shared_uid_or_a_marker_is_what_asks_for_reuse():
 # six smart objects directly under `CommonButtons#lib`, one instance each, no
 # marker.  Without --library-index the IR reported 0 components and 6 pictures;
 # with it, 6 components.  The same file must not mean two different things
-# depending on whether a caller happened to pass an index: being a direct child
-# of a #lib group is what makes it a component.
+# --- a smart object at the top level of a library document ---------------------
+#
+# A library document's package comes from its path, so its content starts at the
+# top-level layers: a smart object placed there is a component of the package,
+# not a placement, regardless of whether anything indexed it.
 
 
 def _kit_document(*, marked: bool):
-    """A document whose #lib group holds one unmarked smart object.
+    """A library document whose top level holds one smart object.
 
     Built from the real ``UiNode``/``Screen`` shapes rather than from a PSD:
     psd-tools cannot write a smart object, and the rule under test is about
@@ -191,24 +194,7 @@ def _kit_document(*, marked: bool):
     from psd2ui.uiir import document as document_module
     from psd2ui.uiir import identity, screens
 
-    scope_uid = "kit:layer:1"
     child_uid = "kit:layer:2"
-    container = document_module.UiNode(
-        uid=scope_uid,
-        layer_id=1,
-        raw_name="Kit #lib",
-        name="Kit",
-        kind="group",
-        bbox=(0, 0, 200, 100),
-        visible=True,
-        opacity=255,
-        fill_opacity=255,
-        blend_mode="normal",
-        parent=None,
-        children=[child_uid],
-        markers=markers.parse("Kit #lib"),
-        depth=0,
-    )
     child = document_module.UiNode(
         uid=child_uid,
         layer_id=2,
@@ -220,10 +206,10 @@ def _kit_document(*, marked: bool):
         opacity=255,
         fill_opacity=255,
         blend_mode="normal",
-        parent=scope_uid,
+        parent=None,
         children=[],
         markers=markers.parse("Button #btn" if marked else "Button"),
-        depth=1,
+        depth=0,
     )
     child.smart = smartobjects.SmartObjectRef(
         uid="so:kit-button",
@@ -233,23 +219,22 @@ def _kit_document(*, marked: bool):
         content_hash="hash",
     )
     child.screen = "Kit"
-    container.screen = "Kit"
     doc = document_module.Document(
         doc_key="kit",
         path=Path("/nonexistent/kit.psd"),
         source="kit.psd",
         content_hash="h",
         size=(200, 100),
-        nodes={scope_uid: container, child_uid: child},
-        root=[scope_uid],
+        nodes={child_uid: child},
+        root=[child_uid],
         screens=[
             screens.Screen(
                 name="Kit",
                 package="Kit",
                 doc_key="kit",
-                layer_uid=scope_uid,
+                layer_uid=identity.canvas_uid("kit"),
                 bbox=(0, 0, 200, 100),
-                source="lib-marker",
+                source="path",
                 kind=screens.LIBRARY_PACKAGE,
             )
         ],
@@ -257,11 +242,11 @@ def _kit_document(*, marked: bool):
         skipped=[],
         definitions=[],
         links=[child.smart],
-        uids={1: scope_uid, 2: child_uid},
+        uids={2: child_uid},
         fallback=False,
         flatten=(),
     )
-    return doc, container, child
+    return doc, child
 
 
 def _payload_of(doc):
@@ -286,8 +271,8 @@ def _payload_of(doc):
     )
 
 
-def test_a_smart_object_under_a_lib_group_is_a_component_without_any_index():
-    doc, _, _ = _kit_document(marked=False)
+def test_a_smart_object_at_the_top_level_of_a_library_document_is_a_component():
+    doc, _ = _kit_document(marked=False)
 
     payload = _payload_of(doc)
 
@@ -299,9 +284,9 @@ def test_a_smart_object_under_a_lib_group_is_a_component_without_any_index():
     assert payload["references"] == {}
 
 
-def test_a_marked_smart_object_under_a_lib_group_is_the_same_one_component():
-    """The marker must not produce a second description of the same object."""
-    doc, _, _ = _kit_document(marked=True)
+def test_a_marked_smart_object_at_the_top_level_is_the_same_one_component():
+    """A marker must not produce a second description of the same object."""
+    doc, _ = _kit_document(marked=True)
 
     payload = _payload_of(doc)
 
@@ -368,7 +353,7 @@ def _ref_of(document, uid: str):
 def test_a_copy_takes_the_uid_of_the_kit_component_it_matches():
     from psd2ui.uiir import diagnostics
 
-    kit, _, kit_child = _kit_document(marked=True)
+    kit, kit_child = _kit_document(marked=True)
     _ref_of(kit, kit_child.uid).content_hash = "same-bytes"
     shop = _copy_document("same-bytes")
 
@@ -382,7 +367,7 @@ def test_a_copy_takes_the_uid_of_the_kit_component_it_matches():
 def test_a_copy_whose_bytes_match_nothing_keeps_its_own_uid():
     from psd2ui.uiir import diagnostics
 
-    kit, _, kit_child = _kit_document(marked=True)
+    kit, kit_child = _kit_document(marked=True)
     _ref_of(kit, kit_child.uid).content_hash = "kit-bytes"
     shop = _copy_document("different-bytes")
 
@@ -454,7 +439,7 @@ def test_slicing_covers_every_document_the_run_read(tmp_path):
     """One assets block, one picture per pixel node, whichever document it is in."""
     from psd2ui.uiir import assets as asset_slice
 
-    kit, _, _ = _kit_document(marked=True)
+    kit, _ = _kit_document(marked=True)
     shop = _copy_document("same-bytes")
     # Both documents need a node that actually owns pixels; the pictures come
     # from the layer each node keeps, so a stubbed node is enough to count them.

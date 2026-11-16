@@ -36,10 +36,10 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import re
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 
 from psd2ui.ir import serialize
 from psd2ui.uiir import markers, roles
@@ -68,6 +68,8 @@ BUTTON_STATES = ("up", "over", "down", "selected", "disabled")
 #: protocol method bodies here are mutually exclusive.
 Layer = Any
 
+_Item = TypeVar("_Item")
+
 
 @dataclass(frozen=True)
 class ComponentEntry:
@@ -88,6 +90,13 @@ class ComponentEntry:
     #: two documents and the bytes can: measured byte-identical between a kit's
     #: object and its copy.
     content_hash: str = ""
+    #: SHA-256 of the component's *structure* (:func:`group_shape`).  A group copy
+    #: whose artist retyped a caption or changed a colour keeps its structure but
+    #: not its bytes, so the byte hash alone would never lead the build back to
+    #: the kit -- and the difference could not be reported as what it is, a
+    #: caption override or a diverged copy.  Empty for smart-object components,
+    #: which do not need it: their bytes survive the copy.
+    shape_hash: str = ""
 
     @property
     def bridged(self) -> bool:
@@ -108,6 +117,8 @@ class ComponentEntry:
             record["uid"] = self.uid
         if self.content_hash:
             record["content_hash"] = self.content_hash
+        if self.shape_hash:
+            record["shape_hash"] = self.shape_hash
         return record
 
     @property
@@ -158,6 +169,22 @@ class LibraryIndex:
                 table.setdefault(entry.content_hash, entry)
         return table
 
+    def by_shape(self) -> dict[str, list[ComponentEntry]]:
+        """Components keyed by their structure, each key a list of candidates.
+
+        The build reads a kit only when something in the screen points at it, so
+        the index is what answers "this group has the structure of a kit
+        component".  A list per key because two components can share a structure
+        -- the same button in two colours -- and both their files have to be read
+        before the build can say which one a copy is, or that it cannot tell.
+        """
+        table: dict[str, list[ComponentEntry]] = {}
+        for key in sorted(self.components):
+            entry = self.components[key]
+            if entry.shape_hash:
+                table.setdefault(entry.shape_hash, []).append(entry)
+        return table
+
     def by_package(self) -> dict[str, list[str]]:
         grouped: dict[str, list[str]] = {}
         for entry in self.components.values():
@@ -165,12 +192,16 @@ class LibraryIndex:
         return {name: sorted(ids) for name, ids in sorted(grouped.items())}
 
 
-def document_root(layers: Sequence[Layer]) -> tuple[Layer | None, Sequence[Layer]]:
-    """The wrapper group of a kit and the children that are components.
+def container_children(
+    roots: Sequence[_Item],
+    *,
+    is_group: Callable[[_Item], bool],
+    children: Callable[[_Item], Sequence[_Item]],
+) -> list[_Item] | None:
+    """The children of a kit's transparent wrapper group, or None when flat.
 
-    The package a kit file declares comes from its path (``library/<X>.psd`` or
-    anything under ``library/<X>/``), so what is left to decide is which layers
-    are the components.  Two shapes are legal, and the difference is structural:
+    Two shapes are legal for the top level of a kit, and the difference is
+    structural:
 
     * a **container** -- one top-level group whose children are themselves
       groups (``UICommon > Common > buttons``).  The container is transparent;
@@ -186,16 +217,35 @@ def document_root(layers: Sequence[Layer]) -> tuple[Layer | None, Sequence[Layer
     components at all.  A container is therefore recognised by its *children*
     being groups, not by being alone.
 
-    The rule lives here because the exporter and every reader must apply the same
-    one, or "component" means two things.
+    It takes the two accesses the rule needs rather than layers, because the
+    index walks PSD layers while the exporter walks IR nodes: the same rule has
+    to answer for both, or "component" means two things.
     """
+    groups = [root for root in roots if is_group(root)]
+    if len(groups) != 1:
+        return None
+    inside = list(children(groups[0]))
+    if all(is_group(child) for child in inside):
+        return inside
+    return None
+
+
+def document_root(layers: Sequence[Layer]) -> tuple[Layer | None, Sequence[Layer]]:
+    """The wrapper group of a kit and the children that are components.
+
+    The package a kit file declares comes from its path (``library/<X>.psd`` or
+    anything under ``library/<X>/``), so what is left to decide is which layers
+    are the components; :func:`container_children` is that rule.
+    """
+    inside = container_children(
+        layers,
+        is_group=lambda layer: layer.is_group(),
+        children=list,
+    )
+    if inside is None:
+        return None, list(layers)
     groups = [layer for layer in layers if layer.is_group()]
-    if len(groups) == 1:
-        root = groups[0]
-        children = list(root)
-        if all(child.is_group() for child in children):
-            return root, children
-    return None, list(layers)
+    return groups[0], inside
 
 
 def _is_component_candidate(layer: Layer) -> bool:
@@ -293,6 +343,13 @@ def payload_hash(layer: Layer) -> str:
 #: as an identity, and a copy of one is not a thing art does.
 FINGERPRINT_DEPTH = 6
 
+#: A copy whose content is the kit's, byte for byte.
+COPY_IDENTICAL = "identical"
+
+#: A copy whose content differs in captions only, so it stays a reference and the
+#: captions travel as overrides.
+COPY_TEXT = "text"
+
 
 def _opaque_bytes(image: Any) -> bytes:
     """The image's RGBA bytes with the colour under zero alpha flattened.
@@ -309,6 +366,39 @@ def _opaque_bytes(image: Any) -> bytes:
     return values.tobytes()
 
 
+def _rows(layer: Layer, origin=None) -> list[tuple[str, bool, tuple[int, int, int, int], Layer]]:
+    """A group's direct children as comparable rows: name, visibility, box, layer.
+
+    The name has its marker tokens stripped (``底图@up`` is the artist's name plus
+    our marker) and the box is *relative to the group* -- a copy lands anywhere on
+    the canvas, so only the internal layout is identity.  Sorted, so a copy that
+    arrives reordered is still the same component.
+
+    An ``#override=<slot>`` child is left out.  It is an annotation on the
+    *placement*, not part of the component: it says what this instance shows
+    instead of the kit's own artwork.  Measured before this exclusion: adding one
+    changed the copy's fingerprint, the copy stopped being recognised, and the
+    override -- which only a reference can carry -- became unreachable from every
+    direction at once.
+    """
+    base = origin if origin is not None else tuple(layer.bbox)[:2]
+    rows = []
+    for child in layer:
+        parsed = markers.parse(str(getattr(child, "name", "") or ""))
+        if parsed.has("override"):
+            continue
+        left, top = tuple(child.bbox)[:2]
+        rows.append(
+            (
+                parsed.base,
+                bool(child.visible),
+                (left - base[0], top - base[1], child.bbox[2] - left, child.bbox[3] - top),
+                child,
+            )
+        )
+    return sorted(rows, key=lambda item: (item[0], item[2]))
+
+
 def group_fingerprint(layer: Layer, *, depth: int = 0, origin=None) -> str:
     """SHA-256 of what a group *is*, for recognising a copy of it.
 
@@ -319,42 +409,14 @@ def group_fingerprint(layer: Layer, *, depth: int = 0, origin=None) -> str:
     child layer names, their visibility, their boxes and their pixels all arrive
     unchanged.
 
-    So the digest covers the direct children, each contributing its name with the
-    marker tokens stripped (``底图@up`` is the artist's name plus our marker), its
-    visibility, its box *relative to the group* (a copy lands anywhere on the
-    canvas; only the internal layout is identity) and a content digest: a nested
-    group recurses, a leaf contributes its pixels.
-
-    Children are sorted, so a copy that arrives reordered is still the same
-    component.
+    So the digest covers the direct children (:func:`_rows`), and a leaf also
+    contributes its pixels: a nested group recurses.
     """
     from hashlib import sha256
 
-    base = origin if origin is not None else tuple(layer.bbox)[:2]
     digest = sha256()
     digest.update(b"psd2ui.group/1")
-    children = []
-    for child in layer:
-        parsed = markers.parse(str(getattr(child, "name", "") or ""))
-        if parsed.has("override"):
-            # An ``#override=<slot>`` layer is an annotation on the *placement*,
-            # not part of the component: it says what this instance shows instead
-            # of the kit's own artwork.  Measured before this exclusion: adding
-            # one changed the copy's fingerprint, the copy stopped being
-            # recognised, and the override -- which only a reference can carry --
-            # became unreachable from every direction at once.
-            continue
-        name = parsed.base
-        left, top = tuple(child.bbox)[:2]
-        children.append(
-            (
-                name,
-                bool(child.visible),
-                (left - base[0], top - base[1], child.bbox[2] - left, child.bbox[3] - top),
-                child,
-            )
-        )
-    for name, visible, box, child in sorted(children, key=lambda item: (item[0], item[2])):
+    for name, visible, box, child in _rows(layer, origin):
         digest.update(f"{name}|{int(visible)}|{box}".encode())
         if child.is_group():
             if depth + 1 >= FINGERPRINT_DEPTH:
@@ -364,14 +426,142 @@ def group_fingerprint(layer: Layer, *, depth: int = 0, origin=None) -> str:
                     group_fingerprint(child, depth=depth + 1, origin=tuple(child.bbox)[:2]).encode()
                 )
             continue
-        image = None
-        with contextlib.suppress(Exception):
-            image = child.topil()
-        if image is None:
+        leaf = _leaf_digest(child)
+        if leaf is None:
             digest.update(b"no-raster")
             continue
-        digest.update(sha256(_opaque_bytes(image)).digest())
+        digest.update(leaf)
     return digest.hexdigest()
+
+
+def group_shape(layer: Layer, *, depth: int = 0, origin=None) -> str:
+    """SHA-256 of a group's *structure*: what survives an artist rewriting text.
+
+    A designer who duplicates a kit button and types a different caption made the
+    same component with an override, not a new local group.  The pixel digest
+    (:func:`group_fingerprint`) cannot see that, because the words are painted
+    into the layer.  So this digest keeps what such a copy really shares -- names,
+    visibility, boxes, the tree -- and reduces each leaf to its *kind*, with no
+    pixel content at all.
+
+    It therefore never claims two groups are the same component on its own: a
+    shape hit still has to be confirmed by :func:`text_differences`, which says
+    whether the remaining difference is a caption (the copy becomes an instance
+    carrying it) or artwork (the copy stays local).
+    """
+    from hashlib import sha256
+
+    digest = sha256()
+    digest.update(b"psd2ui.group-shape/1")
+    for name, visible, box, child in _rows(layer, origin):
+        digest.update(f"{name}|{int(visible)}|{box}".encode())
+        if child.is_group():
+            if depth + 1 >= FINGERPRINT_DEPTH:
+                digest.update(b"deep")
+            else:
+                digest.update(
+                    group_shape(child, depth=depth + 1, origin=tuple(child.bbox)[:2]).encode()
+                )
+            continue
+        digest.update(b"text" if _text_of(child) is not None else b"picture")
+    return digest.hexdigest()
+
+
+def _leaf_digest(layer: Layer) -> bytes | None:
+    """SHA-256 of a leaf's visible pixels, or None when they cannot be read."""
+    image = None
+    with contextlib.suppress(Exception):
+        image = layer.topil()
+    if image is None:
+        return None
+    return hashlib.sha256(_opaque_bytes(image)).digest()
+
+
+def _text_of(layer: Layer) -> Mapping[str, Any] | None:
+    """The text record of a text layer, or None for any other layer."""
+    if str(getattr(layer, "kind", "")) != "type":
+        return None
+    record = getattr(layer, "text", None)
+    if not isinstance(record, Mapping):
+        return None
+    return record
+
+
+def text_differences(copy: Layer, definition: Layer) -> dict[str, str] | None:
+    """The captions *copy* shows instead of *definition*'s, keyed by slot.
+
+    An override can only carry a caption, so this returns None as soon as a
+    difference is anything else: a picture that differs, a box, a name, a text
+    style.  The caller must then keep the copy as a local group -- drawing the
+    kit's artwork over the artist's edit would be a wrong product, not a
+    simplification.
+
+    An empty dict means every leaf compares equal, which is what the caller sees
+    when the two groups differ in something neither digest can read; it is not a
+    licence to call them the same component.
+    """
+    mine = _rows(copy, None)
+    theirs = _rows(definition, None)
+    if len(mine) != len(theirs):
+        return None
+    changes: dict[str, str] = {}
+    for (name, visible, box, child), other_row in zip(mine, theirs, strict=True):
+        other_name, other_visible, other_box, other = other_row
+        if (name, visible, box) != (other_name, other_visible, other_box):
+            return None
+        deeper = _row_difference(child, other)
+        if deeper is None:
+            return None
+        changes.update(deeper)
+    return changes
+
+
+def _row_difference(child: Layer, other: Layer) -> dict[str, str] | None:
+    """What *child* shows instead of *other*: a caption change, ``{}`` or None.
+
+    ``{}`` means the two rows are the same; None means they differ in something
+    an override cannot carry.
+    """
+    if child.is_group() or other.is_group():
+        if not (child.is_group() and other.is_group()):
+            return None
+        return text_differences(child, other)
+    here, there = _leaf_digest(child), _leaf_digest(other)
+    if here is None or there is None:
+        return None
+    if here == there:
+        return {}
+    caption, original = _text_of(child), _text_of(other)
+    if caption is None or original is None:
+        return None
+    if _style_of(caption) != _style_of(original):
+        # The wording and its look are two different edits; only the wording is
+        # expressible as an override.
+        return None
+    if caption.get("text") == original.get("text"):
+        return None
+    slot = markers.parse(str(getattr(child, "name", "") or "")).markers.get(SLOT_MARKER)
+    if not slot:
+        # Nothing to address the override to: a caption a generator cannot name
+        # is a local group, however text-shaped the difference is.
+        return None
+    return {str(slot): str(caption.get("text", ""))}
+
+
+def _style_of(record: Mapping[str, Any]) -> Mapping[str, Any]:
+    """A text record without its wording: what makes the difference an art edit."""
+    return {key: value for key, value in record.items() if key != "text"}
+
+
+def declarations(layer: Layer) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """The states and slots a component *declares*, read from its own children.
+
+    A group declares through its children.  This is the same rule
+    :func:`components_of` applies when it indexes a kit, exposed so the exporter
+    can say what a copy of a definition offers without opening the kit again.
+    """
+    children = list(layer)
+    return _states_of(children), _slots_of(children)
 
 
 def smart_object_uid(layer: Layer) -> str:
@@ -507,6 +697,7 @@ def components_of(
                 content_hash=(
                     payload_hash(candidate) if object_form else group_fingerprint(candidate)
                 ),
+                shape_hash="" if object_form else group_shape(candidate),
             )
         )
     return found, problems
@@ -605,6 +796,7 @@ def load(path: str | Path) -> LibraryIndex:
             ),
             uid=str(value.get("uid") or ""),
             content_hash=str(value.get("content_hash") or ""),
+            shape_hash=str(value.get("shape_hash") or ""),
         )
         for key, value in (payload.get("components") or {}).items()
     }

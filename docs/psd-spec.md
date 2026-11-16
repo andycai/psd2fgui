@@ -76,12 +76,14 @@
 | 2.4.12 | **状态不要用复制表达。** 组件的多外观必须写成**同一组件内**的 `@up`/`@over`/`@down`/`@selected`/`@disabled` 隐藏层。普通复制智能对象得到的是同一定义的另一次放置（同 `unique_id`，属复用）；「通过拷贝新建」得到的是新定义的独立组件（不同 `unique_id`）。两者都不会成为 up/down 状态 | 无违规（语义约定）。用复制做出来的状态在产物里是一张静态图或两个互不同步的组件 | 状态只来自 `@状态` 命名的子层（`uiir.json` 的 `states`）；组件内无 `@状态` 子层而只有多份副本时，说明状态没被表达 |
 
 | 2.4.13 | **跨 PSD 复用的识别键是 payload 哈希，其次是组件 id。** 从 kit 复制组件到界面 PSD 时，Photoshop 给副本分配**新的** `unique_id`（实测），所以 uuid 不能跨文档桥接；副本的 payload 与 kit 原件**逐字节相同**（实测 sha256 一致），因此库索引记录原件 uid 与 payload 哈希，构建时按哈希把副本归一到 kit 的定义；哈希对不上时再按组件 id（库文件名去扩展名）匹配，覆盖链接放置与 payload 读不出的情形 | 无违规（语义约定）。两个键都对不上 → `LIB_UNKNOWN_COMPONENT` 警告，副本按图片处理 | 索引 `index.json` 条目的 `uid` 与 `content_hash`；`psd2ui library --check`；`uiir/build.py` 的 `pull_library_documents` / `_entry_for` / `resolve_copies`，回归用例 `pyproject/tests/uiir/test_smartobject_pictures.py` |
-| 2.4.14 | **组形态组件的跨文件识别键是结构指纹。** 组副本拿到新的 `lyid`（uid 由它派生），改 uid 等于伪造文档身份，因此不改名、改为在**选 key 的地方**重定向：索引记录 `sha256(按名排序的直接子层：去标记名 / 可见性 / 相对 bbox / 内容摘要)`，构建时对屏幕里的每个组算同一指纹，命中即把该节点写成指向库包定义的引用，并跳过它的子树 | 无违规（语义约定）。指纹未命中 → 按本屏幕自己的组处理，不报错 | 索引 `index.json` 的 `content_hash`（组与 SO 共用一张表）；`library.group_fingerprint`、`uiir/build.py` 的 `library_group_components` / `library_copies`；回归用例 `tests/uiir/test_library_group_copies.py` |
+| 2.4.14 | **组形态组件的跨文件识别分三层，身份永远来自内容。** 组副本拿到新的 `lyid`（uid 由它派生），改 uid 等于伪造文档身份，因此不改名、改为在**选 key 的地方**重定向：①内容一致——`group_fingerprint`（`sha256(按名排序的直接子层：去标记名 / 可见性 / 相对 bbox / 内容摘要)`）命中 → 实例，无覆盖；②只有文字不同——`group_shape`（同一层树，叶子只记「文字/图片」）唯一命中，且逐层比较的差异**全部**落在带 `#slot=` 的文字层上 → 实例 + 文字覆盖；③差异含美术（颜色/图片/尺寸）→ 结构命中但差异不可表达 → **本地组** + `LIB_COPY_DIVERGED`，绝不静默换成库里的像素 | 无违规（语义约定）。结构也对不上 → 本地组，不报错；结构撞车（同尺寸、仅颜色不同的两个库组件）由图层名当 tiebreak，仍不唯一 → `LIB_AMBIGUOUS` | `library.group_fingerprint` / `group_shape` / `text_differences`、`uiir/build.py` 的 `library_group_components` / `library_copies` / `_match_copy`；回归用例 `tests/uiir/test_library_group_copies.py` |
 
 | 2.4.15 | **组件的形态决定产物形态。** 组组件产出 controller / `gearDisplay` / `#slot` 子对象；智能对象组件只产出**一张放置栅格**（实测：带 3 个状态层的 SO，产物是 `<displayList>` 里一张 `<image>` 加空 `<Button/>`）。所以组件必须是组，SO 只承载像素 | 无违规（语义约定）。把组件做成 SO 不报错，但产物没有状态与槽位 | 生成器对两种形态的产出；`docs/PS中智能体对象应用.md` 六 |
 注意：智能对象内部若有多图层，出的是它扁平后的放置栅格——结构只保留在 2.4.10 的结构记录里，不在产物里。带角色标记的智能对象在 FGUI 里写成带 `extention` 的控件元素，组件体仍是它自己的那张图。
 
 跨文件的副本（2.4.13）带 `--library-index` 构建时，产物一侧写的是**跨包引用**：实例带 `src`（目标组件 id）、`pkg`（目标包 id）与 `fileName`（目标描述文件），kit 包在同一次运行里先写出、并标记为可导出（实测：编辑器工程里 1224 条跨包引用都带这三个属性）。所以 kit 的 PSD **在 `art/library/` 下的位置**是**产物契约的一部分**：包名由路径给出（2.2），搬动或改名等于改引用的 `pkg`。
+
+**身份与标签分开。** 引用里的 `component` 字段是身份（指向库里的组件），`instance` 字段是标签（这一次放置在哪），图层名在识别之后就不再参与判断——名字只在结构撞车时当 tiebreak（2.4.14）。所以复制后随手改名不会让副本失去复用，也不会凭空造出复用。
 
 **一个文件里的副本要在另一个文件里才谈得上复用。** 一份文档只有一个包，包名由路径给出（2.2），所以文档内部的组不可能成为「另一个包」里的组件：要跨文件复用，就把它放进 `art/library/<包名>/` 的库 PSD，再从界面 PSD 复制。构造索引是为了**另一个文件**里的 kit；`pkg` 指向的是库文件路径声明的那一个包。
 
@@ -340,7 +342,7 @@ uv run --project pyproject python scripts/check_psd_structure.py art/screens/ --
 
 ### 7.3 警告码（不阻断）
 
-`RENDER_FALLBACK` / `BASELINE_STALE` / `LAYER_ID_FALLBACK` / `UNKNOWN_MARKER` / `MARKER_DUPLICATE` / `SO_OWNER_MOVED` / `DOC_RENAMED` / `BAKED_ADJUSTMENT` / `EFFECT_NOT_PAINTED` / `NAME_NOT_IDENTIFIER` / `LIB_LOCAL_EDIT` / `LIB_UNKNOWN_COMPONENT`
+`RENDER_FALLBACK` / `BASELINE_STALE` / `LAYER_ID_FALLBACK` / `UNKNOWN_MARKER` / `MARKER_DUPLICATE` / `SO_OWNER_MOVED` / `DOC_RENAMED` / `BAKED_ADJUSTMENT` / `EFFECT_NOT_PAINTED` / `NAME_NOT_IDENTIFIER` / `LIB_LOCAL_EDIT` / `LIB_UNKNOWN_COMPONENT` / `LIB_COPY_DIVERGED` / `LIB_AMBIGUOUS`
 
 两表是闭集（`uiir/diagnostics.py` 的 `ERROR_CODES` / `WARNING_CODES`）；本文列出全部成员，harness 可按字面比对。**表里每个码都有产出者**：没有产出者的码已从闭集与本文删除（实测 grep 源码计数为 0），因为一条永远报不出的诊断会让读者以为检查覆盖了它。
 

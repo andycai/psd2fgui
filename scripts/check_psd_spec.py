@@ -119,6 +119,14 @@ RULES: dict[str, Rule] = {
     "LIB_UNKNOWN_COMPONENT": Rule(
         "§2.4.13", "库索引里没有这个组件 id：把组件放进 art/library/ 下的库文档并重跑 psd2ui library，或删掉残留的 id"
     ),
+    "LIB_COPY_DIVERGED": Rule(
+        "§2.4.14",
+        "屏幕里的组与库组件结构一致但差异不只是文字：改回库里的美术，或把这次改动提回库文档",
+    ),
+    "LIB_AMBIGUOUS": Rule(
+        "§2.4.14",
+        "结构与多个库组件一致、无法判断是哪一个：把库组件做成结构可区分（例如状态用 @状态 层而不是多份副本）",
+    ),
     # --- markers (§3) -----------------------------------------------------
     "MARKER_CONFLICT": Rule(
         "§3.2", "同一层只留一个类型标记（#btn/#list/… 互斥，#btn 与 #toggle 例外）"

@@ -28,20 +28,38 @@ from psd2ui import library
 from psd2ui.uiir import build
 
 
+def _codes(result) -> list[str]:
+    """The codes this file is about.
+
+    ``LAYER_ID_FALLBACK`` comes from psd-tools writing the fixture documents: a
+    layer it creates has no ``lyid``, so the reader allocates one.  Real documents
+    do not, and this file asserts about recognition, not about identity.
+    """
+    return [entry.code for entry in result.diagnostics.items if entry.code != "LAYER_ID_FALLBACK"]
+
+
 def _plate(width: int, height: int, colour: tuple[int, int, int, int]) -> Image.Image:
     return Image.new("RGBA", (width, height), colour)
 
 
-def _component(lib: Group, *, offset: tuple[int, int] = (0, 0)) -> Group:
+def _component(
+    lib: Group,
+    *,
+    offset: tuple[int, int] = (0, 0),
+    name: str = "btn_ok #btn",
+    colour: tuple[int, int, int, int] = (40, 80, 200, 255),
+) -> Group:
     """One group component: two state layers and a caption slot.
 
-    *offset* places the whole component.  psd-tools positions a layer through
-    its ``offset`` setter (there is no ``translate``), and a group's box is
-    derived from its children, so each child is moved by the same amount.
+    *offset* moves the whole component, *name* is the component's name, and
+    *colour* is the artwork -- which is what tells two components of one shape
+    apart (or fails to).  psd-tools positions a layer through its ``offset``
+    setter (there is no ``translate``), and a group's box is derived from its
+    children, so each child is moved by the same amount.
     """
-    component = Group.new(lib, "btn_ok #btn")
+    component = Group.new(lib, name)
     layers = [
-        PixelLayer.frompil(_plate(20, 10, (40, 80, 200, 255)), component, "bg@up"),
+        PixelLayer.frompil(_plate(20, 10, colour), component, "bg@up"),
         PixelLayer.frompil(_plate(20, 10, (20, 40, 120, 255)), component, "bg@down"),
         PixelLayer.frompil(_plate(8, 4, (255, 255, 255, 255)), component, "title #slot=title"),
     ]
@@ -61,19 +79,38 @@ def _kit(path: Path) -> Path:
     return path
 
 
-def _screen(path: Path, *, offset: tuple[int, int], override: bool = False) -> Path:
+def _kit_of_one_shape(path: Path) -> Path:
+    """Two components that differ only in artwork -- the shape tie."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    psd = PSDImage.frompil(_plate(200, 120, (0, 0, 0, 0)))
+    lib = Group.new(psd, "UICommon #lib")
+    _component(lib, name="btn_ok #btn")
+    _component(lib, name="btn_no #btn", offset=(0, 40), colour=(200, 40, 40, 255))
+    psd.save(path)
+    return path
+
+
+def _screen(
+    path: Path,
+    *,
+    offset: tuple[int, int],
+    override: bool = False,
+    name: str = "btn_ok #btn",
+    colour: tuple[int, int, int, int] = (40, 80, 200, 255),
+) -> Path:
     """A screen holding a *copy* of the kit's component, placed elsewhere.
 
     With *override* the copy also carries an ``#override=icon`` layer, which is an
     instance annotation rather than part of the component: a copy that has one is
     still the same component, and the override only reaches the product through
-    the reference.  ASCII names on purpose -- psd-tools writes PSD layer names in
+    the reference.  *name* and *colour* let a copy be a different component or a
+    divergent edit.  ASCII names on purpose -- psd-tools writes PSD layer names in
     macroman.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     psd = PSDImage.frompil(_plate(400, 300, (0, 0, 0, 0)))
     screen = Group.new(psd, "Shop #screen")
-    copy = _component(screen, offset=offset)
+    copy = _component(screen, offset=offset, name=name, colour=colour)
     if override:
         swap = PixelLayer.frompil(_plate(6, 6, (0, 200, 0, 255)), copy, "swap #override=icon")
         swap.offset = (offset[0] + 2, offset[1] + 2)
@@ -191,3 +228,94 @@ def test_a_screen_built_without_an_index_sees_its_group_as_structure(documents):
 
     assert "UICommon" not in payload["packages"]
     assert payload["references"] == {}
+
+
+# --- the three ways a copy relates to a kit component -------------------------
+# Same content -> an instance; retyped captions only -> an instance carrying
+# them; anything else -> the screen's own group, with a warning saying why.  The
+# third case is the important one: drawing the kit's artwork over an artist's
+# edit would be a wrong product, so it must not be the silent outcome.
+
+
+def test_a_copy_whose_artwork_changed_stays_local_and_says_so(tmp_path):
+    _kit(tmp_path / "art" / "library" / "UICommon.psd")
+    # One colour changed: the structure still matches, the content does not.
+    shop = _screen(
+        tmp_path / "art" / "screens" / "Shop.psd", offset=(200, 100), colour=(200, 40, 40, 255)
+    )
+    index = library.scan(tmp_path / "art" / "library", project_root=tmp_path)
+
+    result = build.build(shop, project_root=tmp_path, library_index=index)
+
+    # A local group: no reference, so the kit is not even a package of the run...
+    assert sorted(result.payload["packages"]) == ["Shop"]
+    assert result.payload["references"] == {}
+    # ...but the divergence is reported instead of being silently absorbed.
+    codes = _codes(result)
+    assert codes == ["LIB_COPY_DIVERGED"], codes
+    divergent = next(entry for entry in result.diagnostics.items if entry.code == "LIB_COPY_DIVERGED")
+    assert "btn_ok" in divergent.message
+    # Non-blocking: the screen still builds, from its own artwork.
+    assert not result.diagnostics.has_errors
+
+
+def test_two_components_of_one_shape_are_not_guessed(tmp_path):
+    _kit_of_one_shape(tmp_path / "art" / "library" / "UICommon.psd")
+    # The copy matches both components' structure and its name picks neither.
+    shop = _screen(
+        tmp_path / "art" / "screens" / "Shop.psd",
+        offset=(200, 100),
+        name="btn #btn",
+        colour=(30, 160, 30, 255),
+    )
+    index = library.scan(tmp_path / "art" / "library", project_root=tmp_path)
+
+    result = build.build(shop, project_root=tmp_path, library_index=index)
+
+    assert sorted(result.payload["packages"]) == ["Shop"]
+    assert result.payload["references"] == {}
+    codes = _codes(result)
+    assert codes == ["LIB_AMBIGUOUS"], codes
+    message = next(entry.message for entry in result.diagnostics.items if entry.code == "LIB_AMBIGUOUS")
+    # The message has to name both candidates, or it cannot be acted on.
+    assert "btn_ok" in message and "btn_no" in message
+
+
+def test_the_layer_name_breaks_a_shape_tie_but_never_creates_an_identity(tmp_path):
+    """Naming a copy is a hint about which component the artist meant.
+
+    Two components share one shape, so the name is the only thing that says
+    which; the content still decides whether it really is that component.
+    """
+    _kit_of_one_shape(tmp_path / "art" / "library" / "UICommon.psd")
+    shop = _screen(
+        tmp_path / "art" / "screens" / "Shop.psd",
+        offset=(200, 100),
+        name="btn_no #btn",
+        colour=(30, 160, 30, 255),
+    )
+    index = library.scan(tmp_path / "art" / "library", project_root=tmp_path)
+
+    result = build.build(shop, project_root=tmp_path, library_index=index)
+
+    assert result.payload["references"] == {}
+    codes = _codes(result)
+    # The name picked btn_no; the green artwork still does not match it.
+    assert codes == ["LIB_COPY_DIVERGED"], codes
+    divergent = next(entry for entry in result.diagnostics.items if entry.code == "LIB_COPY_DIVERGED")
+    assert "btn_no" in divergent.message
+
+
+def test_an_identical_copy_needs_no_override(tmp_path):
+    """A copy with nothing retyped carries no caption to override."""
+    _kit(tmp_path / "art" / "library" / "UICommon.psd")
+    shop = _screen(tmp_path / "art" / "screens" / "Shop.psd", offset=(200, 100))
+    index = library.scan(tmp_path / "art" / "library", project_root=tmp_path)
+
+    result = build.build(shop, project_root=tmp_path, library_index=index)
+
+    reference = next(iter(result.payload["references"].values()))
+    assert reference["match"] == library.COPY_IDENTICAL
+    assert reference["overrides"] == {}
+    # The kit's own caption is drawn, so this slot is not overridden here.
+    assert reference["unfilled_slots"] == ["title"]

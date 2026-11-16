@@ -14,6 +14,7 @@ import json
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 from psd2ui import library
 from psd2ui.uiir import markers, roles
@@ -823,3 +824,138 @@ def test_the_fingerprint_does_not_depend_on_child_order():
     )
 
     assert forward[0].content_hash == backward[0].content_hash
+
+
+# --- three ways a copied group relates to a kit component ---------------------
+# Identity comes from content, never from a name.  A copy is one of: the same
+# content (a fingerprint hit), the same structure with retyped captions (a shape
+# hit plus a text diff), or something else -- in which case it stays the screen's
+# own group and the build says why.
+
+
+class _Ink(Fake):
+    """A leaf with pixels, and a caption when it is a text layer.
+
+    ``ink`` is what the fingerprints read and ``text`` what the artist typed, so
+    two leaves with the same ``ink`` are the same artwork whatever they say.
+    """
+
+    def __init__(
+        self,
+        name: str,
+        *,
+        ink: bytes = b"\x00",
+        text: str | None = None,
+        font: str = "PingFang SC",
+        **rest,
+    ):
+        super().__init__(name, kind="type" if text is not None else "pixel", **rest)
+        self._ink = ink
+        self.text = {"text": text, "font": font} if text is not None else None
+
+    def topil(self):
+        return Image.frombytes("L", (1, 1), self._ink)
+
+
+def _button(caption: str = "OK", *, ink: bytes = b"\x01", font: str = "PingFang SC"):
+    """One button: artwork, plus a caption a generator can address by slot."""
+    letters = b"\x02" if caption == "OK" else b"\x03"
+    return _group(
+        "btn_ok",
+        [
+            _Ink("bg", ink=ink),
+            _Ink("title #slot=title", ink=letters, text=caption, font=font),
+        ],
+    )
+
+
+def test_a_retyped_caption_is_the_same_component():
+    """The designer duplicated a kit button and typed `确认`.  That is an override."""
+    kit = _button("OK")
+    copy = _button("确认")
+
+    # The pixels differ, so the content digest says they are different things...
+    assert library.group_fingerprint(kit) != library.group_fingerprint(copy)
+    # ...and the structure says they are the same thing.
+    assert library.group_shape(kit) == library.group_shape(copy)
+    assert library.text_differences(copy, kit) == {"title": "确认"}
+
+
+def test_a_caption_on_a_layer_with_no_slot_is_not_addressable():
+    """An override needs a slot name; without one there is nothing to key it by."""
+    kit = _group("btn_ok", [_Ink("bg", ink=b"\x01"), _Ink("title", ink=b"\x02", text="OK")])
+    copy = _group("btn_ok", [_Ink("bg", ink=b"\x01"), _Ink("title", ink=b"\x03", text="确认")])
+
+    assert library.group_shape(kit) == library.group_shape(copy)
+    assert library.text_differences(copy, kit) is None
+
+
+def test_a_caption_with_a_new_style_is_an_art_edit():
+    """Wording and its look are two edits; only the wording is an override."""
+    kit = _button("OK")
+    copy = _button("确认", font="PingFang SC Heavy")
+
+    assert library.group_shape(kit) == library.group_shape(copy)
+    assert library.text_differences(copy, kit) is None
+
+
+def test_a_changed_picture_is_an_art_edit():
+    """Pixels under the words are artwork: drawing the kit's over it would be wrong."""
+    kit = _button("OK")
+    copy = _button("OK", ink=b"\x05")
+
+    assert library.group_shape(kit) == library.group_shape(copy)
+    assert library.group_fingerprint(kit) != library.group_fingerprint(copy)
+    assert library.text_differences(copy, kit) is None
+
+
+def test_a_shifted_child_is_an_art_edit():
+    """Layout is structure: moving a child changes the shape, so it is not a copy."""
+    kit = _group("btn_ok", [_Ink("bg", bbox=(0, 0, 10, 10))])
+    copy = _group("btn_ok", [_Ink("bg", bbox=(4, 0, 14, 10))])
+
+    assert library.group_shape(kit) != library.group_shape(copy)
+    assert library.text_differences(copy, kit) is None
+
+
+def test_a_shape_hit_across_nested_groups_finds_the_caption():
+    """The caption may sit two groups down; the diff walks the whole tree."""
+
+    def build_with(caption: str):
+        letters = b"\x02" if caption == "a" else b"\x03"
+        return _group(
+            "card",
+            [
+                _group("head", [_Ink("bg", ink=b"\x01")]),
+                _group("foot", [_Ink("label #slot=note", ink=letters, text=caption)]),
+            ],
+        )
+
+    kit, copy = build_with("a"), build_with("b")
+
+    assert library.group_shape(kit) == library.group_shape(copy)
+    assert library.text_differences(copy, kit) == {"note": "b"}
+
+
+def test_declarations_report_what_a_group_component_offers():
+    """A copy needs its kit's states and slots without reopening the kit."""
+    states, slots = library.declarations(
+        _group(
+            "btn_ok",
+            [
+                _Ink("bg@up", ink=b"\x01"),
+                _Ink("bg@down", ink=b"\x02", visible=False),
+                _Ink("title #slot=title", ink=b"\x03", text="OK"),
+            ],
+        )
+    )
+
+    assert states == ("up", "down")
+    assert slots == ("title",)
+
+
+def test_the_shape_of_an_unrelated_group_is_not_a_hit():
+    kit = _group("btn_ok", [_Ink("bg", ink=b"\x01"), _Ink("title #slot=title", text="OK")])
+    other = _group("panel", [_Ink("plate", ink=b"\x01")])
+
+    assert library.group_shape(kit) != library.group_shape(other)

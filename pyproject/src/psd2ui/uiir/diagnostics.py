@@ -57,6 +57,18 @@ WARNING_CODES = frozenset(
         # library's current definition, so the product is correct; what is wrong
         # is the PSD, and a human has to decide which screen to re-place.
         "LIB_LOCAL_EDIT",
+        # A group in a screen has the structure of a library component but its
+        # content differs in more than a caption: artwork, a colour, a size.  The
+        # build keeps it as a local group rather than drawing the library's
+        # version over the artist's edit -- exporting the kit's pixels here would
+        # be a wrong product, and the difference itself is what someone has to
+        # decide about (revert it, or move it into the library).
+        "LIB_COPY_DIVERGED",
+        # A group in a screen has the exact structure of *several* library
+        # components (the same button in two colours) and the layer name did not
+        # pick one.  Kept as a local group for the same reason: picking one at
+        # random would be a guess about which colour the designer meant.
+        "LIB_AMBIGUOUS",
         # A component id a screen references is not in the library index.  The
         # screen still builds from its own copy (a picture), so this is a gap to
         # close rather than a blocker.

@@ -117,12 +117,15 @@ def build(
     # that includes a kit document has to recognise a copy of one of its
     # components wherever the copy sits.
     group_components = library_group_components([root_doc, *linked, *library_docs])
-    copies = library_copies(root_doc, group_components)
+    copies = library_copies(root_doc, group_components, diags)
     packages = package_graph(
         documents,
         owner_packages=component_packages,
         diags=diags,
-        extra_library_packages={package for package, _ in group_components.values()},
+        # Only the packages a copy actually points at: a kit that was read and
+        # then matched nothing (a diverged copy, an ambiguous one) is not part of
+        # the product -- emitting it would leave a library nobody references.
+        extra_library_packages={copy.definition.package for copy in copies.values()},
         group_copies=copies,
     )
 
@@ -332,15 +335,22 @@ def pull_library_documents(
     if index is None:
         return []
     by_hash = index.by_content_hash()
+    by_shape = index.by_shape()
     by_id = index.components
     wanted: dict[str, str] = {}
     for node in root_document.nodes.values():
         entry = _entry_for(node, by_hash, by_id)
         if entry is None and node.kind in _GROUP_KINDS and node.layer is not None:
-            # A group copy is recognised by its structure, which is the only thing
-            # a paste preserves (its uid is reassigned).
+            # A group copy is recognised by its content, which is what a paste
+            # preserves (its uid is reassigned).  The structure is tried too,
+            # because a copy whose caption or colour was edited no longer hashes
+            # as the kit's component -- and the kit would then never be read, so
+            # the difference could not be reported as what it is.
             with contextlib.suppress(Exception):
                 entry = by_hash.get(library.group_fingerprint(node.layer))
+                if entry is None:
+                    for candidate in by_shape.get(library.group_shape(node.layer), ()):
+                        wanted.setdefault(candidate.file, candidate.id)
         if entry is not None and entry.file:
             wanted.setdefault(entry.file, entry.id)
     if not wanted:
@@ -377,28 +387,142 @@ def pull_library_documents(
     return result
 
 
+@dataclass(frozen=True)
+class GroupComponent:
+    """One kit component drawn as a group, and what a copy of it is matched by.
+
+    *uid* is the definition's node uid inside the kit document; *layer* is the
+    psd-tools group itself, kept so a copy that matches only structurally can be
+    compared to it.  The caption a designer typed lives in the pixels, and only
+    two layers side by side can say whether the difference is a caption or
+    artwork.
+    """
+
+    package: str
+    uid: str
+    component_id: str
+    states: tuple[str, ...]
+    slots: tuple[str, ...]
+    layer: Any = field(compare=False, repr=False)
+
+
+@dataclass(frozen=True)
+class GroupCopy:
+    """Which kit definition a group in the screen is, and how it was recognised."""
+
+    definition: GroupComponent
+    kind: str
+    overrides: Mapping[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class GroupComponents:
+    """Every group component the run can see, indexed both ways a copy is matched.
+
+    *by_fingerprint* answers "the same content"; *by_shape* answers "the same
+    structure", which is a candidate list because two components of one size and
+    one tree (the same button in two colours) have one shape between them.
+    """
+
+    members: tuple[GroupComponent, ...] = ()
+    by_fingerprint: Mapping[str, GroupComponent] = field(default_factory=dict)
+    by_shape: Mapping[str, tuple[GroupComponent, ...]] = field(default_factory=dict)
+
+    def packages(self) -> set[str]:
+        return {member.package for member in self.members}
+
+
 def library_copies(
-    document: Any, group_components: Mapping[str, tuple[str, str]]
-) -> dict[str, tuple[str, str]]:
+    document: Any,
+    components: GroupComponents,
+    diags: diagnostics.Diagnostics,
+) -> dict[str, GroupCopy]:
     """Which nodes of *document* are copies of a kit's group component.
+
+    Three ways a group in a screen relates to a kit component, all decided from
+    content -- a name never makes anything a copy:
+
+    * the content is the same -- :func:`library.group_fingerprint` hits, so the
+      group becomes an instance with nothing to override;
+    * only captions differ -- :func:`library.group_shape` hits and
+      :func:`library.text_differences` names every change as a slot, so the group
+      becomes an instance that carries those captions;
+    * anything else -- the group stays the screen's own structure.  A structural
+      hit whose difference is artwork is reported as ``LIB_COPY_DIVERGED`` rather
+      than silently replaced by the kit's artwork: drawing the kit's colours over
+      the artist's edit would be a wrong product, not a simplification.
 
     Computed once per run and passed to both the package graph (a copy creates a
     dependency) and the IR (a copy becomes a reference).  Doing it twice would
     hash every group twice and, worse, let the two answers drift.
     """
-    if not group_components:
+    if not components.members:
         return {}
-    found: dict[str, tuple[str, str]] = {}
+    found: dict[str, GroupCopy] = {}
     for node in document.nodes.values():
         if node.kind not in _GROUP_KINDS or node.layer is None:
             continue
         with contextlib.suppress(Exception):
-            match = group_components.get(library.group_fingerprint(node.layer))
-            if match is not None and match[1] != node.uid:
-                # The definition itself matches its own fingerprint; only a
-                # *different* node is a copy of it.
+            match = _match_copy(node, components, diags)
+            if match is not None:
                 found[node.uid] = match
     return found
+
+
+def _match_copy(
+    node: Any, components: GroupComponents, diags: diagnostics.Diagnostics
+) -> GroupCopy | None:
+    """The kit component *node* is a copy of, or None when it is its own group."""
+    exact = components.by_fingerprint.get(library.group_fingerprint(node.layer))
+    if exact is not None and exact.uid != node.uid:
+        # The definition itself matches its own fingerprint; only a *different*
+        # node is a copy of it.
+        return GroupCopy(exact, library.COPY_IDENTICAL)
+
+    candidates = [
+        entry
+        for entry in components.by_shape.get(library.group_shape(node.layer), ())
+        if entry.uid != node.uid
+    ]
+    if len(candidates) > 1:
+        # Two kit components with one shape (the same button in two colours)
+        # cannot be told apart by structure.  The name is a hint and nothing
+        # more: it breaks the tie, it never creates an identity.
+        candidates = [entry for entry in candidates if entry.component_id == node.name] or candidates
+    if len(candidates) > 1:
+        diags.warning(
+            "LIB_AMBIGUOUS",
+            "与库里某个组件的结构完全一致，但库里有多个这样的组件（"
+            + "、".join(f"{entry.component_id}@{entry.package}" for entry in candidates)
+            + "），无法判断是哪一个；这一处按本地组处理。把库组件做成结构可区分即可消掉这条",
+            node.uid,
+            candidates=[f"{entry.package}/{entry.component_id}" for entry in candidates],
+        )
+        return None
+    if not candidates:
+        return None
+    definition = candidates[0]
+    overrides = library.text_differences(node.layer, definition.layer)
+    if not overrides:
+        # None means the difference is a picture or a style -- not a caption.  An
+        # empty dict means every layer compared equal, so the content that did
+        # differ is not something the diff could read.  Both are "do not silently
+        # draw the kit's artwork over this one": an unexplained difference is not
+        # a caption override.
+        reason = (
+            "但差异不只是文字，无法用覆盖表达"
+            if overrides is None
+            else "但差异读不出来（图层像素或文字记录缺失），无法确认是可以覆盖的文字"
+        )
+        diags.warning(
+            "LIB_COPY_DIVERGED",
+            f"与库组件 {definition.component_id}（{definition.package}）结构一致，"
+            f"{reason}；这一处按本地组处理。改回库里的美术，或把改动提回库里",
+            node.uid,
+            component=f"{definition.package}/{definition.component_id}",
+        )
+        return None
+    return GroupCopy(definition, library.COPY_TEXT, overrides)
 
 
 def _scope_subtree_roots(document: Any, scope: Any) -> list[str]:
@@ -408,31 +532,23 @@ def _scope_subtree_roots(document: Any, scope: Any) -> list[str]:
     A package the document's path names has no group: the whole canvas is the
     package, and its content starts at the top-level layers.
     """
-    if scope.layer_uid in document.nodes:
-        return [scope.layer_uid]
     return list(document.root)
 
 
 def _scope_children(document: Any, scope: Any) -> list[str]:
     """The nodes a package scope holds, with the kit container rule applied.
 
-    Reuses the rule a kit file uses for its own top level (see
-    :func:`psd2ui.library.document_root`): one wrapper group whose children are
-    themselves groups is transparent, anything else is content.
+    :func:`psd2ui.library.container_children` is the rule; the accesses are the
+    node table's, because the exporter walks IR nodes where the index walks PSD
+    layers.
     """
-    if scope.layer_uid in document.nodes:
-        return list(document.nodes[scope.layer_uid].children)
-    roots = list(document.root)
-    groups = [uid for uid in roots if document.nodes[uid].kind in _GROUP_KINDS]
-    if len(groups) == 1:
-        children = list(document.nodes[groups[0]].children)
-        if children and all(
-            document.nodes[child].kind in _GROUP_KINDS
-            for child in children
-            if child in document.nodes
-        ):
-            return children
-    return roots
+    roots = _scope_subtree_roots(document, scope)
+    inside = library.container_children(
+        roots,
+        is_group=lambda uid: document.nodes[uid].kind in _GROUP_KINDS,
+        children=lambda uid: list(document.nodes[uid].children),
+    )
+    return roots if inside is None else inside
 
 
 def _descendants(document: Any, uid: str) -> set[str]:
@@ -452,12 +568,13 @@ def _descendants(document: Any, uid: str) -> set[str]:
 
 def library_group_components(
     documents: Sequence[Any],
-) -> dict[str, tuple[str, str]]:
+) -> GroupComponents:
     """The group components every library package in *documents* declares.
 
     A group copy keeps its own uid, so unlike a smart object it cannot be made to
     share the kit's identity by rewriting it.  What the two documents do share is
-    the digest :func:`library.group_fingerprint` computes, so that is the key.
+    the digest :func:`library.group_fingerprint` computes for the same content and
+    :func:`library.group_shape` for the same structure, so those are the keys.
 
     Both an external kit and a library document in the run are read: package
     identity is the document's path (the same rule :func:`definition_packages`
@@ -465,21 +582,38 @@ def library_group_components(
     own document drawing a duplicate under the screen's package, with the library
     emitted and nothing pointing at it.
     """
-    table: dict[str, tuple[str, str]] = {}
+    members: list[GroupComponent] = []
     for document in documents:
         for scope in document.screens:
             if scope.kind != screens.LIBRARY_PACKAGE:
                 continue
             for child_uid in _scope_children(document, scope):
                 child = document.nodes.get(child_uid)
-                if child is None or child.kind not in _GROUP_KINDS:
-                    continue
-                if child.layer is None:
+                if child is None or child.kind not in _GROUP_KINDS or child.layer is None:
                     continue
                 with contextlib.suppress(Exception):
-                    digest = library.group_fingerprint(child.layer)
-                    table.setdefault(digest, (scope.package, child.uid))
-    return table
+                    states, slots = library.declarations(child.layer)
+                    members.append(
+                        GroupComponent(
+                            package=scope.package,
+                            uid=child.uid,
+                            component_id=child.name,
+                            states=states,
+                            slots=slots,
+                            layer=child.layer,
+                        )
+                    )
+    by_fingerprint: dict[str, GroupComponent] = {}
+    by_shape: dict[str, list[GroupComponent]] = {}
+    for member in members:
+        with contextlib.suppress(Exception):
+            by_fingerprint.setdefault(library.group_fingerprint(member.layer), member)
+            by_shape.setdefault(library.group_shape(member.layer), []).append(member)
+    return GroupComponents(
+        members=tuple(members),
+        by_fingerprint=by_fingerprint,
+        by_shape={key: tuple(value) for key, value in by_shape.items()},
+    )
 
 
 def resolve_copies(
@@ -800,7 +934,7 @@ def package_graph(
     owner_packages: Mapping[str, str],
     diags: diagnostics.Diagnostics,
     extra_library_packages: Iterable[str] = (),
-    group_copies: Mapping[str, tuple[str, str]] = {},
+    group_copies: Mapping[str, GroupCopy] = {},
 ) -> dict[str, screens.Package]:
     """Assemble the package graph and validate its edges (§6.4)."""
     root = documents[0]
@@ -829,7 +963,7 @@ def package_graph(
         for node in document.nodes.values():
             if node.uid not in group_copies or not node.screen:
                 continue
-            target = group_copies[node.uid][0]
+            target = group_copies[node.uid].definition.package
             source = screen_package.get((document.doc_key, node.screen))
             if source and target != source:
                 packages[source].dependencies.add(target)
@@ -1011,7 +1145,7 @@ def ir_payload(
     library_index: Any = None,
     library_documents: Sequence[Any] = (),
     resolved: Sequence[Mapping[str, str]] = (),
-    group_copies: Mapping[str, tuple[str, str]] | None = None,
+    group_copies: Mapping[str, GroupCopy] | None = None,
 ) -> dict[str, Any]:
     """The deterministic UI IR document (§8.2).
 
@@ -1045,7 +1179,7 @@ def ir_payload(
     copies = (
         group_copies
         if group_copies is not None
-        else library_copies(root, library_group_components(library_documents))
+        else library_copies(root, library_group_components(library_documents), diags)
     )
     consumed_by_library: set[str] = set()
     ids = item_id_map([*documents[:1], *library_documents], component_packages, diags)
@@ -1297,20 +1431,37 @@ def ir_payload(
                 continue
             elif library_copy is not None:
                 # A group copy shares no uid with its kit original, so it is
-                # matched by structure and turned into a reference here.  This is
+                # matched by content and turned into a reference here.  This is
                 # the one place the decision is made; the branch below still owns
                 # everything a plain group needs.
-                component_package, kit_uid = library_copy
+                definition = library_copy.definition
+                overrides = _overrides(node, document, text=library_copy.overrides)
                 key = REFERENCE_PREFIX + item(package, node.uid)
-                references[key] = {
-                    "component": COMPONENT_PREFIX + item(component_package, kit_uid),
-                    "uid": kit_uid,
+                reference = {
+                    "component": COMPONENT_PREFIX + item(definition.package, definition.uid),
+                    "uid": definition.uid,
                     "instance": node.uid,
                     "package": package,
                     "bbox": list(node.bbox),
                     "visible": node.visible,
-                    "overrides": _overrides(node, document),
+                    "overrides": overrides,
+                    # How the copy was recognised: same content, or a caption the
+                    # designer retyped.  A generator need not treat the two
+                    # differently, but a reader asking "is this really the kit's
+                    # component?" gets the answer the build itself used.
+                    "match": library_copy.kind,
+                    "component_id": definition.component_id,
+                    "slots": list(definition.slots),
+                    "component_states": list(definition.states),
+                    "overridden": sorted(overrides),
                 }
+                unfilled = [slot for slot in definition.slots if slot not in overrides]
+                if unfilled:
+                    # Same meaning as on a smart-object instance: the component's
+                    # own artwork shows through for a slot this placement leaves
+                    # empty.
+                    reference["unfilled_slots"] = unfilled
+                references[key] = reference
                 node_key[(document.doc_key, node.uid)] = key
                 consumed_by_library.update(_descendants(document, node.uid))
             else:
@@ -1451,9 +1602,17 @@ def _child_states(node: Any, document: Any) -> list[str]:
     return sorted(state)
 
 
-def _overrides(node: Any, document: Any) -> dict[str, Any]:
-    """The ``#override=<slot>`` layers next to an instance (§6.5)."""
-    result: dict[str, Any] = {}
+def _overrides(
+    node: Any, document: Any, text: Mapping[str, str] | None = None
+) -> dict[str, Any]:
+    """What this instance shows instead of its component's own artwork (§6.5).
+
+    Two sources, one map: the ``#override=<slot>`` layers beside the placement,
+    and the captions the copy was recognised as carrying
+    (:func:`psd2ui.library.text_differences`).  A layer wins a clash -- it is the
+    explicit instruction, while the diff is an inference from pixels.
+    """
+    result: dict[str, Any] = dict(text or {})
     for child_uid in node.children:
         child = document.nodes.get(child_uid)
         if child is None:
