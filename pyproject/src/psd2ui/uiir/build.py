@@ -554,7 +554,10 @@ def _scope_children(document: Any, scope: Any) -> list[str]:
     roots = _scope_subtree_roots(document, scope)
     inside = library.container_children(
         roots,
-        is_group=lambda uid: document.nodes[uid].kind in _GROUP_KINDS,
+        # Groups only: a smart object inside a kit is a component through its own
+        # path (``_define_library_smart_object``), and letting it into this rule
+        # would make a wrapper of one group plus one smart object a container.
+        is_component=lambda uid: document.nodes[uid].kind in _GROUP_KINDS,
         children=lambda uid: list(document.nodes[uid].children),
     )
     return roots if inside is None else inside

@@ -82,6 +82,29 @@ def test_a_pixel_layer_never_becomes_a_component_id():
     assert "a_button" not in ids
 
 
+def test_a_wrapper_of_smart_objects_is_a_container():
+    """Measured on ``art/library/通用按钮库.psd``: six smart objects under one wrapper.
+
+    The wrapper's children are components even though none of them is a group;
+    reading the wrapper as the component collapsed six ids into one.
+    """
+    layers = [
+        _group(
+            "CommonButtons",
+            [Fake("btn_a", kind="smartobject"), Fake("btn_b", kind="smartobject")],
+        )
+    ]
+
+    assert [group.name for group in library.component_groups(layers)] == ["btn_a", "btn_b"]
+
+
+def test_a_group_holding_a_plain_layer_is_a_component_itself():
+    """A wrapper whose content is mixed is not transparent: one pixel disqualifies it."""
+    layers = [_group("Common", [Fake("btn_a", kind="smartobject"), Fake("note")])]
+
+    assert [group.name for group in library.component_groups(layers)] == ["Common"]
+
+
 def test_the_rule_is_the_same_one_the_exporter_states():
     """Both sides read document_root, so "component" cannot mean two things."""
     root, inside = library.document_root(

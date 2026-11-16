@@ -195,7 +195,7 @@ class LibraryIndex:
 def container_children(
     roots: Sequence[_Item],
     *,
-    is_group: Callable[[_Item], bool],
+    is_component: Callable[[_Item], bool],
     children: Callable[[_Item], Sequence[_Item]],
 ) -> list[_Item] | None:
     """The children of a kit's transparent wrapper group, or None when flat.
@@ -204,10 +204,10 @@ def container_children(
     structural:
 
     * a **container** -- one top-level group whose children are themselves
-      groups (``UICommon > Common > buttons``).  The container is transparent;
-      its children are the components.
-    * a **flat** kit -- the top-level groups are the components.  This covers a
-      kit saved without a wrapper group, and a kit that holds one single
+      components (``UICommon > Common > buttons``).  The container is
+      transparent; its children are the components.
+    * a **flat** kit -- the top-level components are the components.  This covers
+      a kit saved without a wrapper group, and a kit that holds one single
       component beside ordinary layers.
 
     Deciding by "exactly one top-level group" instead was wrong in a way a real
@@ -215,20 +215,22 @@ def container_children(
     pixel has exactly one group, so the component was taken for the root, its
     ``@up``/``@down`` layers were read as its children, and the kit indexed no
     components at all.  A container is therefore recognised by its *children*
-    being groups, not by being alone.
+    being components, not by being alone -- and "component" is the caller's
+    predicate: a group, or a smart object, which is what
+    ``art/library/通用按钮库.psd`` holds six of under its ``#lib`` wrapper.
 
     It takes the two accesses the rule needs rather than layers, because the
     index walks PSD layers while the exporter walks IR nodes: the same rule has
     to answer for both, or "component" means two things.
     """
-    groups = [root for root in roots if is_group(root)]
-    if len(groups) != 1:
+    wrappers = [root for root in roots if is_component(root)]
+    if len(wrappers) != 1:
         return None
-    inside = list(children(groups[0]))
+    inside = list(children(wrappers[0]))
     # An empty group is not a container: `all()` is vacuously true for it, and a
     # container with no components would report "this kit exports nothing"
     # instead of naming the empty component it actually holds.
-    if inside and all(is_group(child) for child in inside):
+    if inside and all(is_component(child) for child in inside):
         return inside
     return None
 
@@ -242,13 +244,13 @@ def document_root(layers: Sequence[Layer]) -> tuple[Layer | None, Sequence[Layer
     """
     inside = container_children(
         layers,
-        is_group=lambda layer: layer.is_group(),
+        is_component=_is_component_candidate,
         children=list,
     )
     if inside is None:
         return None, list(layers)
-    groups = [layer for layer in layers if layer.is_group()]
-    return groups[0], inside
+    wrappers = [layer for layer in layers if _is_component_candidate(layer)]
+    return wrappers[0], inside
 
 
 def _is_component_candidate(layer: Layer) -> bool:
