@@ -1,5 +1,39 @@
 {
   "components": {
+    "BlackBt": {
+      "content_hash": "a10cfeb628451db676cc8568105af7f07411fb3355277f39a4e9af5bde16ac0d",
+      "file": "art/library/ugui-kit/ugui-kit.psd",
+      "package": "ugui-kit",
+      "shape_hash": "ab0e744353e1765d04713e460081d48dbcacc8ee79986281d304080881cf92bf",
+      "size": [
+        181,
+        51
+      ],
+      "slots": [
+        "title"
+      ],
+      "states": [
+        "up",
+        "down"
+      ]
+    },
+    "BlueBt": {
+      "content_hash": "87d64fd7edf3c447668c2f32884fc6d66f435e95fa47f3269cd97f8f83d0441f",
+      "file": "art/library/ugui-kit/ugui-kit.psd",
+      "package": "ugui-kit",
+      "shape_hash": "1752a9410dcfaffe85bb1f9be4241ed7c0221370ba746094c7587ee747973c25",
+      "size": [
+        181,
+        51
+      ],
+      "slots": [
+        "title"
+      ],
+      "states": [
+        "up",
+        "down"
+      ]
+    },
     "Button": {
       "content_hash": "987f44f618b3810e7a18d970222c7c932135e94dd962fc0999880762b70e28d0",
       "file": "art/library/Shared.psb",
@@ -18,10 +52,70 @@
       ],
       "uid": "so:9271e659-064f-8441-bc5c-9f9e937c4c20"
     },
+    "Dropdown": {
+      "content_hash": "da63be2b311a248269d22a0a256247b61b8325ed5bae41cdb316b9f76deb6890",
+      "file": "art/library/ugui-kit/ugui-kit.psd",
+      "package": "ugui-kit",
+      "shape_hash": "24771f76018b7e2cfc06ec0060135cd0daddaf9cc10dba7377e0b60f06ad777a",
+      "size": [
+        452,
+        260
+      ],
+      "slots": [],
+      "states": []
+    },
+    "InputField": {
+      "content_hash": "8b3205065cde6132c811d7d2f6107b6e72a5a3b8b27207eff2e5b5fb5d1c4bb9",
+      "file": "art/library/ugui-kit/ugui-kit.psd",
+      "package": "ugui-kit",
+      "shape_hash": "f9d6f7d0f91d331648989d020656dc2caa26d1bd55f685138c7b533ab19ae67d",
+      "size": [
+        452,
+        60
+      ],
+      "slots": [],
+      "states": []
+    },
+    "ScrollView": {
+      "content_hash": "4e810df9bd7ca2d2be469b2af0790c8052605bdfad8b26ed01c7f352c2855eeb",
+      "file": "art/library/ugui-kit/ugui-kit.psd",
+      "package": "ugui-kit",
+      "shape_hash": "518b10883913652c8ecf0e0e06f3938297a6fed7b5abfe66677c8c5c3f042437",
+      "size": [
+        451,
+        341
+      ],
+      "slots": [],
+      "states": []
+    },
+    "Slider": {
+      "content_hash": "370b916df622a15c3fb787b4bd02f53836d7378f2dad733fd40c9d77a4077b8b",
+      "file": "art/library/ugui-kit/ugui-kit.psd",
+      "package": "ugui-kit",
+      "shape_hash": "8f2141e8fb6881e7ff33710f3cd5f3c78cd7ab6beaeb94049b823a58591ea336",
+      "size": [
+        454,
+        61
+      ],
+      "slots": [],
+      "states": []
+    },
+    "Toggle": {
+      "content_hash": "4792eb2ea76493e75be177c6048394bc820392fd78d55980eca5e731a315014a",
+      "file": "art/library/ugui-kit/ugui-kit.psd",
+      "package": "ugui-kit",
+      "shape_hash": "a7845f666454c2abbeb1f99bbed6f6ab0c299c1eab845a41ae6281637953f05b",
+      "size": [
+        243,
+        76
+      ],
+      "slots": [],
+      "states": []
+    },
     "bt_common_szzd": {
       "content_hash": "213f8a0961cf2d3cbe8e44386b084bebb99e142ba67c72dd396d6283c35ba46d",
       "file": "art/library/通用按钮库.psd",
-      "package": "CommonButtons",
+      "package": "通用按钮库",
       "size": [
         174,
         63
@@ -37,7 +131,7 @@
     "btn_common_10": {
       "content_hash": "de690adcbd248e718087daf51426b01b8bc0d7508b2e391ac31945b5ae22c6ce",
       "file": "art/library/通用按钮库.psd",
-      "package": "CommonButtons",
+      "package": "通用按钮库",
       "size": [
         254,
         78
@@ -49,7 +143,7 @@
     "btn_common_11": {
       "content_hash": "456cd549ae6fd7f6bc9e9f8c9328168ce2a07399d3529f8bb7b16237ae48355b",
       "file": "art/library/通用按钮库.psd",
-      "package": "CommonButtons",
+      "package": "通用按钮库",
       "size": [
         254,
         78
@@ -61,7 +155,7 @@
     "btn_common_11_0": {
       "content_hash": "9bf2f4ee2cdc29f39de4a43fd85a8460b20a80b9d892bcff957216a59c9adbd5",
       "file": "art/library/通用按钮库.psd",
-      "package": "CommonButtons",
+      "package": "通用按钮库",
       "size": [
         256,
         83
@@ -73,7 +167,7 @@
     "btn_common_33": {
       "content_hash": "6f373988dd509adc9442ac4cbe7bb66a123b28bc8c9ea33912f9c5cb6ef67867",
       "file": "art/library/通用按钮库.psd",
-      "package": "CommonButtons",
+      "package": "通用按钮库",
       "size": [
         256,
         73
@@ -85,7 +179,7 @@
     "btn_common_36": {
       "content_hash": "427393395a38c47be000888dbf1d52710cac95c3290dd69d2a428ab0d69b6526",
       "file": "art/library/通用按钮库.psd",
-      "package": "CommonButtons",
+      "package": "通用按钮库",
       "size": [
         250,
         73
@@ -98,6 +192,7 @@
       "content_hash": "8201362acb613d5a96e0a32310cee43f5594fcca73675fbeddaef92f9d3f4469",
       "file": "art/library/UICommon.psd",
       "package": "UICommon",
+      "shape_hash": "d1ec0ac26cef748aec4ffa0a6a369e307f15f1829c334c013f0164c644be9334",
       "size": [
         160,
         48
