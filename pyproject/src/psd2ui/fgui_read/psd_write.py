@@ -222,6 +222,12 @@ def _emit(
 
 
 def _state(layer: Layer, source: plan_module.Layer, report: WriteReport) -> None:
+    # ``create_pixel_layer``/``create_group`` put the name only in the legacy
+    # Pascal field, and a reader decodes that field as macroman -- measured: a
+    # product of 卡底/卡标题 opened as ``['Âç°Â∫ï', 'Âç°Ê†áÈ¢ò']``.  The property
+    # setter is what also writes the ``luni`` tagged block, and it leaves the
+    # Pascal field alone for a name macroman can carry.
+    layer.name = source.name
     layer.visible = source.visible
     if not source.visible:
         report.hidden += 1

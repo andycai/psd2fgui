@@ -19,6 +19,7 @@ import numpy as np
 import pytest
 from PIL import Image
 from psd_tools import PSDImage
+from psd_tools.constants import Tag
 
 from psd2ui.fgui_read import (
     Reading,
@@ -281,3 +282,31 @@ def _project_with(
     if picture:
         Image.new("RGBA", (4, 4), (255, 0, 0, 255)).save(package / "pic.png")
     return read_project(root)
+
+
+def test_a_chinese_name_reaches_the_place_photoshop_reads(tmp_path: Path) -> None:
+    """A name lives in two fields; only the ``luni`` one survives as text.
+
+    Measured before the fix: a product of 卡底/卡标题 opened as
+    ``['Âç°Â∫ï', 'Âç°Ê†áÈ¢ò']``, because ``create_pixel_layer`` and
+    ``create_group`` write the legacy Pascal name and nothing else -- the same
+    defect that made 16 of the 18 committed products fail ``--check`` on names.
+    """
+    reading = _project_with(
+        tmp_path,
+        display=(
+            '<image id="i1" name="卡底" src="rimg" xy="0,0" size="20,20"/>'
+            '<image id="i2" name="卡标题" src="rimg" xy="0,0" size="4,4"/>'
+        ),
+        resources='<image id="rimg" name="pic.png" path="/"/>',
+        picture=True,
+    )
+    out = tmp_path / "A.psd"
+    psd_write.write_screen(reading, reading.project.packages[0].components[0], out)
+
+    document = PSDImage.open(out)
+    assert [layer.name for layer in document] == ["卡底", "卡标题"]
+    for layer in _walk(document):
+        assert (
+            layer._record.tagged_blocks.get_data(Tag.UNICODE_LAYER_NAME) == layer.name
+        )
