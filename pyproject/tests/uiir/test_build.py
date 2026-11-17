@@ -80,6 +80,31 @@ def test_marker_conflict_blocks_the_build(marker_conflict_psd: Path, tmp_path: P
     assert "MARKER_CONFLICT" in codes(result)
 
 
+def test_a_comp_group_that_asks_to_stay_a_group_names_both_markers(
+    tmp_path: Path,
+) -> None:
+    """`#comp` is outside the type family, so the message has to add it itself.
+
+    Measured before the fix: the message was built from `type_family` alone, so
+    `#comp #group` reported "两个类型标记：group" -- one marker, and not the one
+    that had just been ruled out.
+    """
+    psd = make_psd(
+        tmp_path / "art" / "screens" / "CardScreen.psd",
+        groups={"Card #comp #group": ["plate"]},
+        layers=["bg"],
+    )
+
+    result = build.build(psd, project_root=tmp_path)
+
+    assert result.ok is False
+    message = next(
+        item.message for item in result.diagnostics if item.code == "MARKER_CONFLICT"
+    )
+    assert "#comp" in message
+    assert "#group" in message
+
+
 def test_the_whole_canvas_belongs_to_the_package(
     ambiguous_screen_psd: Path, tmp_path: Path
 ) -> None:

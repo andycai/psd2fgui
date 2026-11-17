@@ -188,10 +188,11 @@ def _enabled_effects(layer: Any) -> list[str]:
 def _is_kept(layer: Any, parsed: markers.Parsed) -> bool:
     """Whether a layer contributes content, even when it is hidden.
 
-    ``#comp`` used to be one of these conditions; it is no longer a marker, so a
-    name carrying it is just a name and keeps nothing.  The rest stand: a state
-    layer is content the component needs, and ``#keep`` is the one way to say
-    "hidden, but export it" -- menus and dialogs ship closable by default.
+    ``#comp`` used to be one of these conditions; it is a marker again, but it asks
+    for a component rather than for content, so a hidden layer carrying only
+    ``#comp`` still exports nothing.  The rest stand: a state layer is content the
+    component needs, and ``#keep`` is the one way to say "hidden, but export it"
+    -- menus and dialogs ship closable by default.
     """
     return bool(
         layer.visible
@@ -228,10 +229,9 @@ def _report_unknown_markers(
 ) -> None:
     """Report tokens that look like markers but are not, and say why.
 
-    A retired code needs no code to rename it to: ``#comp`` decided whether a
-    layer was a component, and that question is answered by the document's place
-    and by content now, so there is nothing to write instead of it.  What the
-    artist does need to know is that the token is inert.
+    A retired code needs no code to rename it to: a token that used to decide what
+    a layer *was* has no replacement now that the document's place and the layer's
+    content decide.  What the artist does need to know is that the token is inert.
     """
     retired = {
         token: markers.RETIRED_CODES[token[1:].split("=")[0]]
@@ -445,10 +445,17 @@ def read_document(
                     uid,
                 )
             if markers.conflicts(name):
+                families = set(markers.type_family(name))
+                if "comp" in name.markers and "group" in name.markers:
+                    # `#comp` is deliberately outside the type family -- a role
+                    # marker already makes a group a component -- so naming only
+                    # the family would report "group" alone and leave the artist
+                    # guessing which other marker disagreed.
+                    families.add("comp")
                 diags.error(
                     "MARKER_CONFLICT",
                     "同一图层出现两个类型标记："
-                    + "、".join(sorted(markers.type_family(name)))
+                    + "、".join("#" + code for code in sorted(families))
                     + "；请只保留一个",
                     uid,
                 )
