@@ -179,7 +179,7 @@ def _walk(
     slack: _Slack,
     out: list[Difference],
 ) -> None:
-    if [node.node.name for node in left] != [node.node.name for node in right]:
+    if len(left) != len(right):
         out.append(
             Difference(
                 where,
@@ -192,6 +192,14 @@ def _walk(
 
     for expected, actual in zip(left, right, strict=True):
         here = f"{where}/{expected.node.name}"
+        if expected.node.name != actual.node.name:
+            # The forward direction rewrites a Chinese name as pinyin, so the two
+            # sides of the loop rarely agree on a name.  Reporting that and
+            # carrying on is the point: returning here switched off every
+            # position, size, text and pixel comparison -- measured on
+            # Main/Screen.xml, which reported one 'tree' difference and nothing
+            # else.  A count mismatch above is the case pairing cannot survive.
+            out.append(Difference(here, "name", expected.node.name, actual.node.name))
         if expected.tag != actual.tag:
             out.append(Difference(here, "tree", expected.tag, actual.tag))
             continue

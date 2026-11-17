@@ -171,6 +171,61 @@ def test_an_ambiguous_name_is_refused() -> None:
     assert roundtrip.component(reading, "Popup/Screen.xml").size == (640, 400)
 
 
+def test_a_renamed_element_still_gets_its_geometry_compared() -> None:
+    """A name the loop cannot restore must not switch the comparison off.
+
+    The forward direction rewrites a Chinese name as pinyin, so the two sides
+    rarely agree on names; an early return on that mismatch reported one ``tree``
+    difference -- measured on Main/Screen.xml -- and compared no position, size,
+    text or pixel at all.
+    """
+    reading = read_project(PRODUCT)
+    original = roundtrip.component(reading, "ugui-demo/ugui-demo.xml")
+    placed = flatten.flatten(reading, original, flatten.Findings())
+    renamed = tuple(_renamed(node, f"n{index}") for index, node in enumerate(placed))
+    moved = tuple(
+        _with_rect(node, node.rect.x + 3) if index == 0 else node
+        for index, node in enumerate(renamed)
+    )
+    differences: list[roundtrip.Difference] = []
+    roundtrip._walk(  # pyright: ignore[reportPrivateUsage]
+        placed,
+        moved,
+        "case",
+        reading,
+        reading,
+        roundtrip._Slack(anchor=0, fallbacks={}),  # pyright: ignore[reportPrivateUsage]
+        differences,
+    )
+    kinds = {difference.kind for difference in differences}
+    assert "name" in kinds
+    assert "position" in kinds
+
+
+def test_a_different_number_of_elements_is_still_a_tree_difference() -> None:
+    """Pairing by position is only sound while both sides have a partner."""
+    reading = read_project(PRODUCT)
+    original = roundtrip.component(reading, "ugui-demo/ugui-demo.xml")
+    placed = flatten.flatten(reading, original, flatten.Findings())
+    differences: list[roundtrip.Difference] = []
+    roundtrip._walk(  # pyright: ignore[reportPrivateUsage]
+        placed,
+        placed[1:],
+        "case",
+        reading,
+        reading,
+        roundtrip._Slack(anchor=0, fallbacks={}),  # pyright: ignore[reportPrivateUsage]
+        differences,
+    )
+    assert [difference.kind for difference in differences] == ["tree"]
+
+
+def _renamed(node: flatten.Placed, name: str) -> flatten.Placed:
+    import dataclasses
+
+    return dataclasses.replace(node, node=dataclasses.replace(node.node, name=name))
+
+
 def _with_rect(node: flatten.Placed, x: int) -> flatten.Placed:
     import dataclasses
 
