@@ -75,7 +75,7 @@ psd-tools 自己的 `composite/effects.py` 也写明：只有 Stroke 是支持�
 “可能渲染但精度降低”；实测是**完全不画**，而非精度差一点。
 
 而当前产物连这部分都没用上：`assets/export.py` 取 `layer.numpy()`（只有图层自身像素），
-文本又走 `<text>` 元素，样式不进产物。实测 `fguiproject/assets/ugui-demo/Screen.xml` 里那张
+文本又走 `<text>` 元素，样式不进产物。实测 `fguiproject/assets/ugui-demo/ugui-demo.xml` 里那张
 红→绿渐变的文字写的是纯色 `#ffc087`，`Shadow`/`Outline` 的投影整层消失。
 
 这台机器上也没有 Photoshop（实测 `/Applications` 中没有 PS）：
