@@ -7,7 +7,6 @@ namespace Psd2Ui.Generated
     /// <summary>包 'ugui-demo' 的 item id。</summary>
     public static class UguiDemoIds
     {
-        public const string Screen = "e8fg76gp";
         public const string ImgArrowImgDpdicon = "efay6w2h";
         public const string ImgBgColorFillcolor = "n0dune5k";
         public const string ImgButtonBlack = "oct9auui";
@@ -46,5 +45,6 @@ namespace Psd2Ui.Generated
         public const string TxtTmpbutton = "o2hg2sb4";
         public const string TxtToggleLabelLabel = "bgpr27ea";
         public const string TxtToggleLabelLabel_Hc38xkmz = "hc38xkmz";
+        public const string UguiDemo = "e8fg76gp";
     }
 }

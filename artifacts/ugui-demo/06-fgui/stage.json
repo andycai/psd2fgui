@@ -2,7 +2,7 @@
   "artifacts": [
     {
       "path": "06-fgui/report.json",
-      "sha256": "23c36ccb330fc35894a8bf7a912efbd552562421edab717287385ff0955ae13b"
+      "sha256": "c7df57c804a473ae2dfac3130a99f82e4e88d4fd837fbf8f0feaa66b9a35e226"
     }
   ],
   "degraded_nodes": [],

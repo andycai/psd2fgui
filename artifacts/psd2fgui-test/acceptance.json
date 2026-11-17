@@ -4,7 +4,7 @@
       "backends": [
         {
           "backend": "fgui",
-          "entry": "psd2fgui-test-fgui/assets/psd2fgui-test/Screen.xml",
+          "entry": "psd2fgui-test-fgui/assets/psd2fgui-test/psd2fgui-test.xml",
           "status": "passed"
         }
       ],

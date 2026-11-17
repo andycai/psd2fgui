@@ -21,6 +21,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 from PIL import Image
+from psd_tools import PSDImage
+
 from psd2ui.fgui_read import (
     check,
     compare,
@@ -32,7 +34,6 @@ from psd2ui.fgui_read import (
 from psd2ui.fgui_read import (
     report as report_module,
 )
-from psd_tools import PSDImage
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 PRODUCT = REPO_ROOT / "fguiproject"
@@ -43,7 +44,8 @@ SOURCE_DESIGN = REPO_ROOT / "art" / "screens" / "ugui-demo.psd"
 def demo():
     reading = read_project(PRODUCT)
     package = reading.project.package("ugui-demo")
-    screen = next(c for c in package.components if c.name == "Screen.xml")
+    assert package is not None
+    screen = next(c for c in package.components if c.name == "ugui-demo.xml")
     return reading, screen
 
 
@@ -105,7 +107,8 @@ def test_a_type_layer_is_reported_as_text(tmp_path: Path) -> None:
     """The text reader only answers for layers that really are text."""
     reader = read_project(PRODUCT)
     package = reader.project.package("ugui-demo")
-    screen = next(c for c in package.components if c.name == "Screen.xml")
+    assert package is not None
+    screen = next(c for c in package.components if c.name == "ugui-demo.xml")
     built = plan.build(
         reader, screen, text_mode="layers", text_findings=text.TextFindings()
     )
@@ -167,7 +170,7 @@ def test_the_report_states_what_it_could_not_draw(demo, written) -> None:
     built, written_report, _ = written
     payload = report_module.build_report(reading, screen, built, written_report).report()
     assert payload["schema"] == report_module.SCHEMA
-    assert payload["component"] == "Screen.xml"
+    assert payload["component"] == "ugui-demo.xml"
     assert as_dict(payload["plan"])["undrawn"] == {}
     assert as_dict(payload["written"])["layers"] > 0  # type: ignore[operator]
     assert payload["pixels"] is None, "no comparison was made, so none is claimed"

@@ -16,10 +16,11 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from psd2ui.fgui_read import model, plan, psd_write, read_project, text
-from psd2ui.generate.fgui import schema
 from psd_tools import PSDImage
 from psd_tools.api.layers import Layer
+
+from psd2ui.fgui_read import model, plan, psd_write, read_project, text
+from psd2ui.generate.fgui import schema
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 PRODUCT = REPO_ROOT / "fguiproject"
@@ -123,7 +124,7 @@ def test_the_demo_screen_leaves_nothing_undrawn() -> None:
     reading = read_project(PRODUCT)
     package = reading.project.package("ugui-demo")
     assert package is not None
-    screen = next(c for c in package.components if c.name == "Screen.xml")
+    screen = next(c for c in package.components if c.name == "ugui-demo.xml")
     built = plan.build(reading, screen, text_findings=text.TextFindings())
     assert built.undrawn == {}
     assert built.text_regions, "the screen has text layers"
@@ -134,7 +135,7 @@ def test_a_repeated_layer_name_is_kept_as_the_editor_wrote_it() -> None:
     reading = read_project(PRODUCT)
     package = reading.project.package("ugui-demo")
     assert package is not None
-    screen = next(c for c in package.components if c.name == "Screen.xml")
+    screen = next(c for c in package.components if c.name == "ugui-demo.xml")
     built = plan.build(reading, screen, text_findings=text.TextFindings())
     names = [layer.name for layer in built.layers]
     assert len(names) > len(set(names)), "the demo screen is known to repeat a name"

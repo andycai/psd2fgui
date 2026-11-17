@@ -2,7 +2,7 @@
 <packageDescription id="8f224017">
   <resources>
     <component id="0n32mhnp" name="btn_radio_button_small.xml" path="/components/"/>
-    <component id="5qq4jex6" name="Screen.xml" path="/" exported="true"/>
+    <component id="5qq4jex6" name="psd2fgui-test.xml" path="/" exported="true"/>
     <component id="69ew5t2y" name="btn_button_big.xml" path="/components/"/>
     <component id="802kf8jp" name="slider_com_slider.xml" path="/components/"/>
     <component id="aaam06sj" name="aaam06sj.xml" path="/components/"/>

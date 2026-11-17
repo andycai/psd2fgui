@@ -18,6 +18,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 from PIL import Image
+
 from psd2ui.commands import reverse
 from psd2ui.fgui_read import flatten, plan, read_project, roundtrip
 
@@ -32,13 +33,15 @@ def loop(tmp_path_factory: pytest.TempPathFactory) -> dict:
     code = reverse.run_reverse(
         project=PRODUCT,
         out_dir=out,
-        screens=("ugui-demo/Screen.xml",),
+        screens=("ugui-demo/ugui-demo.xml",),
         text_layers=True,
         roundtrip=True,
     )
     assert code == 0
     payload = json.loads((out / reverse.STAGE / "report.json").read_text("utf-8"))
-    rebuilt = read_project(out / reverse.STAGE / ".roundtrip" / "Screen" / "fguiproject")
+    rebuilt = read_project(
+        out / reverse.STAGE / ".roundtrip" / "ugui-demo" / "fguiproject"
+    )
     return {
         "out": out,
         "payload": payload,
@@ -52,7 +55,7 @@ def test_the_loop_rebuilds_every_element(loop) -> None:
     differences = roundtrip.compare(
         loop["original"],
         loop["rebuilt"],
-        ("ugui-demo/Screen.xml",),
+        ("ugui-demo/ugui-demo.xml",),
         font_fallbacks=loop["fallbacks"],
     )
     kinds = roundtrip.summary(differences)
@@ -71,7 +74,7 @@ def test_only_the_reported_font_substitution_remains(loop) -> None:
     differences = roundtrip.compare(
         loop["original"],
         loop["rebuilt"],
-        ("ugui-demo/Screen.xml",),
+        ("ugui-demo/ugui-demo.xml",),
         font_fallbacks=loop["fallbacks"],
     )
     assert {difference.kind for difference in differences} == {"font-substituted"}
@@ -81,7 +84,7 @@ def test_only_the_reported_font_substitution_remains(loop) -> None:
 def test_without_the_reported_fallbacks_a_substitution_is_a_difference(loop) -> None:
     """The negative control: nothing is tolerated unless the restore said so."""
     differences = roundtrip.compare(
-        loop["original"], loop["rebuilt"], ("ugui-demo/Screen.xml",), font_fallbacks={}
+        loop["original"], loop["rebuilt"], ("ugui-demo/ugui-demo.xml",), font_fallbacks={}
     )
     assert any(difference.kind == "text" for difference in differences)
 
@@ -89,7 +92,7 @@ def test_without_the_reported_fallbacks_a_substitution_is_a_difference(loop) -> 
 def test_a_moved_element_is_reported() -> None:
     """Position is exact, or the loop proves nothing about layout."""
     reading = read_project(PRODUCT)
-    original = roundtrip.component(reading, "ugui-demo/Screen.xml")
+    original = roundtrip.component(reading, "ugui-demo/ugui-demo.xml")
     placed = flatten.flatten(reading, original, flatten.Findings())
     shifted = tuple(
         _with_rect(node, node.rect.x + 1) if index == 0 else node
@@ -164,7 +167,7 @@ def test_an_ambiguous_name_is_refused() -> None:
     reading = read_project(PRODUCT)
     with pytest.raises(KeyError, match="ambiguous"):
         roundtrip.component(reading, "Screen.xml")
-    assert roundtrip.component(reading, "ugui-demo/Screen.xml").size == (750, 1334)
+    assert roundtrip.component(reading, "ugui-demo/ugui-demo.xml").size == (750, 1334)
     assert roundtrip.component(reading, "Popup/Screen.xml").size == (640, 400)
 
 
@@ -228,7 +231,7 @@ def test_the_raster_path_writes_pictures_where_the_text_was(tmp_path: Path) -> N
     because a caller choosing the cheap path should be able to read what it costs.
     """
     reading = read_project(PRODUCT)
-    component = roundtrip.component(reading, "ugui-demo/Screen.xml")
+    component = roundtrip.component(reading, "ugui-demo/ugui-demo.xml")
     built = plan.build(reading, component)
     kinds = {type(layer).__name__ for layer in _walk(built.layers)}
     assert "TextLayer" not in kinds

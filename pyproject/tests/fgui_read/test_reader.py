@@ -135,11 +135,11 @@ def test_the_projects_own_product_reads_back() -> None:
     reading = read_project(PRODUCT)
     assert reading.ledger.clean()
     # The product holds one package per document and per component group, so the
-    # demo screen is looked up inside its own package: several packages call
-    # their leading description Screen.xml.
+    # demo screen is looked up inside its own package: several packages hold a
+    # component of the same name, and one package may now hold several screens.
     demo = reading.project.package("ugui-demo")
     assert demo is not None
-    screen = next(c for c in demo.components if c.name == "Screen.xml")
+    screen = next(c for c in demo.components if c.name == "ugui-demo.xml")
     assert screen.size == (750, 1334)
     assert [node.name for node in screen.display] == [
         "img_bg_color_fillcolor",

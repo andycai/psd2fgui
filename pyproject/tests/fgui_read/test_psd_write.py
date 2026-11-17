@@ -18,6 +18,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 from PIL import Image
+from psd_tools import PSDImage
+
 from psd2ui.fgui_read import (
     Reading,
     ReadingError,
@@ -30,7 +32,6 @@ from psd2ui.fgui_read import (
     roundtrip,
 )
 from psd2ui.generate.fgui import schema
-from psd_tools import PSDImage
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 PRODUCT = REPO_ROOT / "fguiproject"
@@ -57,7 +58,7 @@ def _composite(path: Path) -> np.ndarray:
 @pytest.fixture(scope="module")
 def demo() -> tuple[Reading, model.Component]:
     reading = read_project(PRODUCT)
-    screen = roundtrip.component(reading, "ugui-demo/Screen.xml")
+    screen = roundtrip.component(reading, "ugui-demo/ugui-demo.xml")
     return reading, screen
 
 

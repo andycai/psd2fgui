@@ -12,7 +12,7 @@
       "type": "button"
     },
     {
-      "file": "assets/psd2fgui-test/Screen.xml",
+      "file": "assets/psd2fgui-test/psd2fgui-test.xml",
       "id": "5qq4jex6",
       "node": "c_5qq4jex6",
       "package": "psd2fgui-test",
@@ -129,7 +129,7 @@
   "engine": "uiir",
   "files": [
     "assets/psd2fgui-test/components/btn_radio_button_small.xml",
-    "assets/psd2fgui-test/Screen.xml",
+    "assets/psd2fgui-test/psd2fgui-test.xml",
     "assets/psd2fgui-test/components/btn_button_big.xml",
     "assets/psd2fgui-test/components/slider_com_slider.xml",
     "assets/psd2fgui-test/components/aaam06sj.xml",
@@ -354,13 +354,17 @@
   "package": "psd2fgui-test",
   "packages": [
     {
-      "component": "assets/psd2fgui-test/Screen.xml",
       "components": "assets/psd2fgui-test/components",
-      "id": "c_5qq4jex6",
       "images": "assets/psd2fgui-test/images",
       "kind": "screen",
       "module": null,
-      "package": "psd2fgui-test"
+      "package": "psd2fgui-test",
+      "screens": [
+        {
+          "component": "assets/psd2fgui-test/psd2fgui-test.xml",
+          "id": "c_5qq4jex6"
+        }
+      ]
     }
   ],
   "project": "artifacts/psd2fgui-test-fgui/game.fairy",
@@ -491,7 +495,7 @@
   ],
   "schema": "psd2ui.fgui-ir-report/1",
   "screen": {
-    "component": "assets/psd2fgui-test/Screen.xml",
+    "component": "assets/psd2fgui-test/psd2fgui-test.xml",
     "id": "c_5qq4jex6",
     "package": "psd2fgui-test"
   },

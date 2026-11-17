@@ -53,14 +53,14 @@ uv run --project pyproject psd2ui library art/library               # 组件库�
 
 | 端 | 入口 | 打开方式 |
 |---|---|---|
-| FairyGUI | `fguiproject/assets/ugui-demo/Screen.xml` | 用 FairyGUI Editor 打开 `fguiproject/game.fairy` 工程，进入 `Screen` 组件 |
+| FairyGUI | `fguiproject/assets/ugui-demo/ugui-demo.xml` | 用 FairyGUI Editor 打开 `fguiproject/game.fairy` 工程，进入 `ugui-demo` 组件 |
 
 `artifacts/ugui-demo/manifest.json` 的 `entries` 是**程序读取入口的权威字段**：
 
 ```json
 {
   "entries": {
-    "fgui": {"kind": "component", "path": "fguiproject/assets/ugui-demo/Screen.xml"}
+    "fgui": {"kind": "component", "path": "fguiproject/assets/ugui-demo/ugui-demo.xml"}
   }
 }
 ```

@@ -1,7 +1,7 @@
 {
   "components": [
     {
-      "file": "assets/ugui-demo/Screen.xml",
+      "file": "assets/ugui-demo/ugui-demo.xml",
       "id": "e8fg76gp",
       "node": "c_e8fg76gp",
       "package": "ugui-demo",
@@ -18,7 +18,7 @@
   ],
   "engine": "uiir",
   "files": [
-    "assets/ugui-demo/Screen.xml",
+    "assets/ugui-demo/ugui-demo.xml",
     "assets/ugui-demo/images/r0226d366.png",
     "assets/ugui-demo/images/r0c3c7984.png",
     "assets/ugui-demo/images/r19b60ca8.png",
@@ -64,13 +64,17 @@
   "package": "ugui-demo",
   "packages": [
     {
-      "component": "assets/ugui-demo/Screen.xml",
       "components": "assets/ugui-demo/components",
-      "id": "c_e8fg76gp",
       "images": "assets/ugui-demo/images",
       "kind": "screen",
       "module": null,
-      "package": "ugui-demo"
+      "package": "ugui-demo",
+      "screens": [
+        {
+          "component": "assets/ugui-demo/ugui-demo.xml",
+          "id": "c_e8fg76gp"
+        }
+      ]
     }
   ],
   "project": "fguiproject/game.fairy",
@@ -245,7 +249,7 @@
   ],
   "schema": "psd2ui.fgui-ir-report/1",
   "screen": {
-    "component": "assets/ugui-demo/Screen.xml",
+    "component": "assets/ugui-demo/ugui-demo.xml",
     "id": "c_e8fg76gp",
     "package": "ugui-demo"
   },

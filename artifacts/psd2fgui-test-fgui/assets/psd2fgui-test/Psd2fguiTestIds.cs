@@ -7,7 +7,6 @@ namespace Psd2Ui.Generated
     /// <summary>包 'psd2fgui-test' 的 item id。</summary>
     public static class Psd2fguiTestIds
     {
-        public const string Screen = "5qq4jex6";
         public const string Aaam06sj = "aaam06sj";
         public const string Ajhzvttp = "ajhzvttp";
         public const string BtnButtonBig = "69ew5t2y";
@@ -34,6 +33,7 @@ namespace Psd2Ui.Generated
         public const string ImgYuanJiaoJuXing_N83zhh5yd = "83zhh5yd";
         public const string ImgYuanJiaoJuXing_Wnxwrb1e = "wnxwrb1e";
         public const string J05xbwue = "j05xbwue";
+        public const string Psd2fguiTest = "5qq4jex6";
         public const string Rl6rll64 = "rl6rll64";
         public const string SliderComSlider = "802kf8jp";
         public const string Title = "cmy71y0v";

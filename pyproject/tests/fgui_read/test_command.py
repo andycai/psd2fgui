@@ -27,7 +27,7 @@ SOURCE_DESIGN = REPO_ROOT / "art" / "screens" / "ugui-demo.psd"
 def restored(tmp_path_factory: pytest.TempPathFactory) -> Path:
     out = tmp_path_factory.mktemp("restore")
     code = reverse.run_reverse(
-        project=PRODUCT, out_dir=out, screens=("ugui-demo/Screen.xml",)
+        project=PRODUCT, out_dir=out, screens=("ugui-demo/ugui-demo.xml",)
     )
     assert code == 0
     return out / reverse.STAGE
@@ -58,8 +58,8 @@ def test_a_product_is_written_under_its_package(restored: Path) -> None:
     This project holds two ``Screen.xml`` of different sizes; a flat layout let
     one product overwrite the other, which loses a whole screen without a word.
     """
-    assert (restored / "ugui-demo" / "Screen.psd").is_file()
-    size = _size(restored / "ugui-demo" / "Screen.psd")
+    assert (restored / "ugui-demo" / "ugui-demo.psd").is_file()
+    size = _size(restored / "ugui-demo" / "ugui-demo.psd")
     assert size == (750, 1334)
 
 
@@ -90,7 +90,7 @@ def test_the_report_states_the_run(restored: Path) -> None:
     assert payload["restored"] == 1
     assert payload["incomplete"] == []
     component = payload["components"][0]
-    assert component["component"] == "Screen.xml"
+    assert component["component"] == "ugui-demo.xml"
     assert component["plan"]["undrawn"] == {}
     assert component["problems"] == []
     assert component["written"]["layers"] > 0
@@ -102,7 +102,7 @@ def test_two_runs_write_the_same_report(tmp_path: Path) -> None:
     second = tmp_path / "two"
     for out in (first, second):
         assert reverse.run_reverse(
-            project=PRODUCT, out_dir=out, screens=("ugui-demo/Screen.xml",)
+            project=PRODUCT, out_dir=out, screens=("ugui-demo/ugui-demo.xml",)
         ) == 0
     left = (first / reverse.STAGE / "report.json").read_bytes()
     right = (second / reverse.STAGE / "report.json").read_bytes()
@@ -111,7 +111,7 @@ def test_two_runs_write_the_same_report(tmp_path: Path) -> None:
 
 def test_check_reports_no_problem_on_a_fresh_product(tmp_path: Path) -> None:
     code = reverse.run_reverse(
-        project=PRODUCT, out_dir=tmp_path, screens=("ugui-demo/Screen.xml",), verify=True
+        project=PRODUCT, out_dir=tmp_path, screens=("ugui-demo/ugui-demo.xml",), verify=True
     )
     assert code == 0
     payload = json.loads((tmp_path / reverse.STAGE / "report.json").read_text("utf-8"))
@@ -126,12 +126,12 @@ def test_a_comparison_masks_the_text_and_leaves_no_residue(tmp_path: Path) -> No
     """
     reference = tmp_path / "reference" / "ugui-demo"
     reference.mkdir(parents=True)
-    (reference / "Screen.psd").write_bytes(SOURCE_DESIGN.read_bytes())
+    (reference / "ugui-demo.psd").write_bytes(SOURCE_DESIGN.read_bytes())
 
     code = reverse.run_reverse(
         project=PRODUCT,
         out_dir=tmp_path / "out",
-        screens=("ugui-demo/Screen.xml",),
+        screens=("ugui-demo/ugui-demo.xml",),
         reference=tmp_path / "reference",
     )
     assert code == 0
@@ -151,7 +151,7 @@ def test_a_missing_reference_is_not_a_comparison(tmp_path: Path) -> None:
     code = reverse.run_reverse(
         project=PRODUCT,
         out_dir=tmp_path / "out",
-        screens=("ugui-demo/Screen.xml",),
+        screens=("ugui-demo/ugui-demo.xml",),
         reference=empty,
     )
     assert code == 0
@@ -184,7 +184,7 @@ def test_text_layers_are_only_asked_for_when_the_editor_exists(
             "--out",
             str(tmp_path),
             "--screen",
-            "ugui-demo/Screen.xml",
+            "ugui-demo/ugui-demo.xml",
             "--text-layers",
         ]
     )

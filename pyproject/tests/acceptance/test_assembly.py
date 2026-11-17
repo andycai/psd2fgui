@@ -60,7 +60,7 @@ def test_the_canonical_product_is_assembled():
 
     assert sorted(result) == ["fgui"]
     assert _statuses(result) == {"fgui": "passed"}
-    assert result["fgui"]["entry"].endswith("assets/ugui-demo/Screen.xml")
+    assert result["fgui"]["entry"].endswith("assets/ugui-demo/ugui-demo.xml")
     for backend, entry in result.items():
         assert entry["detail"] == "", backend
 

@@ -3424,6 +3424,8 @@
   "schema": "psd2ui.uiir/1",
   "screens": {
     "ugui-demo": {
+      "document": "art/screens/ugui-demo",
+      "name": "ugui-demo",
       "package": "ugui-demo",
       "root": "c_e8fg76gp",
       "rung": "path",

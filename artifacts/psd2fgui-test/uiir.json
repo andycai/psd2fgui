@@ -2800,6 +2800,8 @@
   "schema": "psd2ui.uiir/1",
   "screens": {
     "psd2fgui-test": {
+      "document": "art/screens/psd2fgui-test",
+      "name": "psd2fgui-test",
       "package": "psd2fgui-test",
       "root": "c_5qq4jex6",
       "rung": "path",

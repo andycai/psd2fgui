@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <packageDescription id="c33b08b3">
   <resources>
-    <component id="e8fg76gp" name="Screen.xml" path="/" exported="true"/>
+    <component id="e8fg76gp" name="ugui-demo.xml" path="/" exported="true"/>
     <image id="r0226d366" name="r0226d366.png" path="/images/"/>
     <image id="r0c3c7984" name="r0c3c7984.png" path="/images/"/>
     <image id="r19b60ca8" name="r19b60ca8.png" path="/images/" scale="9grid" scale9grid="10,10,25,25"/>
