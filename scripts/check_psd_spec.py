@@ -138,6 +138,10 @@ RULES: dict[str, Rule] = {
     "LIST_ITEM_ORPHAN": Rule(
         "§3.2", "把 #item 移到某个 #list 组的直接子层上；没有 #list 就删掉这个不起作用的标记"
     ),
+    "COMP_ORPHAN": Rule(
+        "§3.2",
+        "把 #comp 放到要成为组件的那个组上；智能对象不需要它（角色标记、共享 uid 或库索引决定）",
+    ),
     # --- layers that cannot be exported separately (§2.5) -----------------
     "EFFECT_UNSUPPORTED": Rule(
         "§2.5.1", "把调整层合并/烘焙进它影响的像素层后删掉它；它若不属于任何组，先移进受影响的那一组"

@@ -1704,6 +1704,13 @@ def _element_kind(node: Any, document: Any) -> tuple[str, dict[str, Any]]:
         # what a layer *is* in the editor's vocabulary (btn, list, ...) and
         # "item" is a relationship to one owner.
         return ("component", {"component": True, "list_item": True})
+    if node.markers.has("comp") and node.kind in _GROUP_KINDS:
+        # `#comp` asks for a component of its own: a block built once and placed
+        # many times, which is what makes one place's visibility and position
+        # control every copy.  Flagged rather than made a role for the same
+        # reason as `#item`: it names no control, so there is no editor extension
+        # to map it to -- the group's own artwork is what the description draws.
+        return ("component", {"component": True})
     if node.kind in _GROUP_KINDS:
         return ("group", {})
     return ("image", {})

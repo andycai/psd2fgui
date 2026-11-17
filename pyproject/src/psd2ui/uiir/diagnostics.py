@@ -50,6 +50,12 @@ ERROR_CODES = frozenset(
         # does nothing.  An error rather than a warning because the product then
         # silently differs from what the name says.
         "LIST_ITEM_ORPHAN",
+        # `#comp` makes a group one component of its own.  On a smart object or a
+        # pixel layer it is an instruction with no owner -- those become
+        # components through a role marker, a shared uid or the library index
+        # (2.4.9), and reading `#comp` there is the rule that once turned 330
+        # unmarked copies into 330 empty descriptions.
+        "COMP_ORPHAN",
     }
 )
 

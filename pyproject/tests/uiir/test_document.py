@@ -272,28 +272,22 @@ def test_the_removed_nine_slice_marker_is_silent(tmp_path: Path) -> None:
     assert [item for item in diags if item.code == "UNKNOWN_MARKER"] == []
 
 
-def test_a_retired_comp_token_is_reported_and_stays_in_the_name(
-    tmp_path: Path,
-) -> None:
-    """``#comp`` is gone, and the group it used to mark is an ordinary group.
+def test_a_comp_token_is_stripped_and_defines_a_component(tmp_path: Path) -> None:
+    """``#comp`` is a marker again, so the name loses it and no warning is raised.
 
-    Reporting is the point: "this is re-usable" no longer has a written form,
-    so the only useful message is that the token does nothing.
+    While it was retired the name kept the token and the marker was reported as
+    unrecognised; both are the opposite of what the artist wrote it for.
     """
     source = make_psd(
-        tmp_path / "art" / "screens" / "Retired.psd",
+        tmp_path / "art" / "screens" / "Comp.psd",
         groups={"Card #comp": ["title"]},
     )
 
     document, diags = walk(source, tmp_path)
 
-    reported = [item for item in diags if item.code == "UNKNOWN_MARKER"]
-    assert [item.message for item in reported] == [
-        "无法识别的标记，已按普通名字处理：#comp；已改名：#comp（已取消）"
-    ]
-    assert reported[0].detail["retired"] == {"#comp": ""}
+    assert [item for item in diags if item.code == "UNKNOWN_MARKER"] == []
     names = {node.uid: node.name for node in document.nodes.values()}
-    assert "Card #comp" in names.values()
+    assert "Card" in names.values()
 
 
 # --- `#item` belongs on a `#list`'s direct child -----------------------------

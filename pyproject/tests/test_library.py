@@ -183,19 +183,18 @@ def test_a_component_marked_with_a_role_is_indexed_under_its_bare_name():
     assert [entry.id for entry in entries] == ["card"]
 
 
-def test_a_retired_marker_stays_in_the_name():
-    """`#comp` is gone from the vocabulary; a name carrying it is just a name.
+def test_a_comp_marker_is_not_part_of_the_id():
+    """`#comp` is a marker again, so it is stripped from the id like `#btn`.
 
-    It used to mean "this group is a component", which the container and path
-    rules answer now.  Keeping it out of the id would be the old behaviour
-    without the old meaning, so the token stays where it was typed and the
-    reader reports it as unrecognised.
+    Measured earlier, while it was retired: the index kept `#comp` and the screen
+    that links the component names its file, so the reference could never find
+    its entry.  A marker is not part of what a component is called.
     """
     group = _group("card #comp", [Fake("@up")])
 
     entries, _ = library.components_of([_group("Kit", [group])], package="Common", file="Kit.psd")
 
-    assert [entry.id for entry in entries] == ["card #comp"]
+    assert [entry.id for entry in entries] == ["card"]
 
 
 def test_a_component_without_area_is_reported_not_indexed():

@@ -8,7 +8,7 @@ from pathlib import Path
 from psd2ui.ir import serialize
 from psd2ui.uiir import build
 
-from .conftest import REPO_ROOT
+from .conftest import REPO_ROOT, make_psd
 
 
 def codes(result: build.Built) -> list[str]:
@@ -128,6 +128,75 @@ def test_a_partial_identity_blocks_the_build(partial_lyid_psd: Path, tmp_path: P
     result = build.build(partial_lyid_psd, project_root=tmp_path)
     assert result.ok is False
     assert "LAYER_ID_MISSING" in codes(result)
+
+
+# --- `#comp` is how a screen's group becomes a component ---------------------
+#
+# Without it a screen's group was structure only: a block the artist built once
+# and placed three times became three unrelated copies, so moving it or hiding it
+# meant editing every copy (and a group the artist hid hid nothing -- see the
+# `_place` wrapper note).
+
+
+def test_a_comp_group_becomes_a_component_of_its_own(tmp_path: Path) -> None:
+    source = make_psd(
+        tmp_path / "art" / "screens" / "CardScreen.psd",
+        groups={"Card #comp": ["plate"], "Header": ["title"]},
+        layers=["bg"],
+    )
+
+    result = build.build(source, project_root=tmp_path)
+
+    assert result.ok is True
+    # Flagged rather than given a kind of its own, the way `#item` is: the
+    # record *is* a component, and `component: true` is what the generator reads
+    # to give it a description (mapping.is_component_root).
+    flagged = [
+        record
+        for record in result.payload["elements"].values()
+        if record.get("component") is True
+    ]
+    assert len(flagged) == 1
+    names = result.payload["documents"][0]["nodes"]
+    assert names[flagged[0]["uid"]]["name"] == "Card"
+    # The unmarked group is still structure: one flag, not a new default.
+    groups = [
+        record for record in result.payload["elements"].values() if record["kind"] == "group"
+    ]
+    assert len(groups) == 1
+
+
+def test_a_comp_group_gets_its_own_description(tmp_path: Path) -> None:
+    """The flag reaches the product: one component description for the block."""
+    from psd2ui.generate.fgui_ir import generator
+
+    source = make_psd(
+        tmp_path / "art" / "screens" / "CardScreen.psd",
+        groups={"Card #comp": ["plate"], "Header": ["title"]},
+        layers=["bg"],
+    )
+    result = build.build(source, project_root=tmp_path)
+
+    specs, _, _, _ = generator.component_specs(
+        result.payload, join={}, package_name="CardScreen"
+    )
+
+    # The screen root plus the `#comp` block; the unmarked Header is not one.
+    assert sorted(spec.node_type for spec in specs) == ["container", "container"]
+    assert len(specs) == 2
+
+
+def test_comp_on_a_layer_that_is_not_a_group_is_reported(tmp_path: Path) -> None:
+    """A marker that silently does nothing is an error, as with `#item`."""
+    source = make_psd(
+        tmp_path / "art" / "screens" / "Orphan.psd",
+        groups={"Card": ["plate #comp"]},
+    )
+
+    result = build.build(source, project_root=tmp_path)
+
+    assert result.ok is False
+    assert "COMP_ORPHAN" in codes(result)
 
 
 def test_a_duplicate_identity_blocks_the_build(duplicate_lyid_psd: Path, tmp_path: Path) -> None:

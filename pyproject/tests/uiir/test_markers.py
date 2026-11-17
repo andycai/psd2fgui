@@ -200,21 +200,34 @@ def test_a_glued_letter_code_is_a_marker(name: str) -> None:
     assert parsed.markers != {}
 
 
-def test_the_retired_comp_code_is_kept_visible_and_reported() -> None:
-    """`#comp` is not in the vocabulary; what it decided is decided elsewhere.
+def test_the_comp_code_marks_a_group_and_is_stripped_from_the_name() -> None:
+    """`#comp` asks for a component of its own, so it is a marker again.
 
-    A group is a component because of where it sits (a library document's
-    top-level group), and reuse is recognised by content, so the token has no
-    meaning left.  It stays in the base name rather than being stripped -- hiding
-    a token the reader no longer understands is how a name and its file drift
-    apart -- and it is reported, because the product really does change: the
-    group it marked used to be a component and is now an ordinary group.
+    It was retired while a group's component-ness was decided by where the
+    document sits alone, which left a screen's ``#comp`` group nothing to be.
+    A screen is where an interface's own structure lives, and a block the artist
+    builds once and places many times is a component -- so the token carries the
+    instruction and the name loses it.
     """
     parsed = markers.parse("card #comp")
 
-    assert parsed.markers == {}
-    assert parsed.base == "card #comp"
-    assert parsed.unknown == ["#comp"]
+    assert parsed.markers == {"comp": ""}
+    assert parsed.base == "card"
+    assert parsed.unknown == []
+
+
+def test_comp_beside_a_role_marker_is_allowed() -> None:
+    """Every role marker already makes the group a component, so `#comp` adds nothing.
+
+    Redundant is not contradictory: the shipping panel offers `#comp` in the same
+    grid as the type codes and says a component root may also be a button, so
+    rejecting the pair would fail a name the tool itself writes.
+    """
+    parsed = markers.parse("buy #btn #comp")
+
+    assert markers.type_family(parsed) == {"btn"}
+    assert markers.conflicts(parsed) is False
+    assert parsed.markers == {"btn": "", "comp": ""}
 
 
 @pytest.mark.parametrize("name", ["图标#grid", "红色块#9", "等级#9", "面板 #9"])

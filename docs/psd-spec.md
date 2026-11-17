@@ -74,7 +74,7 @@
 | 2.4.8 | 智能对象默认按**图片节点**出图：无角色标记、同文档内 `unique_id` 只出现一次、且 `component_id` 不在库索引里时，按图片导出 | 无违规（行为） | 图层 `kind == "smartobject"` 且不满足 2.4.9 的任一复用条件 |
 | 2.4.9 | 复用载体按**组件**出图：满足任一条件即组件——名字尾部有角色标记（`#btn`/`#toggle`/…）、同一 `unique_id` 被多次放置、`component_id` 已被库索引认领。组件体必须带一张自己的图（首个实例的栅格） | 组件体为空图是缺陷（产物里 `<displayList/>` 为空，什么都画不出） | 复用条件见 `uiir/build.py` 的 `smart_object_is_component`；回归用例 `pyproject/tests/uiir/test_smartobject_pictures.py` |
 | 2.4.10 | 出图取 Photoshop 存入的**放置栅格**（`layer.numpy()` / `topil()`），不回读画布合成，不重画；智能对象结构记录（`uid`、定义、链接、内容哈希）与图片**并存**，不二选一 | 无违规（行为） | 图片来自图层自身栅格；`documents[].nodes[].smart_object` 与 `definitions` 仍在 IR 里 |
-| 2.4.11 | **`#comp` 已取消**（不再是一个标记）。一个组是不是组件，由它在**哪份文档的哪一层**决定：库文档（`art/library/`）的顶层组是组件（2.2），界面里的组是普通组。复用不靠标记，而靠 2.4.14 的内容识别——从库复制到界面的组，内容一致就是实例。名字里剩下的 `#comp` 只是名字的一部分，报 `UNKNOWN_MARKER` | 无违规（语义约定）。把「想复用」写成「就地复制一个组」时，产物里就是两个互不同步的本地组，工具不报警（结构对得上才是实例） | 带 `#comp` 的组不出现在 `uiir.json` 的 `references` 里，且得到 `UNKNOWN_MARKER`（`uiir/markers.py` 的 `RETIRED_CODES`） |
+| 2.4.11 | **`#comp` 让一个组成为组件**（只对组有效）。库文档（`art/library/`）的顶层组本来就组件（2.2）；界面里的组默认是普通组—一结构与可见性的容器、不算组件—而写 `#comp` 的那个组**单独成为组件**，有自己的组件描述与文件，其余组不受影响。它不与任何角色标记共存（`MARKER_CONFLICT`）；放在智能对象上时它什么也不做，报 `COMP_ORPHAN`——智能对象是不是组件由 2.4.9 的三个条件决定，所以智能对象上只剩一个命名标签 | `COMP_ORPHAN`（错误）：`#comp` 写在了非组图层上。跨屏复制同一个 `#comp` 组得到的是两个互不同步的组件（要跨屏复用，把它放进库，2.2） | 带 `#comp` 的组在 `uiir.json` 的 `elements` 里带 `component: true`，并因此得到组件描述（`generate/fgui_ir/mapping.py` 的 `is_component_root`）；回归用例 `tests/uiir/test_build.py` |
 | 2.4.12 | **状态不要用复制表达。** 组件的多外观必须写成**同一组件内**的 `@up`/`@over`/`@down`/`@selected`/`@disabled` 隐藏层。普通复制智能对象得到的是同一定义的另一次放置（同 `unique_id`，属复用）；「通过拷贝新建」得到的是新定义的独立组件（不同 `unique_id`）。两者都不会成为 up/down 状态 | 无违规（语义约定）。用复制做出来的状态在产物里是一张静态图或两个互不同步的组件 | 状态只来自 `@状态` 命名的子层（`uiir.json` 的 `states`）；组件内无 `@状态` 子层而只有多份副本时，说明状态没被表达 |
 
 | 2.4.13 | **跨 PSD 复用的识别键是 payload 哈希，其次是组件 id。** 从 kit 复制组件到界面 PSD 时，Photoshop 给副本分配**新的** `unique_id`（实测），所以 uuid 不能跨文档桥接；副本的 payload 与 kit 原件**逐字节相同**（实测 sha256 一致），因此库索引记录原件 uid 与 payload 哈希，构建时按哈希把副本归一到 kit 的定义；哈希对不上时再按组件 id（库文件名去扩展名）匹配，覆盖链接放置与 payload 读不出的情形 | 无违规（语义约定）。两个键都对不上 → `LIB_UNKNOWN_COMPONENT` 警告，副本按图片处理 | 索引 `index.json` 条目的 `uid` 与 `content_hash`；`psd2ui library --check`；`uiir/build.py` 的 `pull_library_documents` / `_entry_for` / `resolve_copies`，回归用例 `pyproject/tests/uiir/test_smartobject_pictures.py` |
@@ -91,7 +91,7 @@
 
 **一个文件里的副本要在另一个文件里才谈得上复用。** 一份文档只有一个包，包名由路径给出（2.2），所以文档内部的组不可能成为「另一个包」里的组件：要跨文件复用，就把它放进 `art/library/<包名>/` 的库 PSD，再从界面 PSD 复制。构造索引是为了**另一个文件**里的 kit；`pkg` 指向的是库文件路径声明的那一个包。
 
-实测（2026-11-06，复用与标记的对照）：同一份 PSD 里「纯组复制一次」得到两个独立组件、`references` 为 0；「智能对象复制一次」与「无标记智能对象复制一次」都得到 1 个定义 + 2 条 `references`。所以复用与否只取决于 `unique_id` 是否共享。当时的对照用了 `#comp`，该标记现已取消（2.4.11）：单实例的智能对象要成为组件，靠角色标记或库索引认领（2.4.9）。
+实测（2026-11-06，复用与标记的对照）：同一份 PSD 里「纯组复制一次」得到两个独立组件、`references` 为 0；「智能对象复制一次」与「无标记智能对象复制一次」都得到 1 个定义 + 2 条 `references`。所以复用与否只取决于 `unique_id` 是否共享。组要跨屏复用仍靠库（2.2）或内容识别（2.4.14）；`#comp` 只决定「这个组是不是一个组件」，不把两个副本变成一个共享定义。
 
 ### 2.5 调整层与图层效果
 
@@ -191,10 +191,11 @@ value    := 1*( 字母 / 数字 / "," / "_" / "-" / "." )
 | 标记 | 值 | 语义 |
 | --- | --- | --- |
 | `#keep` | 无 | 隐藏层仍保留进产物 |
+| `#comp` | 无 | 这个组是一个组件（只对组有效，见 2.4.11） |
 
 `#screen` / `#lib` 仍在词表里，但**不再声明包**（2.2）：它们只把 token 从展示名里剥掉，并让隐藏层保留（2.3.2）。保留这两个 code 是为了不动旧文件的展示名与产物；新文件没有理由写它们。
 
-`#comp` **已取消**：一个组是不是组件由文档位置决定（库文档的顶层组是组件，2.2），不再有标记可写；名字里残留的 token 报 `UNKNOWN_MARKER`，产物形态与写之前不同（那个组现在是普通组）。
+`#comp` **只对组有效**：界面里的组默认是结构，写 `#comp` 的那个组单独成为组件（2.4.11）。它与类型标记互斥（`MARKER_CONFLICT`）；写在智能对象或其他非组图层上报 `COMP_ORPHAN`，因为智能对象是不是组件由 2.4.9 决定。
 
 **类型标记（role，同一层最多一个，否则 `MARKER_CONFLICT`）**
 
@@ -329,7 +330,7 @@ uv run --project pyproject python scripts/check_psd_structure.py art/screens/ --
 
 ### 7.2 错误码（阻断）
 
-`LINK_MISSING` / `LINK_CYCLE` / `LINK_DEPTH` / `SO_UNREADABLE` / `SO_OWNER_CONFLICT` / `LAYER_ID_MISSING` / `LAYER_ID_DUPLICATE` / `LAYER_ID_ACROSS_FILES` / `MARKER_CONFLICT` / `ID_COLLISION` / `EFFECT_UNSUPPORTED` / `SCREEN_NAME_CONFLICT` / `LINK_SCOPE` / `PACKAGE_PATH` / `ADJUSTMENT_OVER_STATES` / `LIST_ITEM_ORPHAN`
+`LINK_MISSING` / `LINK_CYCLE` / `LINK_DEPTH` / `SO_UNREADABLE` / `SO_OWNER_CONFLICT` / `LAYER_ID_MISSING` / `LAYER_ID_DUPLICATE` / `LAYER_ID_ACROSS_FILES` / `MARKER_CONFLICT` / `ID_COLLISION` / `EFFECT_UNSUPPORTED` / `SCREEN_NAME_CONFLICT` / `LINK_SCOPE` / `PACKAGE_PATH` / `ADJUSTMENT_OVER_STATES` / `LIST_ITEM_ORPHAN` / `COMP_ORPHAN`
 
 ### 7.3 警告码（不阻断）
 

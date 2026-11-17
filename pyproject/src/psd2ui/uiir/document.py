@@ -464,6 +464,18 @@ def read_document(
                     "列表不会得到模板",
                     uid,
                 )
+            if name.has("comp") and not _is_group_layer(layer):
+                # `#comp` makes a *group* one component.  On a smart object it
+                # would read as "this one file is a component", which is the
+                # reading that produced 330 empty descriptions for unmarked
+                # copies (2.4.9) -- a smart object's component comes from a role
+                # marker, a shared uid or the library index, never from `#comp`.
+                diags.error(
+                    "COMP_ORPHAN",
+                    "#comp 只能放在组上，它让这个组成为一个组件；智能对象按角色标记、"
+                    "共享 uid 或库索引成为组件（见 2.4.9），这个图层会按原样导出",
+                    uid,
+                )
 
             if layer.kind in {"smartobject"}:
                 node.smart = smartobjects.read_smart_object(
@@ -695,3 +707,8 @@ def _owns_list_item(layer: Any) -> bool:
     if parent is None or not getattr(parent, "is_group", lambda: False)():
         return False
     return markers.parse(str(getattr(parent, "name", "") or "")).has("list")
+
+
+def _is_group_layer(layer: Any) -> bool:
+    """Whether *layer* is a group, read the same way as :func:`_owns_list_item`."""
+    return bool(getattr(layer, "is_group", lambda: False)())

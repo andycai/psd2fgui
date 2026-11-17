@@ -83,7 +83,7 @@ uv run --project pyproject psd2ui <command> --help
 | `art/screens/` | 界面文档：一屏一份，包名 = 文件名；放进子目录时整个子目录是一个包 | `art/screens/ugui-demo.psd` → `artifacts/ugui-demo/`、`fguiproject/`；`art/screens/Shop/{ShopMain,ShopDetail}.psd` → 包 `Shop` 两屏 |
 | `art/library/` | 组件库：`<包名>/` 目录或 `<包名>.psd`，`psd2ui library` 的默认扫描目录 | `art/library/Shared.psb` → `art/library/index.json` |
 
-**这类目录下面是整个包模型的唯一来源**：`art/screens/<名>.psd` 是界面包 `<名>`，`art/screens/<目录>/` 整个目录是界面包 `<目录>`（目录下每份 PSD 各是一屏，组件名取文件名，全部导出），`art/library/<名>/` 下的所有 PSD/PSB 合起来是一个库包 `<名>`，`art/library/<名>.psd` 是库包 `<名>`。其它位置报 `PACKAGE_PATH` 错误；图层里写 `#screen`/`#lib`/`#comp` 不再声明任何东西（见 `docs/psd-spec.md` §2.2）。构建时点名包里任意一份文件，就会把同目录的兄弟一起读进来。
+**这类目录下面是整个包模型的唯一来源**：`art/screens/<名>.psd` 是界面包 `<名>`，`art/screens/<目录>/` 整个目录是界面包 `<目录>`（目录下每份 PSD 各是一屏，组件名取文件名，全部导出），`art/library/<名>/` 下的所有 PSD/PSB 合起来是一个库包 `<名>`，`art/library/<名>.psd` 是库包 `<名>`。其它位置报 `PACKAGE_PATH` 错误；图层里写 `#screen`/`#lib` 不再声明任何东西（见 `docs/psd-spec.md` §2.2）。构建时点名包里任意一份文件，就会把同目录的兄弟一起读进来。
 
 移动或改名 PSD 会改 `docKey`，也就改了产物目录名与每一层的身份（见 `docs/psd-spec.md` 第 4 节）；两者不能靠 `git mv` 单独完成，必须重跑 `build`。
 
@@ -352,7 +352,7 @@ demo 屏实测：3 处差异，全部是 `PingFang SC` 在本机不存在导致�
 | `art/library/<名>.psd` | 库包 `<名>` |
 | 其它 | 声明不了包：`PACKAGE_PATH` 错误 |
 
-包由路径决定：`screens/<名>.psd` 是一个包一屏，`screens/<目录>/` 整个目录是一个包、目录下每份 PSD 各是一屏（组件名取文件名，全部导出），`library/<包名>/` 与 `library/<包名>.psd` 是库包。一张画布就是那一屏的全部内容，图层名里的 `#screen`/`#lib` 不再声明包，`#comp` 已取消（三个 token 仍会被剥掉，但不再决定任何东西；写了会报 `UNKNOWN_MARKER` 以外无其它效果）。
+包由路径决定：`screens/<名>.psd` 是一个包一屏，`screens/<目录>/` 整个目录是一个包、目录下每份 PSD 各是一屏（组件名取文件名，全部导出），`library/<包名>/` 与 `library/<包名>.psd` 是库包。一张画布就是那一屏的全部内容，图层名里的 `#screen`/`#lib` 不再声明包（两个 token 仍会被剥掉）。界面里的组默认是普通组；写 `#comp` 的那个组单独导出为组件（`docs/psd-spec.md` §2.4.11）。
 
 **`build` 也按这条规则出包。** `build` 只有一个引擎：路径承诺了包的文档由语义层生成，一个文件属于一个包（同目录的兄弟属于同一个包）；不在约定下的文档在 `ir` 节点就报 `PACKAGE_PATH`，不会静默出一份按文件名命名的产物。
 

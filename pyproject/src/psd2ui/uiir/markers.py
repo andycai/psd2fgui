@@ -43,13 +43,15 @@ SCHEMA = "psd2ui.markers/1"
 
 #: Codes the parser accepts (§4.2 table).  The value says whether the code takes
 #: an ``=`` value; a code that does not take one but carries one is not a marker.
-#: ``#comp`` is not here any more: whether a group is a component is decided by
-#: where it sits (a library document's top-level group), and a screen-local
-#: structure that is meant to be reused belongs in the library.  A name still
-#: carrying it is reported as an unknown marker, which is the advice that helps.
+#: ``#comp`` marks a *group* as a component of its own: structure the artist
+#: builds once and places many times.  It says nothing about a smart object -- a
+#: lone object's component comes from a role marker, from sharing its uid, or
+#: from the library index (2.4.9), and restoring that reading would make one file
+#: describe a component again.
 MARKER_CODES: dict[str, bool] = {
     "screen": False,
     "lib": False,
+    "comp": False,
     "item": False,
     "btn": False,
     "toggle": False,
@@ -67,6 +69,11 @@ MARKER_CODES: dict[str, bool] = {
 }
 
 #: Two markers of these families on one layer are a contradiction, not a draw.
+#:
+#: ``#comp`` is deliberately absent: it says "this group is an object of its own",
+#: which a role marker already implies, so the two are redundant together rather
+#: than contradictory -- the panel offers ``#comp`` beside the type codes, and a
+#: component root may also be a button.
 TYPE_FAMILY = frozenset(
     {
         "btn",
@@ -95,11 +102,9 @@ STATES = frozenset({"up", "down", "over", "selected", "disabled"})
 #: a name still carrying one is correct as it stands and reporting it would ask
 #: the artist to delete a token whose removal changes nothing.
 #:
-#: ``#comp`` is here with no replacement, because its removal *does* change the
-#: product: the group it marked was a component and is now an ordinary group, and
-#: a lone smart object carrying it was a component and is now a picture.  What it
-#: decided is decided elsewhere -- by where the document sits and by content.
-RETIRED_CODES: dict[str, str] = {"comp": ""}
+#: Empty today: ``#comp`` was here while a group's component-ness was decided by
+#: document position alone, and it is a marker again (see :data:`MARKER_CODES`).
+RETIRED_CODES: dict[str, str] = {}
 
 _STATE_ORDER = ("up", "over", "down", "selected", "disabled")
 
