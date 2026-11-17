@@ -5,14 +5,16 @@ Usage:
     python3 pyproject/scripts/check_determinism.py <output-dir> [--quick]
 
 Both the stages that get re-run and the files that get compared are derived from
-the stage directories that are actually present in <output-dir>, so the command
-holds for a pipeline of 1..N stages.
+what is actually present in <output-dir>, so the command holds for a pipeline of
+1..N stages.  One node writes a numbered directory per run (``06-fgui``); the
+semantic layer writes a single ``uiir.json`` into the output root, and its
+presence is what says that node ran.
 
-Default mode re-runs **every stage present** (oldest first) and compares every
-stage directory plus manifest.json. The source document is read from the
-manifest already in <output-dir>, and is passed to the first stage only: the
-first stage is the one that ingests the document, later stages consume the
-artifacts its predecessors wrote.
+Default mode re-runs **every stage present** (pipeline order) and compares every
+stage directory, the semantic node's own files, plus manifest.json. The source
+document is read from the manifest already in <output-dir>, and is passed to the
+one node that ingests it: every later node reads the artifacts its predecessors
+wrote.
 
 --quick re-runs only the first stage and compares only the files inside it.
 It deliberately does **not** compare manifest.json. After the manifest became a
@@ -92,8 +94,33 @@ RUN_NAME = "run.json"
 #: A stage directory is "<ordinal>-<name>"; the name is the subcommand.
 STAGE_DIRECTORY = re.compile(r"^\d+-")
 
-#: Never compared: telemetry is allowed to differ between runs.
-EXCLUDED_NAMES = frozenset({RUN_NAME})
+#: The one node that writes into the output root instead of a numbered
+#: directory, and the record that says it ran.
+IR_STAGE = "ir"
+IR_RECORD = "uiir.json"
+
+#: Everything the semantic node writes into the output root.  Stated rather than
+#: globbed: the root also holds the manifest, the run report and the acceptance
+#: verdict, and globbing it would compare files this node never wrote.
+ASSET_DIRECTORY = "psd2ui-assets"
+
+IR_OUTPUTS: tuple[str, ...] = (
+    "uiir.json",
+    "diagnostics.json",
+    "spec.json",
+    ASSET_DIRECTORY,
+)
+
+#: Stage names whose subcommand is not the name with the ordinal stripped.
+COMMANDS: Mapping[str, str] = {IR_STAGE: "uiir"}
+
+#: The record a person writes after opening the product, kept beside the stage
+#: report and deliberately outside what a replay can reproduce.
+CLOSURE_NAME = "closure.json"
+
+#: Never compared: telemetry is allowed to differ between runs, and the FairyGUI
+#: closure records a human's confirmation of an item no script can decide.
+EXCLUDED_NAMES = frozenset({RUN_NAME, CLOSURE_NAME})
 
 #: The target's product directory, as design D-4 names it. It sits at the
 #: repository root rather than inside the output directory: the output directory
@@ -110,6 +137,7 @@ _HASH_CHUNK = 65536
 
 #: The report every stage argument is read from, inside its own stage directory.
 REPORT_NAME = "report.json"
+
 
 
 class StageArgumentError(Exception):
@@ -168,10 +196,9 @@ STAGE_ARGUMENTS: Mapping[str, tuple[ExtraArgument, ...]] = {
 def target_arguments(reference: Path, scratch: Path) -> dict[str, list[str]]:
     """The extra arguments each present target stage is replayed with."""
     found: dict[str, list[str]] = {}
-    for stage in stage_directories(reference):
-        command = stage_command(stage.name)
-        if command in STAGE_ARGUMENTS:
-            found[command] = stage_arguments(stage, scratch)
+    for stage in replay_stages(reference):
+        if stage.command in STAGE_ARGUMENTS:
+            found[stage.command] = stage_arguments(stage, scratch)
     return found
 
 
@@ -227,7 +254,7 @@ def uv_executable() -> str:
 
 
 def stage_directories(root: Path) -> list[Path]:
-    """Every stage directory in *root*, in pipeline order."""
+    """Every numbered stage directory in *root*, in pipeline order."""
     if not root.is_dir():
         raise SystemExit(f"check_determinism: not a directory: {root}")
     return sorted(
@@ -237,13 +264,59 @@ def stage_directories(root: Path) -> list[Path]:
 
 
 def stage_command(stage_dir_name: str) -> str:
-    """The subcommand for a stage directory: "06-fgui" -> "fgui"."""
+    """The subcommand for a stage: "06-fgui" -> "fgui", "ir" -> "uiir"."""
+    if stage_dir_name in COMMANDS:
+        return COMMANDS[stage_dir_name]
     return STAGE_DIRECTORY.sub("", stage_dir_name)
 
 
-def stages_to_rerun(root: Path, *, quick: bool) -> list[Path]:
-    """The stage directories this run must reproduce."""
-    stages = stage_directories(root)
+class Stage:
+    """One node a replay has to run.
+
+    *directory* is the numbered directory the node writes, or None for a node
+    that writes straight into the output root (the semantic layer does: there is
+    one ``uiir.json`` per run, not one per stage).  *extra* carries arguments no
+    report can supply, inferred from the reference tree itself.
+
+    A plain class rather than a dataclass, for the reason ExtraArgument gives: the
+    tests load this file by path, and a dataclass resolves its own annotations
+    before the module is importable by name.
+    """
+
+    __slots__ = ("directory", "extra", "name")
+
+    def __init__(
+        self, name: str, directory: Path | None, extra: Sequence[str] = ()
+    ) -> None:
+        self.name = name
+        self.directory = directory
+        self.extra = tuple(extra)
+
+    @property
+    def command(self) -> str:
+        return stage_command(self.name)
+
+    def __repr__(self) -> str:
+        return f"Stage({self.name!r}, {str(self.directory)!r}, {self.extra!r})"
+
+
+def replay_stages(root: Path) -> list[Stage]:
+    """Every stage a replay must run, in pipeline order.
+
+    The semantic layer comes first because it is the node that ingests the
+    document and because the FairyGUI stage reads what it wrote.
+    """
+    stages: list[Stage] = []
+    if (root / IR_RECORD).is_file():
+        assets = (root / ASSET_DIRECTORY).is_dir()
+        stages.append(Stage(IR_STAGE, None, ("--assets",) if assets else ()))
+    stages += [Stage(path.name, path) for path in stage_directories(root)]
+    return stages
+
+
+def stages_to_rerun(root: Path, *, quick: bool) -> list[Stage]:
+    """The stages this run must reproduce."""
+    stages = replay_stages(root)
     if quick:
         return stages[:1]
     return stages
@@ -262,8 +335,21 @@ def comparable_files(root: Path, *, quick: bool) -> dict[str, Path]:
         if manifest.is_file():
             selected[MANIFEST_NAME] = manifest
 
-    for stage_dir in stages_to_rerun(root, quick=quick):
-        for path in sorted(stage_dir.rglob("*")):
+    for stage in stages_to_rerun(root, quick=quick):
+        if stage.directory is None:
+            # A node that writes into the output root owns exactly the files it
+            # names, so the set is stated rather than globbed: globbing the root
+            # would pick up every other node's output and the manifest too.
+            for name in IR_OUTPUTS:
+                path = root / name
+                if path.is_file():
+                    selected[name] = path
+                elif path.is_dir():
+                    for child in sorted(path.rglob("*")):
+                        if child.is_file():
+                            selected[str(child.relative_to(root))] = child
+            continue
+        for path in sorted(stage.directory.rglob("*")):
             if path.is_file() and path.name not in EXCLUDED_NAMES:
                 selected[str(path.relative_to(root))] = path
     return selected
@@ -337,7 +423,8 @@ def product_differences(before: Mapping[str, str], after: Mapping[str, str]) -> 
     return problems
 
 
-def stage_argv(    subcommand: str,
+def stage_argv(
+    subcommand: str,
     out_dir: Path,
     *,
     document: str | None = None,
@@ -371,41 +458,45 @@ def load_report(stage: Path) -> dict[str, Any]:
     return report
 
 
-def stage_arguments(stage: Path, scratch: Path) -> list[str]:
+def stage_arguments(stage: Stage, scratch: Path) -> list[str]:
     """The extra arguments *stage* requires, read from its committed report.
 
     Raises StageArgumentError when the stage needs arguments but its report is
     missing or does not carry them.
     """
-    required = STAGE_ARGUMENTS.get(stage_command(stage.name), ())
+    required = STAGE_ARGUMENTS.get(stage.command, ())
     if not required:
-        return []
-    report = load_report(stage)
-    arguments: list[str] = []
+        return list(stage.extra)
+    if stage.directory is None:
+        raise StageArgumentError(stage.name, "it writes into the output root and has no report")
+    report = load_report(stage.directory)
+    arguments: list[str] = list(stage.extra)
     for argument in required:
         arguments += [argument.flag, argument.read(stage.name, report, scratch)]
     return arguments
 
 
 def rerun_plan(
-    stages: Sequence[Path], psd_path: str, out_dir: Path, scratch: Path
+    stages: Sequence[Stage], psd_path: str, out_dir: Path, scratch: Path
 ) -> list[list[str]]:
     """The commands that reproduce *stages*, in order, inside *out_dir*.
 
-    Raises StageArgumentError if any stage's arguments cannot be derived.
+    Only the semantic node ingests the document: it is the one that opens the
+    PSD, and every later node reads what it wrote.  Raises StageArgumentError if
+    any stage's arguments cannot be derived.
     """
     return [
         stage_argv(
-            stage_command(stage.name),
+            stage.command,
             out_dir,
-            document=psd_path if index == 0 else None,
+            document=psd_path if stage.name == IR_STAGE else None,
             extra=stage_arguments(stage, scratch),
         )
-        for index, stage in enumerate(stages)
+        for stage in stages
     ]
 
 
-def rerun(stages: Sequence[Path], psd_path: str, out_dir: Path, scratch: Path) -> str | None:
+def rerun(stages: Sequence[Stage], psd_path: str, out_dir: Path, scratch: Path) -> str | None:
     """Re-run *stages* into *out_dir*.
 
     Returns a description of the stage that failed, or None when they all
@@ -466,15 +557,23 @@ def main(argv: list[str] | None = None) -> int:
 
     stages = stages_to_rerun(reference, quick=args.quick)
     if not stages:
-        expected = "any <ordinal>-<stage> directory"
+        expected = "any stage to re-run"
         print(
             f"check_determinism: {reference} has no {expected}; nothing to re-run",
             file=sys.stderr,
         )
         return 2
 
-    manifest_payload = json.loads(manifest_path.read_text(encoding="utf-8"))
-    psd_path = manifest_payload["input"]["path"]
+    try:
+        manifest_payload = json.loads(manifest_path.read_text(encoding="utf-8"))
+        psd_path = manifest_payload["input"]["path"]
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        print(
+            f"check_determinism: {manifest_path} does not name the source document "
+            f"({error}); determinism cannot be proven for {reference}",
+            file=sys.stderr,
+        )
+        return 2
     if psd_path.startswith("-"):
         print(
             f"check_determinism: refusing to pass an option-like path: {psd_path}",

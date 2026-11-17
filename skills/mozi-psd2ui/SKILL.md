@@ -73,8 +73,9 @@ uv run --project pyproject psd2ui fgui --out artifacts/<name> --project fguiproj
 ```bash
 uv run --project pyproject pytest -q                                   # 全量
 uv run --project pyproject pytest pyproject/tests/e2e pyproject/tests/acceptance -q
-python3 pyproject/scripts/check_determinism.py artifacts/<name>        # 默认 --quick 比对 01-parse
-python3 pyproject/scripts/check_determinism.py artifacts/<name> --full # 再比对 fguiproject/
+python3 pyproject/scripts/check_determinism.py artifacts/<name>        # 默认：重放每个阶段并比对全部阶段目录
+python3 pyproject/scripts/check_determinism.py artifacts/<name> --quick # 只重放第一个阶段
+python3 pyproject/scripts/check_determinism.py artifacts/<name> --full  # 再比对 fguiproject/
 ```
 
 退出码即判定。确定性检查按各阶段**默认参数**重放，被检查目录必须由默认调用产生。
