@@ -104,6 +104,35 @@ def test_wrapping_keeps_the_ink_inside_the_box_width() -> None:
     assert ink[2] <= 120
 
 
+@pytest.mark.parametrize("auto_size", ["none", "shrink", "height"])
+def test_a_fixed_width_box_wraps(auto_size: str) -> None:
+    """The editor's three fixed-width modes all keep the declared width.
+
+    ``shrink`` is the common one in a real project (it is what a button caption
+    uses): the type shrinks to fit the box, which only means anything if the
+    width is the box's.  Reading it as point text put a whole caption on one
+    line, three times wider than the button.
+    """
+    style = text.style_for(
+        node(text="字" * 40, fontSize="20", autoSize=auto_size), {}, text.TextFindings()
+    )
+    assert style is not None and style.wraps
+    ink = text.render(style, (120, 200)).getbbox()
+    assert ink is not None and ink[2] <= 120
+
+
+@pytest.mark.parametrize("auto_size", ["both", "true"])
+def test_a_free_width_box_stays_on_one_line(auto_size: str) -> None:
+    """``both`` is the editor's "grow to fit", and ``true`` is its older spelling.
+
+    Wrapping those would shrink a box the designer sized to its content.
+    """
+    style = text.style_for(
+        node(text="字" * 40, fontSize="20", autoSize=auto_size), {}, text.TextFindings()
+    )
+    assert style is not None and not style.wraps
+
+
 def test_a_colour_attribute_is_read_in_both_spellings() -> None:
     rgb = text.style_for(node(text="A", color="#ff8800"), {}, text.TextFindings())
     argb = text.style_for(node(text="A", color="#80ff8800"), {}, text.TextFindings())

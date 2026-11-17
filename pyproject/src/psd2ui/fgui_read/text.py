@@ -33,6 +33,11 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from psd2ui.fgui_read import model
 
+#: ``autoSize`` values that leave the width free.  Everything else the editor
+#: writes (``none``, ``shrink``, ``height``) is a declared-width box whose type
+#: wraps inside it; ``true`` is the older spelling of ``both``.
+POINT_TEXT_AUTO_SIZES = frozenset({"both", "true", "ellipsis"})
+
 #: Where this machine keeps fonts.  Scanned once per process.
 FONT_DIRS = (
     "/System/Library/Fonts",
@@ -108,8 +113,10 @@ class TextStyle:
     stroke_size: float = 0.0
     shadow_color: tuple[int, int, int, int] | None = None
     shadow_offset: tuple[int, int] = (0, 0)
-    #: True when the box is a paragraph that wraps; the editor calls it
-    #: ``autoSize="none"`` on a text with a fixed size.
+    #: True when the box is a paragraph that wraps.  The editor writes
+    #: ``autoSize`` as one of ``none``/``shrink``/``height`` (all fixed width, so
+    #: the type wraps inside it) or ``both``/``true``/``ellipsis`` (a free width,
+    #: so it stays on one line).
     wraps: bool = True
 
     @property
@@ -199,7 +206,7 @@ def style_for(
             _colour(attrs.get("shadowColor"), None) if attrs.get("shadowColor") else None
         ),
         shadow_offset=_offset(attrs.get("shadowOffset")),
-        wraps=attrs.get("autoSize", "none") == "none",
+        wraps=attrs.get("autoSize", "none") not in POINT_TEXT_AUTO_SIZES,
     )
 
 
