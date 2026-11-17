@@ -111,7 +111,7 @@ HTML/UGUI 暂不动，等 FGUI 稳定后再共享。
 Project（一个 FGUI 工程）
 └─ Document（一张 PSD = 一个包，包名由路径给出）
    └─ Package（`screens/<名>.psd` → `<名>`；`library/<名>/` 或 `library/<名>.psd` → `<名>`）
-      ├─ Screen（界面文档整张画布一屏，包根生成 `Screen` 组件）
+      ├─ Screen（每份界面文档一屏；包根生成一个以文件名命名的组件，一包可以有多屏）
       ├─ Component（库文档的顶层组；或智能对象实例）
       │  ├─ Element（image / text / graph / loader / movieclip）
       │  └─ State（@up / @down / @over / @selected / @disabled / 自定义页）
@@ -122,7 +122,7 @@ Project（一个 FGUI 工程）
 | 概念 | 是什么 | 谁负责 |
 |---|---|---|
 | **模块 Module** | 一张 PSD；按功能切分（商城、背包），是加载分组与代码分组的元数据 | 美术按模块建文件 |
-| **界面 Screen** | 画板、被标记的顶层组、或整张画布；每个界面生成一个包 | 美术画 |
+| **界面 Screen** | 整张画布一屏；包由路径给出，`screens/<目录>/` 下的多个文件共用一个包，每个文件各是一屏 | 美术画 |
 | **包 Package** | FGUI 的加载单元；界面包 = 一个界面，库包 = 一组可复用组件 | 工具决定 |
 | **组件 Component** | 可复用单元；由智能对象承载，或由面板把组标记为组件 | 美术用 SO；TA 维护库 |
 | **元素 Element** | 组件里的叶子：图片、文本、纯色图形、动态图、序列帧 | 美术画 |
@@ -247,7 +247,7 @@ page    := "@page:" 1*(ALPHA_DIGIT / "_")
 | `PIVOT` | FGUI 编辑器（preserve 白名单，§8.6） | 生成层不写 pivot；需要时在编辑器里补一次，之后不被覆盖 |
 | `E001 画布尺寸 = 设计分辨率` | 项目配置 `design` + relation/安全区 | 多分辨率改由关联承担；不再要求画布等于设计分辨率 |
 | `E002 图层名非法字符/中文` | 取消 | 名字不是契约，中文与空格合法 |
-| `E012 顶层组前缀体系` | 取消 | 包由**路径**声明：`screens/**/<名>.psd` 与 `library/<名>/`（§6.4） |
+| `E012 顶层组前缀体系` | 取消 | 包由**路径**声明：`screens/<名>.psd`、`screens/<目录>/`、`library/<名>/`、`library/<名>.psd`（§6.4） |
 | `W103 元件数 > 80` / `W108 嵌套 > 5` | 报告建议（`LARGE_COMPONENT` / `DEEP_NESTING`） | 只提示，不阻断 |
 | `W109 PIVOT` / `W110 DEPRECATED` | 删除 | 迁移期由面板报告旧后缀，不做长期兼容（§10 兼容策略） |
 
@@ -432,14 +432,14 @@ owner(uid) = 1) 定义位于 `art/library/` 下的文档（库文档）→ 该�
 
 ### 6.4 模块、界面与包
 
-**模型**：一个 PSD = 一个**模块**；模块内可以有多个**界面**；每个界面生成**一个包**。
+**模型**：一个 PSD = 一个**模块**；包由路径给出：同一目录下的多份界面文档共用一个包，每份文档是一屏。
 
 ```
 art/
 ├─ screens/
-│  ├─ ShopMain.psd    → 包 ShopMain（整画布一屏，包根生成 `Screen` 组件）
+│  ├─ ShopMain.psd    → 包 ShopMain（一包一屏，包根生成 `ShopMain` 组件）
 │  ├─ ShopDetail.psd  → 包 ShopDetail
-│  └─ bag/Main.psd    → 包 Main（子目录只用于整理，不参与命名）
+│  └─ shop/Main.psd    → 包 shop，界面组件 Main（同目录的其它 PSD 也是 shop 的屏）
 └─ library/
    ├─ Common/BtnPrimary.psd     → 包 Common，组件 BtnPrimary
    ├─ Shared/ItemGoods.psd      → 包 Shared，组件 ItemGoods
@@ -451,8 +451,9 @@ art/
 
 1. `library/<X>/` → 一个库包，包名 `<X>`；该目录下**所有** PSD 合并成这一个包（文件数 ≠ 包数）。
 2. `library/<X>.psd` → 一个库包，包名 `<X>`。
-3. `screens/**/<X>.psd` → 一个界面包，包名 `<X>`；子目录只用于整理。
-4. 三条都不匹配 → `PACKAGE_PATH` 错误，不猜。
+3. `screens/<X>.psd` → 一个界面包，包名 `<X>`，界面组件同名。
+4. `screens/<X>/<Y>.psd` → 整个目录是一个界面包 `<X>`，每份 PSD 是一屏（组件名 `<Y>`，全部导出）；同一包内的界面组件名不能重复。
+5. 以上都不匹配 → `PACKAGE_PATH` 错误，不猜。
 
 库文档的顶层组就是组件（顶层只有一个组、且它的直接子层全是组时，该组是透明容器）；界面文档的整张画布是一个界面。`#screen` / `#lib` / `#comp` 都不存在了：包由路径决定，组件由位置决定，复用由内容识别（§6.2）。
 
@@ -850,7 +851,7 @@ P0-1，两者不是两份平行的清单——新增能力先加到这里，再�
 - 图层效果、文本效果、混合模式、调整层（应报错）；
 - 中文名、重名、隐藏层、`#keep`、参考层；
 - 断链、循环、超深；
-- 多屏 PSD → **一个 PSD 一个包**（界面整画布一屏，库的顶层组是组件）；拆包靠目录而不是靠标记；
+- 多屏 PSD → **包由路径决定**（`screens/<名>.psd` 一包一屏，`screens/<目录>/` 一个包多屏，库的顶层组是组件）；拆包靠目录而不是靠标记；
   界面包之间像素重复、库跨包引用、实例覆盖；
 - **同一 `unique_id` 定义在两份 PSD**（owner 判定正例 + 内容冲突反例，§6.2.1）；
 - **无 `lyid` 的第三方 PSD**（通篇 `-1`）与文档内 `layer_id` 重复；
@@ -930,7 +931,7 @@ P0 行拆成五个切片，每个切片单独可验收、可提交。顺序即�
 | **P0-1 语料** | 造 fixture：多画板 PSD、嵌入 SO 三实例同 uid、链接 SO、断链、循环、超深、损坏 SO、调整层、**无 `lyid` 的 PSD、同 uid 双定义、名字含 `@`/`#`/重复/冲突标记** | 用例能枚举出预期界面数、SO 数、链接数；每个错误场景各有独立 fixture 并真失败 | — |
 | **P0-2 解析扩展** | `layer_id`（含命中率与 `-1` 检测）、SO `kind`/`unique_id`/内部字节 hash、画板识别、文本与形状保持 | 逐项单测断言；`layer_id` 缺失走 `LAYER_ID_FALLBACK` 且插入兄弟后仍稳定；新增字段进新 schema，`01-parse` 既有字段与产物不变 | P0-1 |
 | **P0-3 稳定 uid 与 UI IR** | `<docKey>:layer:<id>` / `so:<uid>` / `<docKey>:canvas` + `path:` 兜底；owner 判定；UI IR 落盘 | 中间插入或隐藏图层后 uid 不漂移；改名后 uid 不变（正反两条）；同 uid 双定义只有一个 owner；改 PSD 文件名按 hash 迁移 | P0-2 |
-| **P0-4 界面识别与包图** | 路径约定（`screens/**/<名>.psd`、`library/<名>/`、`library/<名>.psd`）、`PACKAGE_PATH` 错误码、依赖推导、`--check` 错误码 | `--check` 对 fixture 输出预期错误集；依赖图无环无越界；demo 仍判为 1 个界面 | P0-3 |
+| **P0-4 界面识别与包图** | 路径约定（`screens/<名>.psd`、`screens/<目录>/`、`library/<名>/`、`library/<名>.psd`）、`PACKAGE_PATH` 错误码、依赖推导、`--check` 错误码 | `--check` 对 fixture 输出预期错误集；依赖图无环无越界；demo 仍判为 1 个界面 | P0-3 |
 | **P0-5 渲染器封装与基线流程** | `render_backend` 字段、`psd_tools` 渲染器封装、PS 基准图产出脚本、两条基线的报告 | 同一 fixture 两次运行字节相同；无 PS 时报告 `RENDER_FALLBACK` 且列出丢失样式；基线 A 能指名超差图层，基线 B 能出逐层漂移排名 | P0-3 |
 
 **P0 明确不做**：不改 HTML/UGUI；不替换现有 `fgui` 生成器；不产出可在编辑器打开的 FGUI 工程

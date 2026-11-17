@@ -80,10 +80,10 @@ uv run --project pyproject psd2ui <command> --help
 
 | 目录 | 放什么 | 例子 |
 | --- | --- | --- |
-| `art/screens/` | 界面文档：一屏一份，包名 = 文件名 | `art/screens/ugui-demo.psd` → `artifacts/ugui-demo/`、`fguiproject/` |
+| `art/screens/` | 界面文档：一屏一份，包名 = 文件名；放进子目录时整个子目录是一个包 | `art/screens/ugui-demo.psd` → `artifacts/ugui-demo/`、`fguiproject/`；`art/screens/Shop/{ShopMain,ShopDetail}.psd` → 包 `Shop` 两屏 |
 | `art/library/` | 组件库：`<包名>/` 目录或 `<包名>.psd`，`psd2ui library` 的默认扫描目录 | `art/library/Shared.psb` → `art/library/index.json` |
 
-**这类目录下面是整个包模型的唯一来源**：`art/screens/**/<名>.psd` 是界面包 `<名>`，`art/library/<名>/` 下的所有 PSD/PSB 合起来是一个库包 `<名>`，`art/library/<名>.psd` 是库包 `<名>`。其它位置报 `PACKAGE_PATH` 错误；图层里写 `#screen`/`#lib`/`#comp` 不再声明任何东西（见 `docs/psd-spec.md` §2.2）。
+**这类目录下面是整个包模型的唯一来源**：`art/screens/<名>.psd` 是界面包 `<名>`，`art/screens/<目录>/` 整个目录是界面包 `<目录>`（目录下每份 PSD 各是一屏，组件名取文件名，全部导出），`art/library/<名>/` 下的所有 PSD/PSB 合起来是一个库包 `<名>`，`art/library/<名>.psd` 是库包 `<名>`。其它位置报 `PACKAGE_PATH` 错误；图层里写 `#screen`/`#lib`/`#comp` 不再声明任何东西（见 `docs/psd-spec.md` §2.2）。构建时点名包里任意一份文件，就会把同目录的兄弟一起读进来。
 
 移动或改名 PSD 会改 `docKey`，也就改了产物目录名与每一层的身份（见 `docs/psd-spec.md` 第 4 节）；两者不能靠 `git mv` 单独完成，必须重跑 `build`。
 
@@ -104,7 +104,7 @@ uv run --project pyproject psd2ui build fgui --src art/screens/bag.psd          
 
 | 端 | 位置 |
 | --- | --- |
-| FairyGUI | `fguiproject/`（工程文件 `game.fairy`；界面包在 `assets/<包>/Screen.xml`，其余组件在 `assets/<包>/components/`，图片在 `assets/<包>/images/`） |
+| FairyGUI | `fguiproject/`（工程文件 `game.fairy`；一包可以有多个界面，每屏在包根一个 `<界面名>.xml`，其余组件在 `assets/<包>/components/`，图片在 `assets/<包>/images/`） |
 
 ### 参数
 
@@ -123,14 +123,14 @@ uv run --project pyproject psd2ui build fgui --src art/screens/bag.psd          
 
 | 端 | 入口 | 打开方式 |
 | --- | --- | --- |
-| FairyGUI | `fguiproject/assets/ugui-demo/Screen.xml` | FairyGUI Editor 打开 `fguiproject/game.fairy`，进入 `Screen` 组件 |
+| FairyGUI | `fguiproject/assets/ugui-demo/ugui-demo.xml` | FairyGUI Editor 打开 `fguiproject/game.fairy`，进入 `ugui-demo` 组件（一包多屏时每个界面都是包根的一个组件，入口为第一个） |
 
 程序读取入口的权威字段是 `artifacts/ugui-demo/manifest.json` 的 `entries`：
 
 ```json
 {
   "entries": {
-    "fgui": {"kind": "component", "path": "fguiproject/assets/ugui-demo/Screen.xml"}
+    "fgui": {"kind": "component", "path": "fguiproject/assets/ugui-demo/ugui-demo.xml"}
   }
 }
 ```
@@ -148,7 +148,7 @@ uv run --project pyproject psd2ui build fgui --src art/screens/bag.psd          
 | `artifacts/ugui-demo/psd2ui-assets/` | 去重后的图片文件（`uiir.json` 的 `assets` 指向它们） |
 | `artifacts/ugui-demo/06-fgui/` | 生成报告 |
 | `artifacts/ugui-demo/06-fgui/closure.json` | FairyGUI 人工确认记录（见[人工确认项](#人工确认项-fgui-open)） |
-| `fguiproject/` | FairyGUI 工程（`game.fairy`；界面包在 `assets/<包>/Screen.xml` 有 `Screen` 组件，其余组件在 `assets/<包>/components/`，图片在 `assets/<包>/images/`） |
+| `fguiproject/` | FairyGUI 工程（`game.fairy`；界面包在包根放 `<界面名>.xml`，一包可以有多屏，其余组件在 `assets/<包>/components/`，图片在 `assets/<包>/images/`） |
 
 ### 验收报告（两项）
 
@@ -346,14 +346,15 @@ demo 屏实测：3 处差异，全部是 `PingFang SC` 在本机不存在导致�
 
 | 路径 | 包 |
 | --- | --- |
-| `art/screens/**/<名>.psd` | 界面包 `<名>`（`screens/` 下的子目录不参与命名） |
+| `art/screens/<名>.psd` | 界面包 `<名>`，界面组件同名 |
+| `art/screens/<目录>/<名>.psd` | 界面包 `<目录>`，界面组件 `<名>`（目录下每份 PSD 各一屏，全部导出；同包内组件名不能重复） |
 | `art/library/<名>/` 下的每份 `.psd`/`.psb` | 库包 `<名>`（一个包的多个文件共享一套 uid） |
 | `art/library/<名>.psd` | 库包 `<名>` |
 | 其它 | 声明不了包：`PACKAGE_PATH` 错误 |
 
-一个 PSD 就是一个包，一张画布就是那个包的全部内容：界面包在包根生成 `Screen` 组件，库包只有组件与图片。图层名里的 `#screen`/`#lib` 不再声明包，`#comp` 已取消（三个 token 仍会被剥掉，但不再决定任何东西；写了会报 `UNKNOWN_MARKER` 以外无其它效果）。
+包由路径决定：`screens/<名>.psd` 是一个包一屏，`screens/<目录>/` 整个目录是一个包、目录下每份 PSD 各是一屏（组件名取文件名，全部导出），`library/<包名>/` 与 `library/<包名>.psd` 是库包。一张画布就是那一屏的全部内容，图层名里的 `#screen`/`#lib` 不再声明包，`#comp` 已取消（三个 token 仍会被剥掉，但不再决定任何东西；写了会报 `UNKNOWN_MARKER` 以外无其它效果）。
 
-**`build` 也按这条规则出包。** `build` 只有一个引擎：路径承诺了包的文档由语义层生成，一个文档一个包；不在约定下的文档在 `ir` 节点就报 `PACKAGE_PATH` 交错下，不会静默出一份按文件名命名的产物。
+**`build` 也按这条规则出包。** `build` 只有一个引擎：路径承诺了包的文档由语义层生成，一个文件属于一个包（同目录的兄弟属于同一个包）；不在约定下的文档在 `ir` 节点就报 `PACKAGE_PATH`，不会静默出一份按文件名命名的产物。
 
 ### 检查输入 PSD（不写任何文件）
 

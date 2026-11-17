@@ -39,17 +39,17 @@
 
 ### 2.2 包划分（路径决定）
 
-一份文档就是一个包，包名与种类由**路径**决定，见 [2.7](#27-包化导出结构检查器)：`screens/**/<名>.psd` 是界面包 `<名>`（整画布是一个 `Screen`），`library/<包名>/…` 与 `library/<包名>.psd` 是库包 `<包名>`（顶层组/智能对象各是一个组件），其余路径声明不了包。
+包由**路径**决定，见 [2.7](#27-包化导出结构检查器)：`screens/<名>.psd` 是界面包 `<名>`（一份文档一屏）；`screens/<目录>/` 整个目录是一个界面包 `<目录>`，目录下每份 PSD 各是一屏，组件名取文件名，全部导出；`library/<包名>/…` 与 `library/<包名>.psd` 是库包 `<包名>`（顶层组/智能对象各是一个组件）；其余路径声明不了包。
 
-一个文件只有一个包，所以文档里不再有「第二个包」这回事：包名不重复、包不嵌套、包外内容这四类问题都随标记一起消失。`#screen`/`#lib` 不再声明包，画板也不再分屏——`screens/` 文档的整个画布就是一屏，画板只是一个普通组。
+一个文件只属于一个包，一个包可以由多个文件组成（`library/<包名>/` 与 `screens/<目录>/` 都是这个意思），所以文档里仍然没有「第二个包」这回事：包名不重复、包不嵌套、包外内容这四类问题都随标记一起消失。`#screen`/`#lib` 不再声明包，`screens/` 文档的整个画布就是一屏，画板只是一个普通组。
 
 | # | 要求 | 违规 | 检查方法 |
 | --- | --- | --- | --- |
 | 2.2.1 | 文档路径落在 `screens/` 或 `library/` 约定目录下 | `PACKAGE_PATH`（错误） | `roles.role_of(path)` 非 None |
 | 2.2.2 | 包名取路径，不取图层名 | 无违规（规则本身） | 同上；`roles.role_of(path).package` |
-| 2.2.3 | 一个包可以由多个文件组成（同一 `library/<包名>/` 下多个 PSD）：包内 id 必须在这些文件之间唯一。实现上库索引按 id 建键、引用按 id 查库，所以**整个项目内** id 唯一（比 FGUI 的包内命名空间更严） | 组件 id 撞 → `LIBRARY_ID_ACROSS_FILES`（错误）；图层 id 撞 → `LAYER_ID_ACROSS_FILES`（错误） | 组件 id 由 `scripts/check_psd_structure.py --library` 跨文件比对（`structure.report_ids_across_files`）；uid 由 IR 构建比对已读文档的 uids（`uiir/build.py` 的 `report_uid_conflicts`）；冲突报错点名两个来源文件，不自动加前缀（前缀会随文件搬到另一个包而漂移） |
+| 2.2.3 | 一个包可以由多个文件组成（同一 `library/<包名>/` 或 `screens/<目录>/` 下多个 PSD）：包内 id 必须在这些文件之间唯一。实现上库索引按 id 建键、引用按 id 查库，所以**整个项目内** id 唯一（比 FGUI 的包内命名空间更严） | 组件 id 撞 → `LIBRARY_ID_ACROSS_FILES`（错误）；图层 id 撞 → `LAYER_ID_ACROSS_FILES`（错误） | 组件 id 由 `scripts/check_psd_structure.py --library` 跨文件比对（`structure.report_ids_across_files`）；uid 由 IR 构建比对已读文档的 uids（`uiir/build.py` 的 `report_uid_conflicts`）；冲突报错点名两个来源文件，不自动加前缀（前缀会随文件搬到另一个包而漂移） |
 
-工作层级（`RootUI`、`Modules`、模块组）可以照旧保留，导出不看它们：它们和别的内容一样，都属于这唯一的一个包。
+工作层级（`RootUI`、`Modules`、模块组）可以照旧保留，导出不看它们：它们和别的内容一样，都属于这唯一的一个包。一个包里有两份界面文档时，同一包内的界面组件名不能重复（`SCREEN_NAME_CONFLICT`），否则两份产物会写进同一个文件。
 
 ### 2.3 隐藏层
 
@@ -116,8 +116,9 @@
 ```text
 art/
 ├── screens/
-│   ├── Shop.psd              # 界面包 Shop：整个画布一个 Screen 组件
-│   └── Shop/ShopMain.psd     # 界面包 ShopMain（子目录只是分组）
+│   ├── Setting.psd           # 界面包 Setting：整个画布一个界面组件 Setting
+│   └── Shop/ShopMain.psd     # 界面包 Shop：本文件是界面组件 ShopMain
+│       Shop/ShopDetail.psd   #   同一包里的第二个界面组件 ShopDetail
 └── library/
     ├── Common/Btn.psd        # 库包 Common：顶层组/智能对象各是一个组件
     └── Shared.psb            # 库包 Shared
@@ -125,9 +126,12 @@ art/
 
 **归属规则（闭集）**：
 
-1. `screens/**/<名>.psd` → 界面包：包名 = 文件名去掉扩展名；整个画布是包，包根生成 `Screen` 组件，图片写 `<包>/images/`。
-2. `library/<包名>/<文件>.psd`、`library/<包名>.psd` → 组件库包：包名 = `<包名>`；顶层节点（组**或智能对象**）是组件，写 `<包>/components/`。
-3. 其余路径 → 声明不了包：检查器报 `LAYOUT_NO_PACKAGE`（错误），语义层拒绝出包（`PACKAGE_PATH`）。
+1. `screens/<名>.psd` → 界面包：包名 = 文件名去掉扩展名，包根生成同名界面组件，图片写 `<包>/images/`。
+2. `screens/<目录>/<名>.psd` → 目录是一个界面包 `<目录>`，每份 PSD 是它的一屏：组件名 = 文件名，写在包根并**导出**（一屏一个文件，互不覆盖）。
+3. `library/<包名>/<文件>.psd`、`library/<包名>.psd` → 组件库包：包名 = `<包名>`；顶层节点（组**或智能对象**）是组件，写 `<包>/components/`。
+4. 其余路径 → 声明不了包：检查器报 `LAYOUT_NO_PACKAGE`（错误），语义层拒绝出包（`PACKAGE_PATH`）。
+
+构建时给一个包里的任意一份文件，就读整个包：目录下的兄弟 PSD 一起读进来（`roles.package_paths`），所以命令行不必逐个点名。
 
 最近的一层约定目录胜出（`library/kit/screens/Shop.psd` 是界面包 `Shop`）。文档内部不再有第二个包：组名、图层名、`#screen`/`#lib` 都不声明包，整份文档就是一个包。旧版 `RootUI > Modules > <模块> > <界面>` 固定目录、`__` 前缀、以及 `#screen`/`#lib` 标记都已取消。
 
@@ -138,7 +142,7 @@ art/
 
 **检查与导出的分工**：`structure.check_tree` 是检查器，`uiir/roles.py:role_of` 是唯一的路径规则；检查器、导出器、库索引都调它，所以三者对同一份文档给出同一个包。`--strict-structure` 让警告也阻断。
 
-**谁来出包**：`psd2ui build` 的 fgui 阶段按路径出包——落在约定目录下走 IR（`screens/` 出界面包、`library/` 出库包），不落在约定目录下走 legacy 生成器（一文件一包，只出界面）。两个生成器都在，但包规则只有一份。
+**谁来出包**：`psd2ui build` 的 fgui 阶段只走 IR——`scripts/check_psd_structure.py` 与 `psd2ui uiir` 共用 `roles.role_of` 这一份路径规则，`screens/` 出界面包（一包可有多屏）、`library/` 出库包，不落在约定目录下直接报 `PACKAGE_PATH`。
 
 `spec.json` 的形状与命令行 `--json` 一致（`psd2ui.structure-check/1`）。它单独成文件，因为本节的码表与 7.2/7.3 的 uiir 码表是两套闭集，混在一起会让「布局不合规」和「构建会失败」失去区分。
 
@@ -263,7 +267,7 @@ value    := 1*( 字母 / 数字 / "," / "_" / "-" / "." )
    验证：`uv run --project pyproject psd2ui uiir <psd> --check` 无 `LAYER_ID_MISSING` / `LAYER_ID_FALLBACK` / `LAYER_ID_DUPLICATE`。
 2. **剥离全部 v1 后缀**：`X.btn` → `X`。后缀在 uiir 链是普通名字，不剥也能跑，但会污染展示名与检索；剥离是规范要求。
    验证：图层名不再匹配 v1 后缀（可用正则 `\.(btn|tmpbtn|sv|sld|tg|ipt|dpd|label|tmptxt|tips|iptlb|img|mark|fill|fillcolor|filled|vbar|vbarbg|bg|sliced)$` 扫描）。
-3. **按包归位**（仅当文件还没放在约定目录下）：界面 PSD 移到 `art/screens/<名>.psd`（一屏一个文件），组件库移到 `art/library/<包名>/<文件>.psd`；工作层级怎么套都行，导出不看它们。
+3. **按包归位**（仅当文件还没放在约定目录下）：界面 PSD 移到 `art/screens/<名>.psd`（一份文档一屏；要共用一个包就放进同一个 `art/screens/<目录>/`），组件库移到 `art/library/<包名>/<文件>.psd`；工作层级怎么套都行，导出不看它们。
    验证：`--check` 无 `PACKAGE_PATH`。
 4. **复用改智能对象**：普通复制 SO（同 `unique_id`）= 多实例；「通过拷贝新建」= 变体；跨 PSD 共享改为链接 SO，目标文件放哪里不限，库包由目标 PSD 的路径声明。单个、不跨文件复用的智能对象**不用打标记**，按图片出图（[2.4.8](#24-智能对象与复用)）。
    验证：`--check` 无 `LINK_*` / `SO_OWNER_CONFLICT`。
