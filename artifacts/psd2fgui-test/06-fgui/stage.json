@@ -2,7 +2,7 @@
   "artifacts": [
     {
       "path": "06-fgui/report.json",
-      "sha256": "7f92ba9b829677da549ee1e995a3e4719b06dbfd45545a342cc36b7df730ae87"
+      "sha256": "ab3ce007be8bca7721d1e27b4f72f695a617d74f4d732447a257f1856c63541e"
     }
   ],
   "degraded_nodes": [],
@@ -10,7 +10,12 @@
     "path": "art/screens/psd2fgui-test.psd",
     "sha256": "e67e895f3de7702e457e3c88489003b2d94808d7f426ca4df948a673aacd38b1"
   },
-  "missing_fonts": [],
+  "missing_fonts": [
+    {
+      "fallback_font": "Helvetica",
+      "requested_font": "Adobe Heiti Std"
+    }
+  ],
   "skipped_hidden": [],
   "stage": "06-fgui",
   "status": "ok"

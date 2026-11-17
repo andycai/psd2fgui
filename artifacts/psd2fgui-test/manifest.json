@@ -86,7 +86,7 @@
     },
     {
       "path": "06-fgui/report.json",
-      "sha256": "7f92ba9b829677da549ee1e995a3e4719b06dbfd45545a342cc36b7df730ae87"
+      "sha256": "ab3ce007be8bca7721d1e27b4f72f695a617d74f4d732447a257f1856c63541e"
     }
   ],
   "degraded_nodes": [],
@@ -117,16 +117,16 @@
   "outputs": {
     "fgui": [
       "artifacts/psd2fgui-test-fgui/assets/psd2fgui-test/Screen.xml",
-      "artifacts/psd2fgui-test-fgui/assets/psd2fgui-test/components/Button_Big.xml",
-      "artifacts/psd2fgui-test-fgui/assets/psd2fgui-test/components/Button_Big_1.xml",
-      "artifacts/psd2fgui-test-fgui/assets/psd2fgui-test/components/Button_Close.xml",
-      "artifacts/psd2fgui-test-fgui/assets/psd2fgui-test/components/CheckButton.xml",
-      "artifacts/psd2fgui-test-fgui/assets/psd2fgui-test/components/Com_Slider.xml",
-      "artifacts/psd2fgui-test-fgui/assets/psd2fgui-test/components/RadioButton_Small.xml",
       "artifacts/psd2fgui-test-fgui/assets/psd2fgui-test/components/aaam06sj.xml",
       "artifacts/psd2fgui-test-fgui/assets/psd2fgui-test/components/ajhzvttp.xml",
+      "artifacts/psd2fgui-test-fgui/assets/psd2fgui-test/components/btn_button_big.xml",
+      "artifacts/psd2fgui-test-fgui/assets/psd2fgui-test/components/btn_button_big_1.xml",
+      "artifacts/psd2fgui-test-fgui/assets/psd2fgui-test/components/btn_button_close.xml",
+      "artifacts/psd2fgui-test-fgui/assets/psd2fgui-test/components/btn_radio_button_small.xml",
       "artifacts/psd2fgui-test-fgui/assets/psd2fgui-test/components/j05xbwue.xml",
       "artifacts/psd2fgui-test-fgui/assets/psd2fgui-test/components/rl6rll64.xml",
+      "artifacts/psd2fgui-test-fgui/assets/psd2fgui-test/components/slider_com_slider.xml",
+      "artifacts/psd2fgui-test-fgui/assets/psd2fgui-test/components/toggle_check_button.xml",
       "artifacts/psd2fgui-test-fgui/assets/psd2fgui-test/images/r0109d299.png",
       "artifacts/psd2fgui-test-fgui/assets/psd2fgui-test/images/r355e9574.png",
       "artifacts/psd2fgui-test-fgui/assets/psd2fgui-test/images/r36bd389a.png",

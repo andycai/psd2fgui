@@ -1,12 +1,8 @@
 {
   "artifacts": [
     {
-      "path": "06-fgui/closure.json",
-      "sha256": "1afc01ddabb97f2d0dfa22d3349a611fbd29e811c788c73e700b84aaefd03eb6"
-    },
-    {
       "path": "06-fgui/report.json",
-      "sha256": "13bab18fc3f6ee3af4d288eb9491395a46d1b564c0af79476df5b52c57d6f891"
+      "sha256": "23c36ccb330fc35894a8bf7a912efbd552562421edab717287385ff0955ae13b"
     }
   ],
   "degraded_nodes": [],
@@ -14,7 +10,16 @@
     "path": "art/screens/ugui-demo.psd",
     "sha256": "a989ff10ea5b4390fcd3bfdb565ddd139ab3b9f0a721b8a5e8053a4f27ac3f08"
   },
-  "missing_fonts": [],
+  "missing_fonts": [
+    {
+      "fallback_font": "Helvetica",
+      "requested_font": "Adobe Heiti Std"
+    },
+    {
+      "fallback_font": "PingFang SC",
+      "requested_font": "Microsoft YaHei UI"
+    }
+  ],
   "skipped_hidden": [],
   "stage": "06-fgui",
   "status": "ok"

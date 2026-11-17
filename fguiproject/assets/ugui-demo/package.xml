@@ -1,19 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <packageDescription id="c33b08b3">
   <resources>
-    <component id="n000002" name="Buttons.xml" path="/components/"/>
-    <component id="n000003" name="BlackBt_tmpbtn.xml" path="/components/"/>
-    <component id="n000006" name="BlueBt_btn.xml" path="/components/"/>
-    <component id="n000009" name="RefBlueBt_btn.xml" path="/components/"/>
-    <component id="n000012" name="ScrollView_sv.xml" path="/components/"/>
-    <component id="n000017" name="Slider_sld.xml" path="/components/"/>
-    <component id="n000028" name="Toggle_tg.xml" path="/components/"/>
-    <component id="n000032" name="InputField_ipt.xml" path="/components/"/>
-    <component id="n000036" name="Dropdown_dpd.xml" path="/components/"/>
-    <component id="n000040" name="DropdownListView_sv.xml" path="/components/"/>
-    <component id="n000044" name="DropdownItem_tg.xml" path="/components/"/>
-    <component id="n000048" name="Common.xml" path="/components/"/>
-    <component id="screen" name="Screen.xml" path="/" exported="true"/>
+    <component id="e8fg76gp" name="Screen.xml" path="/" exported="true"/>
     <image id="r0226d366" name="r0226d366.png" path="/images/"/>
     <image id="r0c3c7984" name="r0c3c7984.png" path="/images/"/>
     <image id="r19b60ca8" name="r19b60ca8.png" path="/images/" scale="9grid" scale9grid="10,10,25,25"/>

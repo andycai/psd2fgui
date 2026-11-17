@@ -121,12 +121,8 @@
       "sha256": "a50995f0027513bbf7ee145fa8b96ff4c1f40996eb0a8539c09e18186d4cea4d"
     },
     {
-      "path": "06-fgui/closure.json",
-      "sha256": "1afc01ddabb97f2d0dfa22d3349a611fbd29e811c788c73e700b84aaefd03eb6"
-    },
-    {
       "path": "06-fgui/report.json",
-      "sha256": "13bab18fc3f6ee3af4d288eb9491395a46d1b564c0af79476df5b52c57d6f891"
+      "sha256": "23c36ccb330fc35894a8bf7a912efbd552562421edab717287385ff0955ae13b"
     }
   ],
   "degraded_nodes": [],
@@ -161,18 +157,6 @@
   "outputs": {
     "fgui": [
       "fguiproject/assets/ugui-demo/Screen.xml",
-      "fguiproject/assets/ugui-demo/components/BlackBt_tmpbtn.xml",
-      "fguiproject/assets/ugui-demo/components/BlueBt_btn.xml",
-      "fguiproject/assets/ugui-demo/components/Buttons.xml",
-      "fguiproject/assets/ugui-demo/components/Common.xml",
-      "fguiproject/assets/ugui-demo/components/DropdownItem_tg.xml",
-      "fguiproject/assets/ugui-demo/components/DropdownListView_sv.xml",
-      "fguiproject/assets/ugui-demo/components/Dropdown_dpd.xml",
-      "fguiproject/assets/ugui-demo/components/InputField_ipt.xml",
-      "fguiproject/assets/ugui-demo/components/RefBlueBt_btn.xml",
-      "fguiproject/assets/ugui-demo/components/ScrollView_sv.xml",
-      "fguiproject/assets/ugui-demo/components/Slider_sld.xml",
-      "fguiproject/assets/ugui-demo/components/Toggle_tg.xml",
       "fguiproject/assets/ugui-demo/images/r0226d366.png",
       "fguiproject/assets/ugui-demo/images/r0c3c7984.png",
       "fguiproject/assets/ugui-demo/images/r19b60ca8.png",

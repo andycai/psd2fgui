@@ -1,0 +1,64 @@
+{
+  "counts": {
+    "error": 0,
+    "warning": 5
+  },
+  "items": [
+    {
+      "code": "EFFECT_NOT_PAINTED",
+      "detail": {
+        "styles": [
+          "DropShadow"
+        ]
+      },
+      "message": "图层样式无法绘制，产物中不含它：DropShadow；需要 Photoshop 才能还原",
+      "severity": "warning",
+      "where": "art/screens/ugui-demo:layer:317"
+    },
+    {
+      "code": "EFFECT_NOT_PAINTED",
+      "detail": {
+        "styles": [
+          "DropShadow"
+        ]
+      },
+      "message": "图层样式无法绘制，产物中不含它：DropShadow；需要 Photoshop 才能还原",
+      "severity": "warning",
+      "where": "art/screens/ugui-demo:layer:358"
+    },
+    {
+      "code": "EFFECT_NOT_PAINTED",
+      "detail": {
+        "styles": [
+          "InnerGlow"
+        ]
+      },
+      "message": "图层样式无法绘制，产物中不含它：InnerGlow；需要 Photoshop 才能还原",
+      "severity": "warning",
+      "where": "art/screens/ugui-demo:layer:522"
+    },
+    {
+      "code": "EFFECT_NOT_PAINTED",
+      "detail": {
+        "styles": [
+          "BevelEmboss"
+        ]
+      },
+      "message": "图层样式无法绘制，产物中不含它：BevelEmboss；需要 Photoshop 才能还原",
+      "severity": "warning",
+      "where": "art/screens/ugui-demo:layer:523"
+    },
+    {
+      "code": "EFFECT_NOT_PAINTED",
+      "detail": {
+        "styles": [
+          "OuterGlow"
+        ]
+      },
+      "message": "图层样式无法绘制，产物中不含它：OuterGlow；需要 Photoshop 才能还原",
+      "severity": "warning",
+      "where": "art/screens/ugui-demo:layer:524"
+    }
+  ],
+  "schema": "psd2ui.diagnostics/1"
+}

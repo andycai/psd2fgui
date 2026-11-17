@@ -1,21 +1,6 @@
 {
   "items": [
     {
-      "id": "parse-fidelity",
-      "method": "automated",
-      "status": "passed"
-    },
-    {
-      "id": "dual-mode-consistency",
-      "method": "automated",
-      "status": "passed"
-    },
-    {
-      "id": "asset-dedup",
-      "method": "automated",
-      "status": "passed"
-    },
-    {
       "backends": [
         {
           "backend": "fgui",

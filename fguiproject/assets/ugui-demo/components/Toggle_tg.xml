@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<component size="243,76" extention="Button">
-  <displayList>
-    <image id="n000029" name="ToggleBg_bg" src="rec3f6134" xy="0,0" size="76,76"/>
-    <image id="n000030" name="Mark_img_mark" src="r1cbe6120" xy="16,9" size="41,61"/>
-    <text id="n000031" name="ToggleLabel_label" xy="87,18" size="156,52" font="Impact" fontSize="58" color="#ffc087" vAlign="middle" autoSize="none" singleLine="true" text="Toggle"/>
-  </displayList>
-  <Button mode="Check"/>
-</component>

@@ -1,7 +1,7 @@
 {
   "components": [
     {
-      "file": "assets/psd2fgui-test/components/RadioButton_Small.xml",
+      "file": "assets/psd2fgui-test/components/btn_radio_button_small.xml",
       "id": "0n32mhnp",
       "node": "e_0n32mhnp",
       "package": "psd2fgui-test",
@@ -23,7 +23,7 @@
       "type": "container"
     },
     {
-      "file": "assets/psd2fgui-test/components/Button_Big.xml",
+      "file": "assets/psd2fgui-test/components/btn_button_big.xml",
       "id": "69ew5t2y",
       "node": "e_69ew5t2y",
       "package": "psd2fgui-test",
@@ -34,7 +34,7 @@
       "type": "button"
     },
     {
-      "file": "assets/psd2fgui-test/components/Com_Slider.xml",
+      "file": "assets/psd2fgui-test/components/slider_com_slider.xml",
       "id": "802kf8jp",
       "node": "e_802kf8jp",
       "package": "psd2fgui-test",
@@ -67,7 +67,7 @@
       "type": "slider"
     },
     {
-      "file": "assets/psd2fgui-test/components/Button_Close.xml",
+      "file": "assets/psd2fgui-test/components/btn_button_close.xml",
       "id": "ee2fnks4",
       "node": "e_ee2fnks4",
       "package": "psd2fgui-test",
@@ -89,7 +89,7 @@
       "type": "button"
     },
     {
-      "file": "assets/psd2fgui-test/components/Button_Big_1.xml",
+      "file": "assets/psd2fgui-test/components/btn_button_big_1.xml",
       "id": "jk00hexq",
       "node": "e_jk00hexq",
       "package": "psd2fgui-test",
@@ -111,7 +111,7 @@
       "type": "button"
     },
     {
-      "file": "assets/psd2fgui-test/components/CheckButton.xml",
+      "file": "assets/psd2fgui-test/components/toggle_check_button.xml",
       "id": "v86rm0at",
       "node": "e_v86rm0at",
       "package": "psd2fgui-test",
@@ -128,17 +128,17 @@
   ],
   "engine": "uiir",
   "files": [
-    "assets/psd2fgui-test/components/RadioButton_Small.xml",
+    "assets/psd2fgui-test/components/btn_radio_button_small.xml",
     "assets/psd2fgui-test/Screen.xml",
-    "assets/psd2fgui-test/components/Button_Big.xml",
-    "assets/psd2fgui-test/components/Com_Slider.xml",
+    "assets/psd2fgui-test/components/btn_button_big.xml",
+    "assets/psd2fgui-test/components/slider_com_slider.xml",
     "assets/psd2fgui-test/components/aaam06sj.xml",
     "assets/psd2fgui-test/components/ajhzvttp.xml",
-    "assets/psd2fgui-test/components/Button_Close.xml",
+    "assets/psd2fgui-test/components/btn_button_close.xml",
     "assets/psd2fgui-test/components/j05xbwue.xml",
-    "assets/psd2fgui-test/components/Button_Big_1.xml",
+    "assets/psd2fgui-test/components/btn_button_big_1.xml",
     "assets/psd2fgui-test/components/rl6rll64.xml",
-    "assets/psd2fgui-test/components/CheckButton.xml",
+    "assets/psd2fgui-test/components/toggle_check_button.xml",
     "assets/psd2fgui-test/images/r0109d299.png",
     "assets/psd2fgui-test/images/r355e9574.png",
     "assets/psd2fgui-test/images/r36bd389a.png",
@@ -151,7 +151,8 @@
     "assets/psd2fgui-test/images/re5121a1f.png",
     "assets/psd2fgui-test/images/redbd1d0b.png",
     "assets/psd2fgui-test/images/rf12867cd.png",
-    "assets/psd2fgui-test/package.xml"
+    "assets/psd2fgui-test/package.xml",
+    "assets/psd2fgui-test/Psd2fguiTestIds.cs"
   ],
   "fonts": {
     "Adobe Heiti Std": {
@@ -163,28 +164,191 @@
   "gaps": [],
   "instance_renames": [
     {
-      "from": "Button_Big",
+      "from": "btn_button_big",
       "node": "rl6rll64",
-      "reason": "同一 displayList 内已有同名实例 Button_Big，改名为 Button_Big2",
-      "to": "Button_Big2"
+      "reason": "同一 displayList 内已有同名实例 btn_button_big，改名为 btn_button_big2",
+      "to": "btn_button_big2"
     },
     {
-      "from": "RadioButton_Small",
+      "from": "btn_radio_button_small",
       "node": "j05xbwue",
-      "reason": "同一 displayList 内已有同名实例 RadioButton_Small，改名为 RadioButton_Small2",
-      "to": "RadioButton_Small2"
+      "reason": "同一 displayList 内已有同名实例 btn_radio_button_small，改名为 btn_radio_button_small2",
+      "to": "btn_radio_button_small2"
     },
     {
-      "from": "RadioButton_Small",
+      "from": "btn_radio_button_small",
       "node": "0n32mhnp",
-      "reason": "同一 displayList 内已有同名实例 RadioButton_Small，改名为 RadioButton_Small3",
-      "to": "RadioButton_Small3"
+      "reason": "同一 displayList 内已有同名实例 btn_radio_button_small，改名为 btn_radio_button_small3",
+      "to": "btn_radio_button_small3"
     },
     {
-      "from": "Com_Slider",
+      "from": "slider_com_slider",
       "node": "ajhzvttp",
-      "reason": "同一 displayList 内已有同名实例 Com_Slider，改名为 Com_Slider2",
-      "to": "Com_Slider2"
+      "reason": "同一 displayList 内已有同名实例 slider_com_slider，改名为 slider_com_slider2",
+      "to": "slider_com_slider2"
+    }
+  ],
+  "name_notes": [
+    {
+      "code": "NAME_AMBIGUOUS",
+      "detail": "背：bèi/bēi；景：jǐng/yǐng",
+      "name": "group_bei_jing",
+      "node": "e_9gqide4l",
+      "package": "psd2fgui-test"
+    },
+    {
+      "code": "NAME_AMBIGUOUS",
+      "detail": "个：gàn/gè/gě；排：bài/pái/pǎi",
+      "name": "img_si_ge_wen_zi_pai_ban",
+      "node": "e_4bbma337",
+      "package": "psd2fgui-test"
+    },
+    {
+      "code": "NAME_AMBIGUOUS",
+      "detail": "已：sì/yǐ；登：dé/dēng；陆：liù/lù",
+      "name": "txt_yi_deng_lu",
+      "node": "e_8knt3dt5",
+      "package": "psd2fgui-test"
+    },
+    {
+      "code": "NAME_AMBIGUOUS",
+      "detail": "区：qū/ōu",
+      "name": "txt_5_qu",
+      "node": "e_78l823n7",
+      "package": "psd2fgui-test"
+    },
+    {
+      "code": "NAME_AMBIGUOUS",
+      "detail": "角：gǔ/jiǎo/jué/lù",
+      "name": "img_yuan_jiao_ju_xing",
+      "node": "e_wnxwrb1e",
+      "package": "psd2fgui-test"
+    },
+    {
+      "code": "NAME_AMBIGUOUS",
+      "detail": "客：kè/qià；服：bì/bó/fù/fú；中：zhòng/zhōng",
+      "name": "txt_ke_fu_zhong_xin",
+      "node": "e_w8l6fizs",
+      "package": "psd2fgui-test"
+    },
+    {
+      "code": "NAME_AMBIGUOUS",
+      "detail": "角：gǔ/jiǎo/jué/lù",
+      "name": "img_yuan_jiao_ju_xing",
+      "node": "e_83zhh5yd",
+      "package": "psd2fgui-test"
+    },
+    {
+      "code": "NAME_AMBIGUOUS",
+      "detail": "角：gǔ/jiǎo/jué/lù",
+      "name": "img_yuan_jiao_ju_xing",
+      "node": "e_7xn8cdzn",
+      "package": "psd2fgui-test"
+    },
+    {
+      "code": "NAME_AMBIGUOUS",
+      "detail": "服：bì/bó/fù/fú；择：zhái/zé",
+      "name": "txt_tui_chu_dao_fu_wu_qi_xuan_ze",
+      "node": "e_rfsro7ka",
+      "package": "psd2fgui-test"
+    },
+    {
+      "code": "NAME_AMBIGUOUS",
+      "detail": "副：fù/pì；本：bēn/běn",
+      "name": "img_ju_xing_14_fu_ben",
+      "node": "e_d41n0foa",
+      "package": "psd2fgui-test"
+    },
+    {
+      "code": "NAME_AMBIGUOUS",
+      "detail": "高：gào/gāo",
+      "name": "txt_gao_hua_zhi",
+      "node": "e_cmy71y0v",
+      "package": "psd2fgui-test"
+    },
+    {
+      "code": "NAME_AMBIGUOUS",
+      "detail": "副：fù/pì；本：bēn/běn",
+      "name": "img_ju_xing_14_fu_ben",
+      "node": "e_j46xqp96",
+      "package": "psd2fgui-test"
+    },
+    {
+      "code": "NAME_AMBIGUOUS",
+      "detail": "副：fù/pì；本：bēn/běn",
+      "name": "img_ju_xing_14_fu_ben",
+      "node": "e_ger09bac",
+      "package": "psd2fgui-test"
+    },
+    {
+      "code": "NAME_AMBIGUOUS",
+      "detail": "副：fù/pì；本：bēn/běn",
+      "name": "img_tuo_yuan_1_fu_ben_37",
+      "node": "e_30i9x5cs",
+      "package": "psd2fgui-test"
+    },
+    {
+      "code": "NAME_AMBIGUOUS",
+      "detail": "副：fù/pì；本：bēn/běn",
+      "name": "img_tu_ceng_143_fu_ben",
+      "node": "e_lfukvk3e",
+      "package": "psd2fgui-test"
+    },
+    {
+      "code": "NAME_AMBIGUOUS",
+      "detail": "道：dào/dǎo",
+      "name": "img_gui_dao",
+      "node": "e_657e7i05",
+      "package": "psd2fgui-test"
+    },
+    {
+      "code": "NAME_AMBIGUOUS",
+      "detail": "滑：gǔ/huá；块：kuài/yué",
+      "name": "img_hua_kuai",
+      "node": "e_nsihb2zd",
+      "package": "psd2fgui-test"
+    },
+    {
+      "code": "NAME_AMBIGUOUS",
+      "detail": "道：dào/dǎo",
+      "name": "img_gui_dao",
+      "node": "e_p7og9otn",
+      "package": "psd2fgui-test"
+    },
+    {
+      "code": "NAME_AMBIGUOUS",
+      "detail": "滑：gǔ/huá；块：kuài/yué",
+      "name": "img_hua_kuai",
+      "node": "e_2vhmgj0g",
+      "package": "psd2fgui-test"
+    },
+    {
+      "code": "NAME_AMBIGUOUS",
+      "detail": "背：bèi/bēi；景：jǐng/yǐng；乐：lè/yuè",
+      "name": "txt_bei_jing_yin_yue",
+      "node": "e_89si531o",
+      "package": "psd2fgui-test"
+    },
+    {
+      "code": "NAME_AMBIGUOUS",
+      "detail": "游：liú/yóu；戏：hū/xì",
+      "name": "txt_you_xi_yin_xiao",
+      "node": "e_annl9bsf",
+      "package": "psd2fgui-test"
+    },
+    {
+      "code": "NAME_AMBIGUOUS",
+      "detail": "信：shēn/xìn；示：qí/shì/shí/zhì",
+      "name": "txt_gun_dong_xin_xi_xian_shi",
+      "node": "e_5i4m7hcs",
+      "package": "psd2fgui-test"
+    },
+    {
+      "code": "NAME_AMBIGUOUS",
+      "detail": "示：qí/shì/shí/zhì",
+      "name": "txt_xian_shi_she_zhi",
+      "node": "e_yvvjqarn",
+      "package": "psd2fgui-test"
     }
   ],
   "package": "psd2fgui-test",
@@ -203,49 +367,49 @@
   "removed_packages": [],
   "renamed_components": [
     {
-      "display_name": "RadioButton_Small",
+      "display_name": "btn_radio_button_small",
       "file_name": "aaam06sj.xml",
       "node": "e_aaam06sj",
-      "reason": "包内已有同名描述 RadioButton_Small.xml，改用 item id"
+      "reason": "包内已有同名描述 btn_radio_button_small.xml，改用 item id"
     },
     {
-      "display_name": "RadioButton_Small",
+      "display_name": "btn_radio_button_small",
       "file_name": "aaam06sj.xml",
       "node": "e_aaam06sj",
       "reason": "显示名不能作为文件名（只接受单段 ASCII），改用 item id"
     },
     {
-      "display_name": "Com_Slider",
+      "display_name": "slider_com_slider",
       "file_name": "ajhzvttp.xml",
       "node": "e_ajhzvttp",
-      "reason": "包内已有同名描述 Com_Slider.xml，改用 item id"
+      "reason": "包内已有同名描述 slider_com_slider.xml，改用 item id"
     },
     {
-      "display_name": "Com_Slider",
+      "display_name": "slider_com_slider",
       "file_name": "ajhzvttp.xml",
       "node": "e_ajhzvttp",
       "reason": "显示名不能作为文件名（只接受单段 ASCII），改用 item id"
     },
     {
-      "display_name": "RadioButton_Small",
+      "display_name": "btn_radio_button_small",
       "file_name": "j05xbwue.xml",
       "node": "e_j05xbwue",
-      "reason": "包内已有同名描述 RadioButton_Small.xml，改用 item id"
+      "reason": "包内已有同名描述 btn_radio_button_small.xml，改用 item id"
     },
     {
-      "display_name": "RadioButton_Small",
+      "display_name": "btn_radio_button_small",
       "file_name": "j05xbwue.xml",
       "node": "e_j05xbwue",
       "reason": "显示名不能作为文件名（只接受单段 ASCII），改用 item id"
     },
     {
-      "display_name": "Button_Big",
+      "display_name": "btn_button_big",
       "file_name": "rl6rll64.xml",
       "node": "e_rl6rll64",
-      "reason": "包内已有同名描述 Button_Big.xml，改用 item id"
+      "reason": "包内已有同名描述 btn_button_big.xml，改用 item id"
     },
     {
-      "display_name": "Button_Big",
+      "display_name": "btn_button_big",
       "file_name": "rl6rll64.xml",
       "node": "e_rl6rll64",
       "reason": "显示名不能作为文件名（只接受单段 ASCII），改用 item id"

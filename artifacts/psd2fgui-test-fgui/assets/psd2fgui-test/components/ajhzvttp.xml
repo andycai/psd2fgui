@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <component size="480,47" extention="Slider">
   <displayList>
-    <image id="p7og9otn" name="轨道" src="ra6a82721" xy="0,18" size="480,26"/>
-    <image id="2vhmgj0g" name="滑块" src="raadf05f1" xy="246,0" size="25,47"/>
+    <image id="p7og9otn" name="img_gui_dao" src="ra6a82721" xy="0,18" size="480,26"/>
+    <image id="2vhmgj0g" name="img_hua_kuai" src="raadf05f1" xy="246,0" size="25,47"/>
   </displayList>
   <Slider/>
 </component>

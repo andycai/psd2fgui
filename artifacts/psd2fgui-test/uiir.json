@@ -8,6 +8,195 @@
         "source": "fallback"
       }
     },
+    "groups": [
+      {
+        "basis": "pixel_identical",
+        "evidence": {
+          "content_sha256": "2cae9f585c4053bdd1a21631c59dedbc1d514615ea4cf160a1349f338c925c2c",
+          "pixels": 64980,
+          "size": [
+            342,
+            190
+          ]
+        },
+        "members": [
+          "art/screens/psd2fgui-test:layer:1337"
+        ],
+        "resource": "r0109d299"
+      },
+      {
+        "basis": "pixel_identical",
+        "evidence": {
+          "content_sha256": "2dce271bc04882ff258217b139b2a89f714d7a45a2f46c5db84f1a068021305f",
+          "pixels": 568000,
+          "size": [
+            1136,
+            500
+          ]
+        },
+        "members": [
+          "art/screens/psd2fgui-test:layer:1626"
+        ],
+        "resource": "r355e9574"
+      },
+      {
+        "basis": "pixel_identical",
+        "evidence": {
+          "content_sha256": "0aa8333f1127708af81aefdf8f70df09a8650410622d34764bb60aef79951f12",
+          "pixels": 6909,
+          "size": [
+            141,
+            49
+          ]
+        },
+        "members": [
+          "art/screens/psd2fgui-test:layer:1692",
+          "art/screens/psd2fgui-test:layer:1694",
+          "art/screens/psd2fgui-test:layer:1699"
+        ],
+        "resource": "r36bd389a"
+      },
+      {
+        "basis": "pixel_identical",
+        "evidence": {
+          "content_sha256": "562d957b44c41feb396814d01bc25260daf83600896c34dd919906a11e7b026b",
+          "pixels": 13575,
+          "size": [
+            181,
+            75
+          ]
+        },
+        "members": [
+          "art/screens/psd2fgui-test:layer:1374",
+          "art/screens/psd2fgui-test:layer:1375"
+        ],
+        "resource": "r409a025a"
+      },
+      {
+        "basis": "pixel_identical",
+        "evidence": {
+          "content_sha256": "7e0e10e78569dc6157d6e5c0819ed7de93d53fc1e1e8305df87ce63e8fe92d90",
+          "pixels": 3410,
+          "size": [
+            62,
+            55
+          ]
+        },
+        "members": [
+          "art/screens/psd2fgui-test:layer:1478"
+        ],
+        "resource": "r68cbece3"
+      },
+      {
+        "basis": "pixel_identical",
+        "evidence": {
+          "content_sha256": "eaaa4bce517989e878ec683c715e673ebc7da1ea049cda98379866443063ad60",
+          "pixels": 12480,
+          "size": [
+            480,
+            26
+          ]
+        },
+        "members": [
+          "art/screens/psd2fgui-test:layer:1415",
+          "art/screens/psd2fgui-test:layer:1736"
+        ],
+        "resource": "ra6a82721"
+      },
+      {
+        "basis": "pixel_identical",
+        "evidence": {
+          "content_sha256": "21dc7a256f8545ceb3390cfbc03872bf5d9757a9f7c19d1d93a92d95b2d03548",
+          "pixels": 6909,
+          "size": [
+            141,
+            49
+          ]
+        },
+        "members": [
+          "art/screens/psd2fgui-test:layer:1754",
+          "art/screens/psd2fgui-test:layer:1755",
+          "art/screens/psd2fgui-test:layer:1756"
+        ],
+        "resource": "ra78a5c0a"
+      },
+      {
+        "basis": "pixel_identical",
+        "evidence": {
+          "content_sha256": "775104b8e63a5b388d74fd24d8b8f185b54ee2ecf2e08498c985b212ee57fb03",
+          "pixels": 727040,
+          "size": [
+            1136,
+            640
+          ]
+        },
+        "members": [
+          "art/screens/psd2fgui-test:layer:1336"
+        ],
+        "resource": "ra7d06e33"
+      },
+      {
+        "basis": "pixel_identical",
+        "evidence": {
+          "content_sha256": "b5f5e80a68448c31d6449eb9fd7e37376bab6b56973e1a67960c8dd0c9200b94",
+          "pixels": 1175,
+          "size": [
+            25,
+            47
+          ]
+        },
+        "members": [
+          "art/screens/psd2fgui-test:layer:1655",
+          "art/screens/psd2fgui-test:layer:1737"
+        ],
+        "resource": "raadf05f1"
+      },
+      {
+        "basis": "pixel_identical",
+        "evidence": {
+          "content_sha256": "6e6f86f0cd9525fb835de1d8a1a34caeb704b2c170590aea70dfec44f7bd5379",
+          "pixels": 1296,
+          "size": [
+            36,
+            36
+          ]
+        },
+        "members": [
+          "art/screens/psd2fgui-test:layer:1477"
+        ],
+        "resource": "re5121a1f"
+      },
+      {
+        "basis": "pixel_identical",
+        "evidence": {
+          "content_sha256": "60620e9bde2b52f784215af1cfaaeab77115ce41d07e104bb5ef05d9b68a0fe6",
+          "pixels": 2254,
+          "size": [
+            46,
+            49
+          ]
+        },
+        "members": [
+          "art/screens/psd2fgui-test:layer:1333"
+        ],
+        "resource": "redbd1d0b"
+      },
+      {
+        "basis": "pixel_identical",
+        "evidence": {
+          "content_sha256": "111b3a771704df249265ab76230161a52bfe1ef0f5715d0e5161b49c5b1c58b6",
+          "pixels": 21675,
+          "size": [
+            289,
+            75
+          ]
+        },
+        "members": [
+          "art/screens/psd2fgui-test:layer:1372"
+        ],
+        "resource": "rf12867cd"
+      }
+    ],
     "resources": {
       "r0109d299": {
         "confidence": null,
