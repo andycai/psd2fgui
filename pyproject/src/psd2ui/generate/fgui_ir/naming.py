@@ -202,8 +202,16 @@ def class_name(package: str) -> str:
 
 
 def _constant(name: str) -> str:
-    """A C# identifier for one resource name."""
-    words = [word for word in name.split("_") if word]
+    """A C# identifier for one resource name.
+
+    C# identifiers hold letters, digits and underscores; a resource name holds
+    whatever the artist typed, so `ugui-demo` and `价格` are both legal layer
+    names.  Splitting on everything else keeps `btn_confirm` -> `BtnConfirm` and
+    turns `ugui-demo` into `UguiDemo` rather than the `Ugui-demo` a compiler
+    rejects -- measured on the demo, whose screen component is named after its
+    file.
+    """
+    words = [word for word in re.split(r"[^A-Za-z0-9]+", name) if word]
     joined = "".join(word[:1].upper() + word[1:] for word in words) or "Item"
     # A C# identifier may not start with a digit; `btn_2col` is fine because the
     # prefix leads, but `item_2col` after a prefixless kind would not be.

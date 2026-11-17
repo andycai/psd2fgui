@@ -79,6 +79,23 @@ def test_the_ids_file_names_one_constant_per_resource():
     assert 'public const string Screen = "root";' in source
 
 
+def test_a_resource_name_becomes_a_legal_csharp_identifier():
+    """A screen's description is named after its file, so it can hold a hyphen.
+
+    `public const string Ugui-demo = ...` is a compile error; the demo package is
+    called `ugui-demo`, which is why this is measured on a real name rather than a
+    made-up one.
+    """
+    source = naming.csharp(
+        "ugui-demo", [("ugui-demo", "abc123"), ("价格@100", "def456")]
+    )
+
+    assert 'public const string UguiDemo = "abc123";' in source
+    assert 'public const string N100 = "def456";' in source
+    body = source.split("public static class", 1)[1]
+    assert "public const string " + "Ugui-demo" not in body
+
+
 def test_a_package_with_no_ascii_still_gets_a_class_name():
     """Two Chinese packages must not both become `PackageIds`."""
     first = naming.class_name("通用按钮库")
