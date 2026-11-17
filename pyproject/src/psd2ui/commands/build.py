@@ -63,8 +63,8 @@ def register(subparsers: argparse._SubParsersAction) -> None:
         help="compose a pipeline from the nodes and run it",
         description=(
             "Produce the named deliverables from one PSD. The targets select the "
-            "pipeline: fgui runs parse, classify, assets, the semantic layer (ir) "
-            "and fgui. Any node that fails stops the run and is named."
+            "pipeline: fgui runs the semantic layer (ir) and fgui. Any node that "
+            "fails stops the run and is named."
         ),
     )
     parser.add_argument(
@@ -89,28 +89,10 @@ def register(subparsers: argparse._SubParsersAction) -> None:
         help="artifact directory (default: artifacts/<document key>)",
     )
     parser.add_argument(
-        "--mode",
-        choices=("suffix", "auto"),
-        default=pipeline.DEFAULT_MODE,
-        help="suffix: classify from layer names; auto: from structure alone",
-    )
-    parser.add_argument(
-        "--variant",
-        default=None,
-        metavar="spec",
-        help="comma separated IR transforms applied before classification",
-    )
-    parser.add_argument(
         "--fgui-project",
         default=None,
         metavar="dir",
         help=f"FairyGUI project (default: {pipeline.DEFAULT_FGUI_PROJECT})",
-    )
-    parser.add_argument(
-        "--engine",
-        choices=("auto", "legacy", "ir"),
-        default="auto",
-        help="FairyGUI generator: auto decides by whether the document declares packages",
     )
     parser.add_argument(
         "--project-root",
@@ -163,10 +145,7 @@ def _run_build(args: argparse.Namespace) -> int:
         args.src,
         targets=parse_targets(args.targets) or pipeline.ALL_TARGETS,
         out=args.out,
-        mode=args.mode,
-        variant=args.variant,
         fgui_project=args.fgui_project,
-        fgui_engine=args.engine,
         project_root=args.project_root,
         library_index=args.library_index,
         nineslice_single_axis=args.nineslice_single_axis,
@@ -178,32 +157,18 @@ def build(
     *,
     targets: Iterable[str] = pipeline.ALL_TARGETS,
     out: str | None = None,
-    mode: str = pipeline.DEFAULT_MODE,
-    variant: str | None = None,
     fgui_project: str | None = None,
-    fgui_engine: str = "auto",
     project_root: str = ".",
     library_index: str | None = None,
     nineslice_single_axis: bool = False,
 ) -> int:
-    """Compose the pipeline for *targets*, run it, then record the verdicts.
-
-    A variant run leaves the canonical path entirely (design D-6): its exit code
-    follows the nodes alone, and the artifacts record that the canonical items
-    were not evaluated rather than that they failed.  They are not applicable --
-    the variant departs from the document on purpose -- and reporting them as a
-    failure would be false, while omitting them would let a reader believe a
-    canonical product was checked.
-    """
+    """Compose the pipeline for *targets*, run it, then record the verdicts."""
     try:
         request = pipeline.context(
             src,
             out=out,
             targets=targets,
-            mode=mode,
-            variant=variant,
             fgui_project=fgui_project,
-            fgui_engine=fgui_engine,
             project_root=project_root,
             library_index=library_index,
             nineslice_single_axis=nineslice_single_axis,
@@ -220,12 +185,6 @@ def build(
     except (OSError, ValueError) as error:
         print(f"psd2ui build: {error}", file=sys.stderr)
         return BUILD_ERROR
-
-    if variant is not None:
-        from psd2ui.verify import report
-
-        report.write_not_applicable(request.out, variant)
-        return 0
 
     from psd2ui.verify import report
 
@@ -256,7 +215,6 @@ def run_verification(request: pipeline.Context) -> Mapping[str, Any]:
 
     verdicts = report.evaluate(
         out_dir=request.out,
-        psd_path=request.src,
         fgui_project=request.fgui_project,
         targets=request.targets,
     )

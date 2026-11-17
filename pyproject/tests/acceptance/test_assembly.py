@@ -14,8 +14,8 @@ not a check.
 from __future__ import annotations
 
 import json
-import re
 import shutil
+from pathlib import Path
 
 import pytest
 
@@ -24,6 +24,21 @@ from tests.e2e.conftest import REPO_ROOT
 
 CANONICAL = REPO_ROOT / "artifacts" / "ugui-demo"
 FGUI_PROJECT = REPO_ROOT / "fguiproject"
+#: The canonical demo inlines every control into one display list, which is the
+#: right shape for a screen that reuses nothing.  This product describes eleven
+#: components as separate files, and is what a missing-file case needs.
+COMPONENT_PRODUCT = REPO_ROOT / "artifacts" / "psd2fgui-test"
+COMPONENT_PROJECT = REPO_ROOT / "artifacts" / "psd2fgui-test-fgui"
+
+
+def _a_component_file(product: Path) -> Path:
+    """One component file the screen names, read from the report rather than typed."""
+    payload = json.loads((product / "06-fgui" / "report.json").read_text(encoding="utf-8"))
+    screen = payload["screen"]["component"]
+    for record in payload["components"]:
+        if record["file"] != screen:
+            return Path(record["file"])
+    raise AssertionError("the sample product names no component file besides the screen")
 
 
 def _check(root, *, fgui_project=None):
@@ -50,41 +65,45 @@ def test_the_canonical_product_is_assembled():
         assert entry["detail"] == "", backend
 
 
-def test_a_damaged_fgui_display_list_fails_the_backend(products, tmp_path):
+def test_a_screen_component_that_is_not_where_the_report_says_fails_the_backend(
+    products, tmp_path
+):
+    """The check must judge the product the report points at, not a guess."""
     tree = _copy(products, tmp_path)
-    screen = tree / "fguiproject" / "assets" / "ugui-demo" / "Screen.xml"
-    text = screen.read_text(encoding="utf-8")
-    # Swap the first two displayList entries: the component now paints a
-    # different order from the tree root.  The first entry may carry a
-    # <relation> child (a background that covers the screen does), so the
-    # pattern accepts either the self-closing or the block form.
-    swapped = re.sub(
-        r'(<image id="n000000"[^>]*?/>|<image id="n000000"[^>]*?>.*?</image>)\s*'
-        r'(<image id="n000001"[^>]*?/>)',
-        r"\2\n    \1",
-        text,
-        count=1,
-        flags=re.DOTALL,
+    (tree / "artifacts" / "06-fgui" / "report.json").write_text(
+        json.dumps(
+            {
+                "screen": {"component": "fguiproject/assets/ugui-demo/Gone.xml"},
+                "components": [],
+                "resources": [],
+            }
+        ),
+        encoding="utf-8",
     )
-    assert swapped != text
-    screen.write_text(swapped, encoding="utf-8")
 
     result = _check(tree)
 
     assert _statuses(result) == {"fgui": "failed"}
-    detail = result["fgui"]["detail"]
-    assert "n000000" in detail and "n000001" in detail
+    assert "Gone.xml" in result["fgui"]["detail"]
 
 
-def test_a_deleted_fgui_component_file_fails_the_backend(products, tmp_path):
-    """The root display list still matches, but its component files are gone."""
-    tree = _copy(products, tmp_path)
-    (tree / "fguiproject" / "assets" / "ugui-demo" / "components" / "Buttons.xml").unlink()
+def test_a_deleted_fgui_component_file_fails_the_backend(tmp_path):
+    """The root display list still matches, but its component files are gone.
+
+    Judged on a product whose screen really names component files: the canonical
+    demo inlines every control into one display list, so no deletion there could
+    ever make this item fail.
+    """
+    tree = tmp_path / "tree"
+    shutil.copytree(COMPONENT_PRODUCT, tree / "artifacts")
+    shutil.copytree(COMPONENT_PROJECT, tree / "fguiproject")
+    gone = _a_component_file(tree / "artifacts")
+    (tree / "fguiproject" / gone).unlink()
 
     result = _check(tree)
 
     assert _statuses(result) == {"fgui": "failed"}
-    assert "Buttons.xml" in result["fgui"]["detail"]
+    assert gone.name in result["fgui"]["detail"]
 
 
 def test_a_fgui_report_without_a_screen_entry_is_isolated(products, tmp_path):
@@ -178,7 +197,6 @@ def test_a_cross_package_instance_is_resolved_through_its_package(tmp_path, monk
     project = _cross_package_project(tmp_path)
     report = _report_for(project)
     monkeypatch.setattr(assembly, "_stage_report", lambda *a, **k: report)
-    monkeypatch.setattr(assembly, "_tree", lambda *a, **k: {"root": ["r"], "nodes": {"r": {"children": []}}})
 
     verdict = assembly.check_fgui(tmp_path / "out", project)
 
@@ -263,9 +281,6 @@ def _ir_engine_report():
 
 def _stub_ir_engine(monkeypatch, report):
     monkeypatch.setattr(assembly, "_stage_report", lambda *a, **k: report)
-    monkeypatch.setattr(
-        assembly, "_tree", lambda *a, **k: {"root": ["r"], "nodes": {"r": {"children": []}}}
-    )
 
 
 def test_an_ir_engine_product_resolves_the_components_its_display_list_names(
@@ -294,7 +309,6 @@ def test_a_cross_package_instance_pointing_at_a_missing_file_fails(tmp_path, mon
     (project / "assets" / "Common" / "components" / "btn.xml").unlink()
     report = _report_for(project)
     monkeypatch.setattr(assembly, "_stage_report", lambda *a, **k: report)
-    monkeypatch.setattr(assembly, "_tree", lambda *a, **k: {"root": ["r"], "nodes": {"r": {"children": []}}})
 
     with pytest.raises(assembly.AssemblyError, match="not there"):
         assembly.check_fgui(tmp_path / "out", project)

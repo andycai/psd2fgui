@@ -13,18 +13,14 @@ from functools import cache
 import pytest
 
 from psd2ui.verify import report
-from tests.e2e.conftest import DEMO_PSD, REPO_ROOT
+from tests.e2e.conftest import REPO_ROOT
 
 pytestmark = pytest.mark.slow  # every checker over the committed products
 
 CANONICAL = REPO_ROOT / "artifacts" / "ugui-demo"
 FGUI_PROJECT = REPO_ROOT / "fguiproject"
 
-AUTOMATED_IDS = (
-    "parse-fidelity",
-    "asset-dedup",
-    "screen-assembly",
-)
+AUTOMATED_IDS = ("screen-assembly",)
 
 
 @cache
@@ -36,11 +32,7 @@ def _evaluate():
     70s).  The checkers only read the working tree, so one evaluation is the same
     answer as three.
     """
-    return report.evaluate(
-        out_dir=CANONICAL,
-        psd_path=DEMO_PSD,
-        fgui_project=FGUI_PROJECT,
-    )
+    return report.evaluate(out_dir=CANONICAL, fgui_project=FGUI_PROJECT)
 
 
 def test_every_automated_item_passes_on_the_committed_products():
@@ -48,10 +40,6 @@ def test_every_automated_item_passes_on_the_committed_products():
 
     # Exactly the automated ids, so an unexpected extra verdict fails too.
     assert set(verdicts) == set(AUTOMATED_IDS)
-    for item in AUTOMATED_IDS:
-        if item == "screen-assembly":
-            continue
-        assert verdicts[item] == report.PASSED, item
     assert verdicts["screen-assembly"]["status"] == report.PASSED
 
 
@@ -78,12 +66,7 @@ def test_the_report_of_those_verdicts_keeps_the_human_one_pending(
     payload = json.loads(written.read_text(encoding="utf-8"))
     statuses = {item["id"]: item["status"] for item in payload["items"]}
 
-    assert sorted(statuses) == [
-        "asset-dedup",
-        "fgui-open",
-        "parse-fidelity",
-        "screen-assembly",
-    ]
+    assert sorted(statuses) == ["fgui-open", "screen-assembly"]
     assert all(
         statuses[item] == report.PASSED
         for item in statuses

@@ -122,18 +122,19 @@ def test_the_demo_screen_leaves_nothing_undrawn() -> None:
     """
     reading = read_project(PRODUCT)
     package = reading.project.package("ugui-demo")
+    assert package is not None
     screen = next(c for c in package.components if c.name == "Screen.xml")
     built = plan.build(reading, screen, text_findings=text.TextFindings())
     assert built.undrawn == {}
     assert built.text_regions, "the screen has text layers"
 
 
-def test_a_layer_name_repeats_only_when_made_unique() -> None:
-    """Two elements with one name would be indistinguishable in the product."""
+def test_a_repeated_layer_name_is_kept_as_the_editor_wrote_it() -> None:
+    """Two placements may share a name; the layer id is what tells them apart."""
     reading = read_project(PRODUCT)
     package = reading.project.package("ugui-demo")
+    assert package is not None
     screen = next(c for c in package.components if c.name == "Screen.xml")
     built = plan.build(reading, screen, text_findings=text.TextFindings())
     names = [layer.name for layer in built.layers]
-    assert len(names) == len(set(names)), names
-    assert built.renamed, "the demo screen is known to repeat a name"
+    assert len(names) > len(set(names)), "the demo screen is known to repeat a name"

@@ -32,6 +32,7 @@ from a substituted font.
 from __future__ import annotations
 
 import argparse
+import shutil
 import sys
 from pathlib import Path
 
@@ -382,26 +383,30 @@ def _write(
 
 
 def _rebuild(product: Path, stage: Path) -> reader.Reading:
-    """Feed *product* back through the forward nodes that need no semantic layer.
+    """Feed *product* back through the forward chain.
 
-    The nodes are named rather than sliced from the front of a pipeline: the
-    FairyGUI pipeline's order puts the semantic layer between the assets and the
-    project, and this rebuild wants the legacy engine instead.  The rebuilt
-    project is written under the stage directory, so a run never touches the
-    repository's canonical products.
+    Wanted nodes are named rather than taken from the front of the pipeline, so
+    this stays right if the order changes.  The rebuilt project is written under
+    the stage directory, so a run never touches the repository's canonical
+    products.
     """
     from psd2ui.pipeline import NODES, context
 
     root = stage / ".roundtrip" / product.stem
     project = root / "fguiproject"
+    # The product is a screen, so it has to sit where a screen sits: the package
+    # a document belongs to is decided by its path, and a scratch copy under
+    # ``.roundtrip/`` would name no package at all.
+    placed = root / "screens" / product.name
+    placed.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(product, placed)
     run = context(
-        product,
+        placed,
         out=root / "artifacts",
         targets=("fgui",),
-        mode="auto",
         fgui_project=project,
     )
-    wanted = ("parse", "classify", "assets", "fgui")
+    wanted = ("ir", "fgui")
     for name in wanted:
         code = NODES[name].run(run)
         if code != 0:

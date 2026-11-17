@@ -128,7 +128,9 @@ def test_the_projects_own_product_reads_back() -> None:
 
     The screen's declaration order is what the forward generator wrote, so this
     is a cross-check of the two directions rather than a restatement of the
-    reader's own parsing.
+    reader's own parsing.  That order is also what makes the flat product
+    readable: the semantic layer inlines every control into one display list, so
+    a reader that reordered anything would still find the same set of names.
     """
     reading = read_project(PRODUCT)
     assert reading.ledger.clean()
@@ -140,22 +142,44 @@ def test_the_projects_own_product_reads_back() -> None:
     screen = next(c for c in demo.components if c.name == "Screen.xml")
     assert screen.size == (750, 1334)
     assert [node.name for node in screen.display] == [
-        "BgColor_fillcolor",
-        "CircleFilled_filled",
-        "Buttons",
-        "ScrollView_sv",
-        "Slider_sld",
-        "Gradient_tmptxt",
-        "Glow_tmptxt",
-        "Bevel_tmptxt",
-        "InnerGlow_tmptxt",
-        "Shadow",
-        "Outline",
-        "Logo_img",
-        "Toggle_tg",
-        "InputField_ipt",
-        "Dropdown_dpd",
-        "Common",
+        "img_bg_color_fillcolor",
+        "img_circle_filled_filled",
+        "img_button_black",
+        "txt_tmpbutton",
+        "img_button_bule",
+        "txt_button_txt",
+        "img_ref_button_bule",
+        "txt_button_txt",
+        "img_panel_bg",
+        "img_ref_vbar_bg_vbarbg",
+        "img_ref_vbar_fill_vbar",
+        "txt_scroll_view_title",
+        "img_slider_bg",
+        "img_slider_fill_fill",
+        "txt_slider_title_tmptxt",
+        "txt_gradient_tmptxt",
+        "txt_glow_tmptxt",
+        "txt_bevel_tmptxt",
+        "txt_inner_glow_tmptxt",
+        "txt_shadow",
+        "txt_outline",
+        "img_logo_img",
+        "img_toggle_bg_bg",
+        "img_mark_img_mark",
+        "txt_toggle_label_label",
+        "img_input_bg",
+        "txt_placeholder_tips",
+        "txt_label_iptlb",
+        "img_dropdown_bg_bg",
+        "txt_dropdown_label_label",
+        "img_arrow_img_dpdicon",
+        "img_list_bg",
+        "img_ref_vbar_bg_vbarbg",
+        "img_vbar_fill_vbar",
+        "img_toggle_bg_bg",
+        "img_mark_img_mark",
+        "txt_toggle_label_label",
+        "img_vbar_bg_sliced",
     ]
 
 

@@ -1,4 +1,4 @@
-"""The five-item acceptance report (contract 3, T-03/T-04).
+"""The acceptance report (contract 3, T-03/T-04).
 
 Two properties matter more than any individual verdict.  The report must cover
 exactly the items FRD AC-3 names -- neither fewer nor more -- and the one item
@@ -15,8 +15,6 @@ import pytest
 from psd2ui.verify import report
 
 ITEM_IDS = (
-    "parse-fidelity",
-    "asset-dedup",
     "screen-assembly",
     "fgui-open",
 )
@@ -92,11 +90,11 @@ def test_an_automated_item_without_a_verdict_is_pending_not_passed(tmp_path):
 
 def test_a_failed_automated_item_is_reported_as_failed(tmp_path):
     verdicts = {item: "passed" for item in AUTOMATED_IDS}
-    verdicts["asset-dedup"] = "failed"
+    verdicts["screen-assembly"] = "failed"
 
     payload = json.loads(report.write_report(tmp_path, verdicts, {}).read_text(encoding="utf-8"))
 
-    item = next(entry for entry in payload["items"] if entry["id"] == "asset-dedup")
+    item = next(entry for entry in payload["items"] if entry["id"] == "screen-assembly")
     assert item["status"] == "failed"
 
 
@@ -109,7 +107,7 @@ def test_the_report_is_written_where_the_contract_says_and_is_byte_stable(tmp_pa
 
 
 def test_screen_assembly_carries_its_backend_when_it_fails(tmp_path):
-    verdicts = {item: "passed" for item in AUTOMATED_IDS}
+    verdicts: dict[str, object] = {item: "passed" for item in AUTOMATED_IDS}
     verdicts["screen-assembly"] = {
         "status": "failed",
         "backends": [
@@ -131,7 +129,7 @@ def test_screen_assembly_carries_its_backend_when_it_fails(tmp_path):
 
 
 def test_only_screen_assembly_carries_a_backends_array(tmp_path):
-    verdicts = {item: "passed" for item in AUTOMATED_IDS}
+    verdicts: dict[str, object] = {item: "passed" for item in AUTOMATED_IDS}
     verdicts["screen-assembly"] = {
         "status": "passed",
         "backends": [

@@ -10,13 +10,34 @@ from __future__ import annotations
 
 import json
 import shutil
+from pathlib import Path
 
 import pytest
 
-from psd2ui.verify import report
-from tests.e2e.conftest import DEMO_PSD, REPO_ROOT
+from psd2ui.verify import assembly, report
+from tests.e2e.conftest import REPO_ROOT
 
 CANONICAL = REPO_ROOT / "artifacts" / "ugui-demo"
+#: The canonical product inlines every control into one display list, so it can
+#: never name a missing component file.  This one describes eleven components as
+#: separate files, which is the shape a screen that reuses a library has.
+COMPONENT_PRODUCT = REPO_ROOT / "artifacts" / "psd2fgui-test"
+COMPONENT_PROJECT = REPO_ROOT / "artifacts" / "psd2fgui-test-fgui"
+
+
+def _a_component_file(product: Path) -> Path:
+    """One component file the screen names, read from the report rather than typed.
+
+    Component file names follow the component's display name, so a rename in the
+    design renames them too.  Reading the name from the report keeps this test
+    about the check and not about today's vocabulary.
+    """
+    payload = json.loads((product / "06-fgui" / "report.json").read_text(encoding="utf-8"))
+    screen = payload["screen"]["component"]
+    for record in payload["components"]:
+        if record["file"] != screen:
+            return Path(record["file"])
+    raise AssertionError("the sample product names no component file besides the screen")
 
 
 @pytest.fixture(scope="module")
@@ -27,124 +48,36 @@ def artifacts(tmp_path_factory):
     return root
 
 
-def _edit(root, stage, name, mutate):
-    path = root / stage / name
-    payload = json.loads(path.read_text(encoding="utf-8"))
-    mutate(payload)
-    path.write_text(json.dumps(payload), encoding="utf-8")
+def test_screen_assembly_holds_for_the_committed_product(artifacts):
+    verdicts = assembly.check_screen_assembly(artifacts, REPO_ROOT / "fguiproject")
+
+    assert verdicts["fgui"]["status"] == "passed"
 
 
-def test_parse_fidelity_holds_for_the_committed_parse_output(artifacts):
-    report.check_parse_fidelity(artifacts, DEMO_PSD)
+def test_screen_assembly_notices_a_component_file_that_is_missing(tmp_path):
+    """The screen's display list must name files that the project really has."""
+    damaged = tmp_path / "damaged"
+    shutil.copytree(COMPONENT_PRODUCT, damaged)
+    project = tmp_path / "project"
+    shutil.copytree(COMPONENT_PROJECT, project)
+    gone = _a_component_file(damaged)
+    (project / gone).unlink()
+
+    verdicts = assembly.check_screen_assembly(damaged, project)
+
+    assert verdicts["fgui"]["status"] == "failed"
+    assert gone.name in verdicts["fgui"]["detail"]
 
 
-def test_parse_fidelity_notices_a_layer_the_parser_dropped(artifacts, tmp_path):
+def test_screen_assembly_notices_a_report_that_is_not_json(artifacts, tmp_path):
     damaged = tmp_path / "damaged"
     shutil.copytree(artifacts, damaged)
-    _edit(damaged, "01-parse", "layers.json", lambda payload: payload["nodes"].pop("n000049"))
+    (damaged / "06-fgui" / "report.json").write_text("not json", encoding="utf-8")
 
-    with pytest.raises(ValueError, match="layers"):
-        report.check_parse_fidelity(damaged, DEMO_PSD)
+    verdicts = assembly.check_screen_assembly(damaged, REPO_ROOT / "fguiproject")
 
-
-def test_parse_fidelity_notices_a_missing_text_layer(artifacts, tmp_path):
-    damaged = tmp_path / "damaged"
-    shutil.copytree(artifacts, damaged)
-    _edit(damaged, "01-parse", "text.json", lambda payload: payload["layers"].pop("n000005"))
-
-    with pytest.raises(ValueError, match="text layers"):
-        report.check_parse_fidelity(damaged, DEMO_PSD)
-
-
-def test_parse_fidelity_notices_a_stage_that_is_simply_absent(artifacts, tmp_path):
-    damaged = tmp_path / "damaged"
-    shutil.copytree(artifacts, damaged)
-    shutil.rmtree(damaged / "01-parse")
-
-    with pytest.raises(ValueError, match="01-parse"):
-        report.check_parse_fidelity(damaged, DEMO_PSD)
-
-
-def test_asset_dedup_holds_for_the_committed_asset_record(artifacts):
-    report.check_asset_dedup(artifacts)
-
-
-def test_asset_dedup_notices_a_record_that_never_merged(artifacts, tmp_path):
-    damaged = tmp_path / "damaged"
-    shutil.copytree(artifacts, damaged)
-
-    def strip(payload):
-        for index, group in enumerate(payload["groups"]):
-            if len(group["members"]) > 1:
-                group["members"] = group["members"][:1]
-                payload["stats"]["merged"] -= 1
-
-    _edit(damaged, "03-assets", "dedup.json", strip)
-
-    with pytest.raises(ValueError, match="no two images were merged"):
-        report.check_asset_dedup(damaged)
-
-
-def test_asset_dedup_notices_a_count_that_disagrees_with_the_groups(artifacts, tmp_path):
-    damaged = tmp_path / "damaged"
-    shutil.copytree(artifacts, damaged)
-    _edit(damaged, "03-assets", "dedup.json", lambda payload: payload["stats"].update(merged=99))
-
-    with pytest.raises(ValueError, match="99"):
-        report.check_asset_dedup(damaged)
-
-
-def test_asset_dedup_counts_every_absorbed_copy_not_every_group(artifacts, tmp_path):
-    """A group of three absorbs two images, and the record must say so.
-
-    Reading `merged` as "how many groups merged" happens to agree with the sample
-    only because every merging group there holds exactly two members.
-    """
-    damaged = tmp_path / "damaged"
-    shutil.copytree(artifacts, damaged)
-
-    def move_a_copy(payload):
-        # Move one member from one merging group into another, so three images
-        # are absorbed by a single group while the number of merging groups
-        # drops to one.  Every resource survives, so the slice stays valid and
-        # this tests the merge accounting alone.
-        groups = payload["groups"]
-        merging = [group for group in groups if len(group["members"]) > 1]
-        host, donor = merging[0], merging[-1]
-        moved = donor["members"].pop()
-        host["members"] = sorted([*host["members"], moved])
-        payload["stats"]["merged"] = sum(len(g["members"]) - 1 for g in groups)
-
-    _edit(damaged, "03-assets", "dedup.json", move_a_copy)
-    # One group now absorbs two images, the other none: the record is consistent
-    # only when "merged" counts absorbed copies.
-    report.check_asset_dedup(damaged)
-
-    # The same record read as "one merge per group" is no longer consistent.
-    _edit(
-        damaged,
-        "03-assets",
-        "dedup.json",
-        lambda payload: payload["stats"].update(
-            merged=len([g for g in payload["groups"] if len(g["members"]) > 1])
-        ),
-    )
-    with pytest.raises(ValueError, match="absorb"):
-        report.check_asset_dedup(damaged)
-
-
-def test_asset_dedup_notices_a_slice_pointing_at_nothing(artifacts, tmp_path):
-    damaged = tmp_path / "damaged"
-    shutil.copytree(artifacts, damaged)
-    _edit(
-        damaged,
-        "03-assets",
-        "slice.json",
-        lambda payload: payload["usages"][0].update(resource="r999999"),
-    )
-
-    with pytest.raises(ValueError, match="r999999"):
-        report.check_asset_dedup(damaged)
+    assert verdicts["fgui"]["status"] == "failed"
+    assert "not readable JSON" in verdicts["fgui"]["detail"]
 
 
 def test_the_manual_item_has_no_automatic_check_to_run():
@@ -159,15 +92,12 @@ def test_evaluate_reports_a_failure_rather_than_raising(tmp_path, artifacts, cap
     # manual item must not appear among the results at all.
     verdicts = report.evaluate(
         out_dir=artifacts,
-        psd_path=DEMO_PSD,
         fgui_project=tmp_path / "no-such-fgui-project",
     )
 
-    assembly = verdicts["screen-assembly"]
-    assert assembly["status"] == report.FAILED
-    assert [backend["status"] for backend in assembly["backends"]] == [report.FAILED]
-    assert verdicts["parse-fidelity"] == report.PASSED
-    assert verdicts["asset-dedup"] == report.PASSED
+    verdict = verdicts["screen-assembly"]
+    assert verdict["status"] == report.FAILED
+    assert [backend["status"] for backend in verdict["backends"]] == [report.FAILED]
     assert "fgui-open" not in verdicts
 
 
@@ -178,14 +108,13 @@ def test_evaluate_decides_the_assembly_item_for_an_empty_product(
     # screen-assembly still reports its backend.
     verdicts = report.evaluate(
         out_dir=artifacts,
-        psd_path=DEMO_PSD,
         fgui_project=tmp_path / "no-such-fgui-project",
     )
 
-    assembly = verdicts["screen-assembly"]
-    assert assembly["status"] == report.FAILED
-    assert [backend["backend"] for backend in assembly["backends"]] == ["fgui"]
-    assert all(backend["status"] == report.FAILED for backend in assembly["backends"])
+    verdict = verdicts["screen-assembly"]
+    assert verdict["status"] == report.FAILED
+    assert [backend["backend"] for backend in verdict["backends"]] == ["fgui"]
+    assert all(backend["status"] == report.FAILED for backend in verdict["backends"])
 
 
 def test_screen_assembly_keeps_its_backends_when_the_check_cannot_run(
@@ -199,11 +128,7 @@ def test_screen_assembly_keeps_its_backends_when_the_check_cannot_run(
         raise RuntimeError("the component tree vanished")
 
     monkeypatch.setattr(assembly_module, "check_screen_assembly", explode)
-    verdicts = report.evaluate(
-        out_dir=artifacts,
-        psd_path=DEMO_PSD,
-        fgui_project=tmp_path,
-    )
+    verdicts = report.evaluate(out_dir=artifacts, fgui_project=tmp_path)
 
     record = verdicts["screen-assembly"]
     assert record["status"] == report.FAILED

@@ -5,6 +5,6 @@ names are actually satisfied by the artifacts on disk -- and keeps the answer
 honest by separating what a script can decide from what only a human can.
 """
 
-from psd2ui.verify import assembly, report, variants
+from psd2ui.verify import assembly, report
 
-__all__ = ["assembly", "report", "variants"]
+__all__ = ["assembly", "report"]

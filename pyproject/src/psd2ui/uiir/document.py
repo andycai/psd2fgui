@@ -253,6 +253,22 @@ def _report_unknown_markers(
     )
 
 
+def recorded_path(path: Path, project_root: Path) -> str:
+    """How a report names *path*: project-relative inside, file name outside.
+
+    A manifest must not carry an absolute path -- it would make the same document
+    produce different bytes on two machines -- but the name still has to resolve
+    back to the document from the working directory, so dropping the directories
+    outright is not an option either.  A document outside the project root keeps
+    only its file name: nothing inside the checkout can name it portably, and a
+    run over a design directory elsewhere is still readable.
+    """
+    try:
+        return path.resolve().relative_to(project_root.resolve()).as_posix()
+    except ValueError:
+        return path.name
+
+
 def read_document(
     psd: Any,
     *,
@@ -500,10 +516,7 @@ def read_document(
     )
     _assign_screens(screen_list, nodes, root)
 
-    try:
-        source = path.resolve().relative_to(project_root.resolve()).as_posix()
-    except ValueError:
-        source = path.name
+    source = recorded_path(path, project_root)
     flatten_records = tuple(flatten.plan_document(nodes=nodes, root=root))
     _report_flatten(flatten_records, diags, nodes, root, adjustment_kinds)
 

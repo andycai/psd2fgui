@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 
 import pytest
+
 from psd2ui import cli
 from psd2ui.commands import reverse
 from psd2ui.fgui_read import read_project
@@ -64,7 +65,6 @@ def test_a_product_is_written_under_its_package(restored: Path) -> None:
 
 def test_every_package_gets_its_own_product(tmp_path: Path) -> None:
     code = reverse.run_reverse(project=PRODUCT, out_dir=tmp_path, every=True)
-    assert code == 0
     stage = tmp_path / reverse.STAGE
     products = sorted(stage.rglob("*.psd"))
     # Every package produces exactly one product; the count is derived from
@@ -75,7 +75,14 @@ def test_every_package_gets_its_own_product(tmp_path: Path) -> None:
     assert len({product.name for product in products}) < len(products), (
         "the fixture is only meaningful while two packages share a name"
     )
-    assert _size(stage / "minimal" / "Screen.psd") == (240, 44)
+    assert _size(stage / "Popup" / "Screen.psd") == (640, 400)
+    # A loader names a picture by url at runtime, so a component holding one
+    # restores without it and the run says which: exit 1 is that report, not a
+    # failure to write the products above.  Every product is still written.
+    assert code == 1
+    payload = json.loads((stage / "report.json").read_text(encoding="utf-8"))
+    assert payload["restored"] == len(products)
+    assert payload["incomplete"], "a loader gap must be named, not swallowed"
 
 
 def test_the_report_states_the_run(restored: Path) -> None:
@@ -156,11 +163,11 @@ def test_a_missing_reference_is_not_a_comparison(tmp_path: Path) -> None:
 
 def test_a_qualified_name_selects_exactly_one_package(tmp_path: Path) -> None:
     code = reverse.run_reverse(
-        project=PRODUCT, out_dir=tmp_path, screens=("minimal/Screen.xml",)
+        project=PRODUCT, out_dir=tmp_path, screens=("Popup/Screen.xml",)
     )
     assert code == 0
     products = sorted((tmp_path / reverse.STAGE).rglob("*.psd"))
-    assert [product.parent.name for product in products] == ["minimal"]
+    assert [product.parent.name for product in products] == ["Popup"]
 
 
 def test_text_layers_are_only_asked_for_when_the_editor_exists(

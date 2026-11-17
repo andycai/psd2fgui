@@ -2,21 +2,19 @@
 
 The IR described screens, components and references but carried no pictures --
 ``assets`` was an empty object -- so nothing downstream could have drawn it.  This
-module fills that in with the same decision the legacy asset stage makes, because
-two different merge rules for the same pictures would let the two products
-disagree about what a resource *is*: identity is proven by pixels, then by the
-nine-slice fingerprint, never by a colour tolerance or a shape similarity.
+module fills that in with one merge rule, applied once: identity is proven by
+pixels, then by the nine-slice fingerprint, never by a colour tolerance or a
+shape similarity.  Two merge rules for the same pictures would let two products
+disagree about what a resource *is*.
 
-Two deliberate differences from the legacy stage:
+Two decisions worth stating:
 
 * **Hidden state artwork is a source.**  A component's ``@down``/``@over``
   artwork is normally hidden -- that is how a state is expressed -- so a slicer
   that skipped every hidden layer would export each button with one state and
-  silently drop the rest.  The IR's tree already keeps a hidden layer that
-  carries ``@state``, ``@page`` or ``#keep`` (and any group containing one), so
-  slicing that tree gets the state artwork; the legacy reader drops hidden
-  subtrees outright before its asset stage ever sees them, which is why this
-  layer walks the IR instead of reusing the legacy tree.
+  silently drop the rest.  The IR's tree keeps a hidden layer that carries
+  ``@state``, ``@page`` or ``#keep`` (and any group containing one), so slicing
+  that tree gets the state artwork.
 * **Only screen content is sliced.**  The IR covers what belongs to a screen;
   anything outside one is already reported, and exporting its pixels would put
   unnamed pictures in the product.
@@ -29,17 +27,17 @@ rather than in whichever machine ran the build.
 
 from __future__ import annotations
 
-import numpy as np
-
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 from psd2ui.assets import dedup, export, nineslice
-from psd2ui.uiir import flatten
 from psd2ui.ir import serialize
 from psd2ui.parse import fonts as font_engine
 from psd2ui.parse import pixels, reader
+from psd2ui.uiir import flatten
 
 SCHEMA = "psd2ui.uiir-assets/1"
 
@@ -64,7 +62,7 @@ PICTURE_KINDS = frozenset({"pixel", "shape", "smartobject"})
 
 
 def _pixel_node(node: Any, color_mode: str) -> reader.LayerNode:
-    """The UI IR's node as the legacy tree node the pixel boundary reads.
+    """The UI IR's node as the tree node the pixel boundary reads.
 
     :func:`psd2ui.parse.pixels.layer_rgba` takes a ``LayerNode`` and reads its
     colour mode, so it can tell four RGBA planes from four CMYK ones.  Building
@@ -329,6 +327,15 @@ def slice_documents(
         "directory": ASSET_DIRNAME,
         "resources": resources,
         "usages": usages,
+        "groups": [
+            {
+                "resource": group.resource,
+                "members": list(group.members),
+                "basis": group.basis,
+                "evidence": group.evidence,
+            }
+            for group in decision.groups
+        ],
         "fonts": _fonts_payload(documents),
         "stats": dict(sorted(decision.stats.items())),
     }

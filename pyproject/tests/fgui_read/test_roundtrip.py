@@ -89,7 +89,7 @@ def test_without_the_reported_fallbacks_a_substitution_is_a_difference(loop) -> 
 def test_a_moved_element_is_reported() -> None:
     """Position is exact, or the loop proves nothing about layout."""
     reading = read_project(PRODUCT)
-    original = reading.project.package("ugui-demo").components[0]
+    original = roundtrip.component(reading, "ugui-demo/Screen.xml")
     placed = flatten.flatten(reading, original, flatten.Findings())
     shifted = tuple(
         _with_rect(node, node.rect.x + 1) if index == 0 else node
@@ -160,12 +160,12 @@ def test_a_transparent_pixel_that_became_visible_is_a_difference() -> None:
 
 
 def test_an_ambiguous_name_is_refused() -> None:
-    """Two Screen.xml of different sizes: picking one silently certifies a guess."""
+    """Several Screen.xml of different sizes: picking one silently certifies a guess."""
     reading = read_project(PRODUCT)
     with pytest.raises(KeyError, match="ambiguous"):
         roundtrip.component(reading, "Screen.xml")
     assert roundtrip.component(reading, "ugui-demo/Screen.xml").size == (750, 1334)
-    assert roundtrip.component(reading, "minimal/Screen.xml").size == (240, 44)
+    assert roundtrip.component(reading, "Popup/Screen.xml").size == (640, 400)
 
 
 def _with_rect(node: flatten.Placed, x: int) -> flatten.Placed:

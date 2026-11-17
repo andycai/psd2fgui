@@ -1,10 +1,9 @@
 """The pipeline: its nodes, the pipelines they compose into, and one run.
 
 A **node** answers one question about the document and owns one artifact
-directory: ``parse`` writes ``01-parse``, ``classify`` writes ``02-classify``,
-``assets`` writes ``03-assets``, and each target node writes its own stage.  A
-node declares what it needs (:attr:`Node.requires`) and how it runs
-(:attr:`Node.run`); it implements nothing that belongs to another node.
+directory: ``ir`` writes the semantic record in the output root, ``fgui`` writes
+``06-fgui``.  A node declares what it needs (:attr:`Node.requires`) and how it
+runs (:attr:`Node.run`); it implements nothing that belongs to another node.
 
 A **target** is a named pipeline -- the ordered nodes that produce one
 deliverable: this repository has exactly one, ``fgui``, a FairyGUI project.  A
@@ -22,11 +21,6 @@ Three things are deliberately not a node's business:
   directories), so a node never guesses where its output goes;
 * the **selection** -- which nodes this run needs -- is the pipeline's answer,
   not a node's.
-
-A node may be **conditional** (:attr:`Node.gate`).  ``ir`` is: the FairyGUI IR
-engine reads ``uiir.json`` while the legacy engine reads the classifier's tree,
-so the semantic layer runs only for the target and engine that need it.  A
-gated-out node is reported as ``skipped``, never as ``ok``.
 """
 
 from __future__ import annotations
@@ -56,14 +50,10 @@ DEFAULT_ARTIFACTS_ROOT = Path("artifacts")
 #: therefore the label the aggregated manifest names that product by.
 DEFAULT_FGUI_PROJECT = Path("fguiproject")
 
-#: The classify mode a flagless build uses, matching that stage's own default.
-DEFAULT_MODE = "auto"
-
 #: The deliverable a run can ask for.
 ALL_TARGETS: tuple[str, ...] = ("fgui",)
 
 OK = "ok"
-SKIPPED = "skipped"
 
 FGUI_STAGE = "06-fgui"
 
@@ -118,20 +108,14 @@ class Context:
     src: Path
     out: Path
     targets: tuple[str, ...] = ALL_TARGETS
-    mode: str = DEFAULT_MODE
-    variant: str | None = None
     fgui_project: Path = DEFAULT_FGUI_PROJECT
-    #: Which FairyGUI generator this run uses: "legacy" reads the classifier's
-    #: component tree, "ir" reads uiir.json.  Carried on the context because the
-    #: ``ir`` node's gate and that stage's function both read it.
-    fgui_engine: str = "auto"
     #: The base every layer uid and FGUI item id is derived from (see
     #: ``uiir.identity.doc_key``).  Changing it renames every identity the run
     #: produces, so it is a project constant rather than a per-run preference --
     #: but it has to be nameable, because a CI run and a developer run must agree.
     project_root: Path = Path(".")
     #: Whether the slice may publish a one-direction border.  Carried on the
-    #: context because two nodes read it (``assets`` and ``ir``).
+    #: context because the semantic layer reads it.
     nineslice_single_axis: bool = False
     #: The scanned component library (``index.json``).  When given, a screen's
     #: copied component resolves to the library package that owns it, which is
@@ -148,10 +132,7 @@ def context(
     *,
     out: str | Path | None = None,
     targets: Iterable[str] | None = None,
-    mode: str = DEFAULT_MODE,
-    variant: str | None = None,
     fgui_project: str | Path | None = None,
-    fgui_engine: str = "auto",
     project_root: str | Path = ".",
     library_index: str | Path | None = None,
     nineslice_single_axis: bool = False,
@@ -173,12 +154,9 @@ def context(
         src=Path(src),
         out=Path(out) if out is not None else default_out_dir(src),
         targets=selected,
-        mode=mode,
-        variant=variant,
         fgui_project=(
             Path(fgui_project) if fgui_project is not None else DEFAULT_FGUI_PROJECT
         ),
-        fgui_engine=fgui_engine,
         project_root=Path(project_root),
         library_index=Path(library_index) if library_index is not None else None,
         nineslice_single_axis=nineslice_single_axis,
@@ -193,36 +171,7 @@ def context(
 # implementation.
 
 
-def _parse(run: Context) -> int:
-    from psd2ui.parse.pipeline import run_parse
-
-    return run_parse(run.src, run.out, run.variant)
-
-
-def _classify(run: Context) -> int:
-    from psd2ui.commands.classify import run_classify
-
-    return run_classify(run.out, mode=run.mode)
-
-
-def _assets(run: Context) -> int:
-    from psd2ui.commands.assets import run_assets
-
-    return run_assets(run.out, nineslice_single_axis=run.nineslice_single_axis)
-
-
 def _ir(run: Context) -> int:
-    if run.variant is not None:
-        # `--variant` is applied inside the parse node, and the semantic layer is
-        # a second walk of the document that does not accept a transform.  It
-        # used to be reached from inside the FairyGUI stage, where the mismatch
-        # was invisible: the IR described the untransformed document while every
-        # other artifact described the variant, and the FairyGUI product was
-        # generated from the former.  Refuse instead of producing that mixture.
-        raise ValueError(
-            "the semantic layer does not accept --variant; run the FairyGUI target "
-            "with --engine legacy, or drop --variant"
-        )
     from psd2ui.commands.uiir import run_uiir
 
     return run_uiir(
@@ -238,25 +187,7 @@ def _ir(run: Context) -> int:
 def _fgui(run: Context) -> int:
     from psd2ui.commands.fgui import run_fgui
 
-    return run_fgui(str(run.out), str(run.fgui_project), engine=run.fgui_engine)
-
-
-def ir_required(run: Context) -> bool:
-    """Whether this run needs the semantic layer (the ``ir`` node).
-
-    Only the FairyGUI target reads the IR, and only one of its engines does: the
-    IR engine, or an ``auto`` engine on a document whose path declares a package.
-    The legacy engine reads the classifier's tree, so a document outside
-    ``screens/`` and ``library/`` never pays for a semantic layer it would not
-    use.
-    """
-    if not run.selects("fgui") or run.fgui_engine == "legacy":
-        return False
-    if run.fgui_engine == "ir":
-        return True
-    from psd2ui.commands.fgui import declares_packages
-
-    return declares_packages(str(run.out))
+    return run_fgui(str(run.out), str(run.fgui_project))
 
 
 @dataclass(frozen=True)
@@ -272,33 +203,28 @@ class Node:
     stage: str | None
     requires: tuple[str, ...]
     run: Callable[[Context], int]
-    #: Decides whether this run needs the node at all; None means always.
-    gate: Callable[[Context], bool] | None = None
 
     @property
     def label(self) -> str:
-        """How a failure names this node: ``parse (01-parse)``."""
+        """How a failure names this node: ``fgui (06-fgui)``."""
         return f"{self.name} ({self.stage})" if self.stage else self.name
 
 
 NODES: Mapping[str, Node] = {
     node.name: node
     for node in (
-        Node("parse", "01-parse", (), _parse),
-        Node("classify", "02-classify", ("parse",), _classify),
-        Node("assets", "03-assets", ("parse", "classify"), _assets),
-        Node("ir", None, ("parse", "classify"), _ir, gate=ir_required),
-        Node("fgui", FGUI_STAGE, ("parse", "classify", "assets"), _fgui),
+        Node("ir", None, (), _ir),
+        Node("fgui", FGUI_STAGE, ("ir",), _fgui),
     )
 }
 
 #: The order nodes run in, used to order any set of them.  A node always appears
 #: after the nodes it requires, so a caller can read the dependency graph here.
-ORDER: tuple[str, ...] = ("parse", "classify", "assets", "ir", "fgui")
+ORDER: tuple[str, ...] = ("ir", "fgui")
 
 #: The pipeline of each target: the nodes that produce that one deliverable.
 TARGETS: Mapping[str, tuple[str, ...]] = {
-    "fgui": ("parse", "classify", "assets", "ir", "fgui"),
+    "fgui": ("ir", "fgui"),
 }
 
 
@@ -333,19 +259,14 @@ def run(
 ) -> dict[str, str]:
     """Run the pipeline for *request* and return each node's status.
 
-    The pipeline is the nodes of the selected targets, or *nodes* when a caller
-    injects a table (the end-to-end tests put a failing node in the middle).
-    Raises :class:`NodeFailure` naming the first node that failed, whether it
-    reported a non-zero exit code or raised; no later node runs, so a partial
-    build is never reported as a whole one.  A gated-out node is recorded as
-    ``skipped`` and the run continues.
+    The table a caller injects is run as given (the end-to-end tests put a
+    failing node in the middle).  Raises :class:`NodeFailure` naming the first
+    node that failed, whether it reported a non-zero exit code or raised; no
+    later node runs, so a partial build is never reported as a whole one.
     """
     table = resolve(request.targets) if nodes is None else tuple(nodes)
     statuses: dict[str, str] = {}
     for node in table:
-        if node.gate is not None and not node.gate(request):
-            statuses[node.name] = SKIPPED
-            continue
         try:
             code = node.run(request)
         except NodeFailure:
@@ -377,27 +298,20 @@ def run_build(
     psd_path: str | Path,
     out_dir: str | Path,
     *,
-    mode: str = DEFAULT_MODE,
-    variant: str | None = None,
     targets: Iterable[str] | None = None,
     fgui_project: str | Path | None = None,
-    fgui_engine: str = "auto",
     nodes: Sequence[Node] | None = None,
 ) -> dict[str, str]:
     """Compose the pipeline for *targets* and run it, into *out_dir*.
 
-    The shape batch runs and the variant harnesses call; the CLI goes through
-    :func:`run` with a resolved :class:`Context` so that the defaults it prints
-    are the defaults it runs.
+    The shape batch runs call; the CLI goes through :func:`run` with a resolved
+    :class:`Context` so that the defaults it prints are the defaults it runs.
     """
     request = context(
         psd_path,
         out=out_dir,
         targets=targets,
-        mode=mode,
-        variant=variant,
         fgui_project=fgui_project,
-        fgui_engine=fgui_engine,
     )
     return run(request, nodes)
 
@@ -435,12 +349,20 @@ def present_targets(out_dir: str | Path) -> tuple[str, ...]:
 # could never match.
 
 
+def _read_json(path: Path, what: str) -> Any:
+    """Parse a JSON file, naming *what* it is when the bytes are not JSON."""
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as error:
+        raise ValueError(f"{what} is not readable JSON: {error}") from error
+
+
 def _report(out_dir: Path, stage: str) -> Mapping[str, Any]:
     """Read the stage's own report, which is where its products are named."""
     path = Path(out_dir) / stage / REPORT_NAME
     if not path.is_file():
         raise ValueError(f"{stage} left no {REPORT_NAME} at {path}")
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload = _read_json(path, f"{stage}: {path}")
     if not isinstance(payload, dict):
         raise ValueError(f"{stage}: {path} is not a JSON object")
     return payload
@@ -580,7 +502,7 @@ def recompose_inventory(
     the one a build would have written.
     """
     path = Path(out_dir) / manifest.MANIFEST_NAME
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload = _read_json(path, "the aggregated manifest")
     payload["outputs"] = output_inventory(
         out_dir,
         fgui_project=fgui_project,

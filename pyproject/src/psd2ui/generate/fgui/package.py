@@ -315,7 +315,7 @@ def text_display(
     *,
     is_input: bool = False,
 ) -> ET.Element:
-    """The display object for a text node; *record* is a 01-parse text layer."""
+    """The display object for a text node; *record* is a parsed text layer."""
     attributes: list[tuple[str, str]] = [
         (schema.SCHEMA.display_id_attr, node_id),
         (schema.SCHEMA.display_name_attr, name),
@@ -606,8 +606,8 @@ def write_package(
         inline_by_id = {item.node_id: item for item in spec.inline}
         # A leaf and a component instance are two spellings of "one item in the
         # displayList", so they are collected together and put back in the order
-        # the document had them.  ``sorted`` is stable: a legacy caller that
-        # states no order keeps the old children-then-leaves sequence.
+        # the document had them.  ``sorted`` is stable: a caller that states no
+        # order keeps the old children-then-leaves sequence.
         entries: list[tuple[int, ET.Element]] = []
         placed: set[str] = set()
         for child in spec.children:

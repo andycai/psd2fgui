@@ -25,10 +25,9 @@ still a page rather than nothing: an artwork for a state with no page gets no
 opaque ``@disabled`` plate covered the button in all four states.  A page nobody
 switches to is invisible; an artwork nobody gates is always visible.
 
-Two generators produce buttons -- the legacy one from the classifier's tree and
-the IR one from ``uiir.json`` -- and a second copy of this rule would let a button
-built by one of them show the wrong picture in a state.  The rule lives here and
-both import it.
+The page mapping lives here, once, so a button and the artwork that shows it in a
+state cannot disagree: every description that needs a controller page imports it
+from this module.
 
 The fallback is part of the rule, not a convenience: a state with no artwork of
 its own shows the ``up`` artwork, except a missing ``selected``, which shows the

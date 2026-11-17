@@ -132,9 +132,9 @@ def is_component_root(record: Mapping[str, Any]) -> bool:
       a marker; `#comp` used to say this and no longer exists.
 
     A plain group qualifies for neither.  That is deliberate and is the whole
-    point of the zero-naming plan: the legacy generator gives every group a
-    description of its own, which is how an interface ends up with one component
-    per grouping layer.
+    point of the zero-naming plan: without this rule every grouping layer would
+    get a description of its own, which is how an interface ends up with one
+    component per grouping layer.
     """
     if record.get("list_item") is True:
         # A `#item` template is described so the list that names it has

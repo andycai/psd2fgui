@@ -26,12 +26,9 @@ def _manifest(root):
 def test_the_manifest_covers_every_stage(demo_build):
     root, _ = demo_build
 
-    assert _manifest(root)["stages"] == {
-        "01-parse": "ok",
-        "02-classify": "ok",
-        "03-assets": "ok",
-        "06-fgui": "ok",
-    }
+    # One stage leaves a report: the semantic layer writes ``uiir.json`` in the
+    # output root rather than a numbered directory, so it has none of its own.
+    assert _manifest(root)["stages"] == {"06-fgui": "ok"}
 
 
 def test_the_manifest_lists_the_products_of_every_target(demo_build):
@@ -87,10 +84,14 @@ def test_the_missing_font_and_degraded_node_inventories_are_visible(demo_build):
 
     payload = _manifest(root)
 
-    assert {entry["requested_font"] for entry in payload["missing_fonts"]} >= {
-        "Myriad Pro",
+    # The families the document's text actually asks for and this machine does
+    # not have, each with the font that was used instead.
+    assert {entry["requested_font"] for entry in payload["missing_fonts"]} == {
+        "Adobe Heiti Std",
         "Microsoft YaHei UI",
     }
+    for entry in payload["missing_fonts"]:
+        assert entry["fallback_font"]
     # The sample needs no degradation for the FairyGUI product, so the key is
     # present and empty: a reader can tell "nothing was degraded" from "the
     # inventory was never written".

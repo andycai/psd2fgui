@@ -45,7 +45,6 @@ from pathlib import Path
 from typing import Any
 
 from psd2ui import structure
-from psd2ui.classify.rules import load_rules
 from psd2ui.generate.fgui_ir.mapping import ROLE_TYPES
 from psd2ui.uiir import build, markers
 from psd2ui.uiir.build import ROLE_MARKERS
@@ -410,14 +409,8 @@ def role_name_hints(document: Any) -> dict[str, list[str]]:
     A role marker anywhere up the chain silences the hint: inside a ``#btn`` the
     children are not controls of their own, and the pipeline already collects
     their states.
-
-    The name is read in the order the two languages rank: a v1 suffix (§5) first,
-    because it is an explicit declaration and ``DropdownItem.tg`` says *toggle*
-    even though the stem contains "dropdown"; then the word list.  A suffix whose
-    type has no role marker (``.label``, ``.bg``) declared "not a control", so it
-    is not a hint at all.
     """
-    suffix_mode = load_rules().suffix_mode
+
     found: dict[str, list[str]] = {}
     for node in document.iter_nodes():
         if node.kind not in _CONTROL_KINDS:
@@ -428,18 +421,15 @@ def role_name_hints(document: Any) -> dict[str, list[str]]:
             for code in ROLE_MARKERS
         ):
             continue
-        wanted = _declared_role(str(node.raw_name), suffix_mode)
+        wanted = _declared_role(str(node.raw_name))
         if wanted is None:
             continue
         found.setdefault(wanted, []).append(layer_path(document, node.uid))
     return found
 
 
-def _declared_role(name: str, suffix_mode: Any) -> str | None:
+def _declared_role(name: str) -> str | None:
     """The role a layer name claims, or None when it claims none."""
-    match = suffix_mode.lookup(name)
-    if match is not None:
-        return _TYPE_ROLES.get(match.type)
     lowered = name.lower()
     return next(
         (

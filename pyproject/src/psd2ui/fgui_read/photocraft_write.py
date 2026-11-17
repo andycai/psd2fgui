@@ -143,8 +143,7 @@ def write(
     and the session's read root, which keeps the editor unable to reach anything
     else.  The written file's directory is the write root.
     """
-    report = EditorReport(screen=screen, size=built.size, renamed=dict(built.renamed))
-    report.states = dict(built.states)
+    report = EditorReport(screen=screen, size=built.size, states=dict(built.states))
     workdir.mkdir(parents=True, exist_ok=True)
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     staging = workdir.resolve()

@@ -1,12 +1,11 @@
-"""7a: the UI IR's asset slice.
+"""The UI IR's asset slice.
 
 The IR described screens and components but carried no pictures, so nothing
 downstream could have drawn it.  These tests pin the two properties that make the
 slice usable rather than merely present:
 
-* it agrees with the legacy asset stage about *identity* -- two PNGs that are the
-  same picture merge into one resource -- because two merge rules for one library
-  would let the two products disagree about what a resource is;
+* the sample's 22 pictures merge into 20 resources -- two of them are the same
+  picture drawn twice, and one merge rule has to answer for both;
 * the files it writes are the files it names, and the same document slices to the
   same bytes twice.
 """
@@ -22,39 +21,26 @@ from psd2ui.uiir import assets, build
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEMO_PSD = REPO_ROOT / "art" / "screens" / "ugui-demo.psd"
-DEMO_ASSETS = REPO_ROOT / "artifacts" / "ugui-demo" / "03-assets" / "slice.json"
 
 
-def _read(path: Path) -> dict:
-    return json.loads(path.read_text(encoding="utf-8"))
+# --- identity ---------------------------------------------------------------
 
 
-# --- parity with the legacy asset stage --------------------------------------
-
-
-@pytest.mark.skipif(not DEMO_ASSETS.is_file(), reason="committed legacy artifacts are absent")
-def test_the_slice_agrees_with_the_legacy_stage_about_identity(tmp_path):
-    """Same pictures, same merges: 22 sources become 20 resources, as before.
+def test_the_slice_merges_the_two_pictures_that_are_the_same_one(tmp_path):
+    """22 sources become 20 resources: the sample repeats one picture twice.
 
     The count is the assertion rather than the ids, because ids are numbered by
     discovery order and that numbering is a separate change (#3).  What must not
     drift is which pictures count as one.
     """
     document = build.build(DEMO_PSD, project_root=REPO_ROOT).documents[0]
-    payload = assets.slice_document(document, tmp_path)
-    legacy = _read(DEMO_ASSETS)
 
-    assert len(payload["resources"]) == len(legacy["resources"])
-    assert len(payload["usages"]) == len(legacy["usages"])
+    payload = assets.slice_document(document, tmp_path)
+
     assert payload["stats"] == {
-        "nodes_considered": legacy["resources"] and 22,
-        "resources_exported": len(legacy["resources"]),
-        "merged": 22 - len(legacy["resources"]),
-    }
-    # The same pictures, named by the same files: a resource record names its PNG
-    # relative to the run directory, and both runs use the same directory name.
-    assert {record["file"] for record in payload["resources"].values()} == {
-        record["file"] for record in legacy["resources"].values()
+        "nodes_considered": 22,
+        "resources_exported": 20,
+        "merged": 2,
     }
 
 

@@ -271,27 +271,27 @@ def test_a_name_that_hints_nothing_is_not_noted() -> None:
     assert check.role_name_hints(document) == {}
 
 
-def test_a_legacy_suffix_names_the_role_it_declares() -> None:
-    """`.tg` says toggle; the word "dropdown" in the stem must not override it.
+def test_a_role_word_in_a_name_claims_that_control() -> None:
+    """A whole control whose name says what it is, without the marker, is noted.
 
-    Read through the rules file (§8's mechanical truth source) rather than a
-    second hand-written table.  On an ``item`` stem the rules file calls this a
-    *checkbox* (``suffix.stem_override``), which §3.2 folds into ``#toggle``.
+    The name is the only claim left to read: the v1 suffix table that used to
+    answer this question is gone, so the vocabulary here is the role words.
     """
     document = fake_document(
-        ui_node("d:layer:1", "DropdownItem.tg", kind="group"),
-        ui_node("d:layer:2", "Switch.tg", kind="group"),
+        ui_node("d:layer:1", "DropdownItem", kind="group"),
+        ui_node("d:layer:2", "ToggleSwitch", kind="group"),
     )
     hints = check.role_name_hints(document)
-    assert list(hints) == ["toggle"]
-    assert len(hints["toggle"]) == 2
+    assert sorted(hints) == ["combo", "toggle"]
+    assert len(hints["combo"]) == 1
+    assert len(hints["toggle"]) == 1
 
 
-def test_a_legacy_suffix_that_declares_no_role_is_not_noted() -> None:
-    """`.label` / `.bg` declare "not a control"; there is no marker to ask for."""
+def test_a_name_that_claims_no_role_is_not_noted() -> None:
+    """A name with no role word claims nothing, so there is no marker to ask for."""
     document = fake_document(
-        ui_node("d:layer:1", "ButtonTxt.label", kind="group"),
-        ui_node("d:layer:2", "ListBg.bg", kind="group"),
+        ui_node("d:layer:1", "Panel", kind="group"),
+        ui_node("d:layer:2", "Background", kind="group"),
     )
     assert check.role_name_hints(document) == {}
 

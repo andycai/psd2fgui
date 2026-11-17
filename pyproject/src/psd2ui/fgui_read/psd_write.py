@@ -47,8 +47,7 @@ class WriteReport:
     hidden: int = 0
     #: Resources whose file is missing or unreadable, by resource id.
     unreadable: dict[str, int] = field(default_factory=dict)
-    #: What the plan had to rename, and which states it named.
-    renamed: dict[str, int] = field(default_factory=dict)
+    #: Which states the plan named, counted per state.
     states: dict[str, int] = field(default_factory=dict)
 
     def report(self) -> dict[str, object]:
@@ -59,7 +58,6 @@ class WriteReport:
             "groups": self.groups,
             "hidden": self.hidden,
             "unreadable": dict(sorted(self.unreadable.items())),
-            "renamed": dict(sorted(self.renamed.items())),
             "states": dict(sorted(self.states.items())),
         }
 
@@ -95,7 +93,6 @@ def write_plan(
     report = WriteReport(
         screen=screen,
         size=built.size,
-        renamed=dict(built.renamed),
         states=dict(built.states),
     )
     _emit(document, built.layers if layers is None else layers, report)

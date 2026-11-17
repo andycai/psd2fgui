@@ -14,11 +14,11 @@ manifest already in <output-dir>, and is passed to the first stage only: the
 first stage is the one that ingests the document, later stages consume the
 artifacts its predecessors wrote.
 
---quick re-runs only 01-parse and compares only the files inside 01-parse/.
+--quick re-runs only the first stage and compares only the files inside it.
 It deliberately does **not** compare manifest.json. After the manifest became a
 cross-stage aggregate, the manifest in <output-dir> describes every stage that
-has run, while the temporary manifest describes parse alone; the two are not
-comparable, and comparing them would make this command report "不一致" on any
+has run, while the temporary manifest describes that one stage alone; the two are
+not comparable, and comparing them would make this command report "不一致" on any
 multi-stage output no matter how deterministic the pipeline is.
 
 --full adds the target's product directory to the default comparison, because
@@ -76,8 +76,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path, PurePosixPath
-from typing import Any, Callable, Mapping, Sequence
+from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -87,7 +88,6 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 PY_PROJECT = REPO_ROOT / "pyproject"
 MANIFEST_NAME = "manifest.json"
 RUN_NAME = "run.json"
-QUICK_STAGE = "01-parse"
 
 #: A stage directory is "<ordinal>-<name>"; the name is the subcommand.
 STAGE_DIRECTORY = re.compile(r"^\d+-")
@@ -237,7 +237,7 @@ def stage_directories(root: Path) -> list[Path]:
 
 
 def stage_command(stage_dir_name: str) -> str:
-    """The subcommand for a stage directory: "03-assets" -> "assets"."""
+    """The subcommand for a stage directory: "06-fgui" -> "fgui"."""
     return STAGE_DIRECTORY.sub("", stage_dir_name)
 
 
@@ -245,7 +245,7 @@ def stages_to_rerun(root: Path, *, quick: bool) -> list[Path]:
     """The stage directories this run must reproduce."""
     stages = stage_directories(root)
     if quick:
-        return [stage for stage in stages if stage.name == QUICK_STAGE]
+        return stages[:1]
     return stages
 
 
@@ -413,7 +413,7 @@ def rerun(stages: Sequence[Path], psd_path: str, out_dir: Path, scratch: Path) -
     so the caller must not fall back to comparing what did run.
     """
     plan = rerun_plan(stages, psd_path, out_dir, scratch)
-    for stage, argv in zip(stages, plan):
+    for stage, argv in zip(stages, plan, strict=True):
         completed = subprocess.run(argv, cwd=REPO_ROOT, check=False)
         if completed.returncode != 0:
             return f"{stage.name} (exit {completed.returncode}: {' '.join(argv)})"
@@ -427,7 +427,7 @@ def build_parser() -> argparse.ArgumentParser:
         epilog=(
             f"default: re-run every stage present and compare every stage directory plus "
             f"{MANIFEST_NAME}. "
-            f"--quick: re-run {QUICK_STAGE} only and compare only {QUICK_STAGE}/, without "
+            f"--quick: re-run the first stage only and compare only that directory, without "
             f"{MANIFEST_NAME} (it aggregates all stages, so it is not comparable against a "
             f"single-stage re-run). "
             f"--full: default, plus the products of "
@@ -440,7 +440,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--quick",
         action="store_true",
         help=(
-            f"re-run {QUICK_STAGE} only and compare only {QUICK_STAGE}/; "
+            "re-run the first stage only and compare only that directory; "
             f"{MANIFEST_NAME} is not comparable here and is therefore skipped"
         ),
     )
@@ -466,7 +466,7 @@ def main(argv: list[str] | None = None) -> int:
 
     stages = stages_to_rerun(reference, quick=args.quick)
     if not stages:
-        expected = QUICK_STAGE if args.quick else "any <ordinal>-<stage> directory"
+        expected = "any <ordinal>-<stage> directory"
         print(
             f"check_determinism: {reference} has no {expected}; nothing to re-run",
             file=sys.stderr,

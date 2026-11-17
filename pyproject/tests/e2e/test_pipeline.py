@@ -18,10 +18,10 @@ from psd2ui import pipeline
 
 pytestmark = pytest.mark.slow  # shares demo_build, which parses the whole document
 
-#: The nodes a canonical build runs, in order.  ``ir`` is absent: it writes no
-#: numbered stage directory, and its gate is pinned separately below.
-NODE_NAMES = ("parse", "classify", "assets", "fgui")
-NODE_STAGES = ("01-parse", "02-classify", "03-assets", "06-fgui")
+#: The nodes a canonical build runs, in order.  ``ir`` writes no numbered stage
+#: directory, so ``fgui`` is the only node with one.
+NODE_NAMES = ("ir", "fgui")
+NODE_STAGES = {"fgui": "06-fgui"}
 
 
 def _table(calls, failing):
@@ -35,8 +35,8 @@ def _table(calls, failing):
         return run
 
     return tuple(
-        pipeline.Node(name=name, stage=stage, requires=(), run=make(name))
-        for name, stage in zip(NODE_NAMES, NODE_STAGES, strict=True)
+        pipeline.Node(name=name, stage=NODE_STAGES.get(name), requires=(), run=make(name))
+        for name in NODE_NAMES
     )
 
 
@@ -69,7 +69,7 @@ def test_the_target_chain_runs_every_node_once():
     resolved = [node.name for node in pipeline.resolve(("fgui",))]
 
     assert resolved == list(pipeline.ORDER)
-    assert resolved.count("assets") == 1
+    assert resolved.count("ir") == 1
 
 
 def test_an_unknown_target_is_refused():
@@ -80,9 +80,7 @@ def test_an_unknown_target_is_refused():
 def test_a_target_that_needs_a_node_it_does_not_select_is_refused():
     """A pipeline must not silently grow: the caller named what it wanted."""
     nodes = dict(pipeline.NODES)
-    nodes["fgui"] = pipeline.Node(
-        "fgui", "06-fgui", ("parse", "classify", "assets", "missing"), lambda run: 0
-    )
+    nodes["fgui"] = pipeline.Node("fgui", "06-fgui", ("ir", "missing"), lambda run: 0)
 
     with pytest.raises(ValueError, match="requires missing"):
         pipeline.resolve(("fgui",), nodes=nodes)
@@ -92,39 +90,18 @@ def test_the_successful_path_returns_every_node_as_ok(demo_build):
     _, statuses = demo_build
 
     assert tuple(statuses) == pipeline.ORDER
-    assert {name: status for name, status in statuses.items() if name != "ir"} == {
-        name: "ok" for name in NODE_NAMES
-    }
-
-
-def test_the_semantic_layer_runs_for_a_document_whose_path_names_a_package(demo_build):
-    """The sample lives in ``screens/``, so ``auto`` reads it semantically."""
-    _, statuses = demo_build
-
-    assert statuses["ir"] == pipeline.OK
-
-
-def test_the_legacy_engine_does_not_pay_for_the_semantic_layer(tmp_path):
-    """A gated-out node is ``skipped``, never omitted: a reader can tell "did not
-    need it" from "ran and passed".
-
-    The gate is asked before anything runs, so this pins it without a build.
-    """
-    run = pipeline.context(
-        "art/screens/ugui-demo.psd", out=tmp_path / "out", fgui_engine="legacy"
-    )
-
-    assert pipeline.ir_required(run) is False
+    assert set(statuses.values()) == {pipeline.OK}
 
 
 def test_every_stage_node_leaves_its_own_report_behind(demo_build):
     root, _ = demo_build
 
-    for name in NODE_STAGES:
-        assert (root / name / "stage.json").is_file(), name
+    for name, stage in NODE_STAGES.items():
+        assert (root / stage / "stage.json").is_file(), name
     assert (root / "06-fgui" / "report.json").is_file()
     # The semantic layer writes a document-wide record in the output root, not a
     # numbered stage directory, so it has no stage report of its own.
+    assert (root / "uiir.json").is_file()
     assert not (root / "ir").exists()
 
 

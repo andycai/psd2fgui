@@ -26,11 +26,6 @@ TOOL_NAME = "psd2ui"
 #: The stage-specific inventory keys the manifest merges across stages.
 INVENTORY_KEYS = ("missing_fonts", "degraded_nodes", "skipped_hidden")
 
-#: What a stage reports about how it produced its artifacts.  It stays in the
-#: stage report: only the stage that applied a transform can describe it, and
-#: aggregate merges inventory, not provenance.
-PROVENANCE_KEYS = ("variants", "duplicate_sources")
-
 _READ_CHUNK = 65536
 
 
@@ -47,8 +42,7 @@ def write_stage(out_dir: str | Path, stage: str, payload: Mapping[str, Any]) -> 
     """Write `<out_dir>/<stage>/stage.json`.
 
     *payload* carries the stage's status, the artifacts it produced (as paths
-    relative to *out_dir*), its inventory contributions and any provenance it
-    has to record.
+    relative to *out_dir*) and its inventory contributions.
     """
     out_dir = Path(out_dir)
     record: dict[str, Any] = {
@@ -61,9 +55,6 @@ def write_stage(out_dir: str | Path, stage: str, payload: Mapping[str, Any]) -> 
     }
     if payload.get("input") is not None:
         record["input"] = payload["input"]
-    for key in PROVENANCE_KEYS:
-        if key in payload:
-            record[key] = payload[key]
     for key in INVENTORY_KEYS:
         record[key] = payload.get(key, [])
     return serialize.dump_json(record, out_dir / stage / STAGE_REPORT_NAME)

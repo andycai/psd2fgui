@@ -598,48 +598,20 @@ def test_generating_from_a_run_without_an_ir_is_refused(tmp_path):
         generator.generate(tmp_path, tmp_path / "fgui")
 
 
-def test_an_ir_only_run_answers_the_package_question_from_its_own_ir(tmp_path):
-    """`psd2ui uiir` then `psd2ui fgui` is a supported pair, and has no 01-parse.
+def test_the_command_reads_the_ir_and_nothing_else(tmp_path):
+    """`psd2ui uiir` then `psd2ui fgui` is the pair; there is no engine to pick.
 
-    Measured before the fix: `--engine auto` refused that pair with "01-parse/
-    stage.json carries no input document", so the IR route needed `--engine ir`
-    and the package rule was bypassed.
+    The second engine was retired with the v1 chain, so the flag that used to
+    choose between them is gone: a caller cannot ask for an output that no code
+    can produce any more.
     """
-    from psd2ui.commands import fgui as fgui_command
-
-    payload = {
-        "schema": "psd2ui.uiir/1",
-        "documents": {"art/screens/Main": {"source": "art/screens/Main.psd"}},
-    }
-    (tmp_path / "uiir.json").write_text(json.dumps(payload), encoding="utf-8")
-
-    assert fgui_command.declares_packages(str(tmp_path)) is True
-
-
-def test_an_ir_with_no_package_path_leaves_the_legacy_layout_alone(tmp_path):
-    """The negative control: a document outside the convention claims nothing."""
-    from psd2ui.commands import fgui as fgui_command
-
-    payload = {
-        "schema": "psd2ui.uiir/1",
-        "documents": {"art/unsorted/Demo": {"source": "art/unsorted/Demo.psd"}},
-    }
-    (tmp_path / "uiir.json").write_text(json.dumps(payload), encoding="utf-8")
-
-    assert fgui_command.declares_packages(str(tmp_path)) is False
-
-
-def test_the_two_engines_are_selected_by_one_flag():
-    """The command line hides which module reads which artifact."""
     from psd2ui.cli import build_parser
 
-    parser = build_parser()
-    args = parser.parse_args(["fgui", "--out", "x", "--project", "y", "--engine", "ir"])
-    assert args.engine == "ir"
-    # auto is the default: a document that names its packages with #screen/#lib
-    # gets one package per marker group, one that names none keeps the legacy
-    # one-package-per-file output.
-    assert parser.parse_args(["fgui", "--out", "x", "--project", "y"]).engine == "auto"
+    args = build_parser().parse_args(["fgui", "--out", "x", "--project", "y"])
+
+    assert not hasattr(args, "engine")
+    with pytest.raises(SystemExit):
+        build_parser().parse_args(["fgui", "--out", "x", "--project", "y", "--engine", "legacy"])
 
 
 def test_the_screen_canvas_prefers_the_root_component_over_the_project_design():

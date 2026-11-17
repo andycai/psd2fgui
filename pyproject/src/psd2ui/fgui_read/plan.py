@@ -95,9 +95,6 @@ class Plan:
 
     size: tuple[int, int]
     layers: tuple[Layer, ...] = ()
-    #: Names the plan had to disambiguate, so a report can show why a layer is
-    #: called ``VbarFill_vbar_2`` instead of the editor's own name.
-    renamed: dict[str, int] = field(default_factory=dict)
     #: Elements whose artwork shows on one controller page only, counted by state.
     states: dict[str, int] = field(default_factory=dict)
     #: Elements that produced no layer, counted by reason.
@@ -114,7 +111,6 @@ class Plan:
         return {
             "size": list(self.size),
             "layers": _count(self.layers),
-            "renamed": dict(sorted(self.renamed.items())),
             "states": dict(sorted(self.states.items())),
             "undrawn": dict(sorted(self.undrawn.items())),
         }
@@ -151,7 +147,6 @@ def build(
     return Plan(
         size=component.size,
         layers=layers,
-        renamed=names.renamed,
         states=names.states,
         undrawn=names.undrawn_counts,
         undrawn_regions=names.undrawn_regions,
@@ -419,25 +414,21 @@ def _package(reading: reader.Reading, package_id: str) -> model.Package:
 
 
 class _Namer:
-    """Layer names: the editor's own, suffixed by state, made unique per group.
+    """Layer names: the editor's own, suffixed by state.
 
-    Two things are done here rather than in a writer, because both products must
-    agree on them:
+    An element that shows on a single controller page carries that state in its
+    name (``bg@down``), which is the marker the forward direction reads.
 
-    * a name that repeats inside one group gets a numeric suffix -- a PSD can hold
-      duplicate layer names, but a designer cannot tell them apart, and the
-      forward classifier cannot either;
-    * an element that shows on a single controller page carries that state in its
-      name (``bg@down``), which is the marker the forward direction reads.
+    Two layers may share a name.  Names are labels, not identities -- the layer id
+    says which is which -- and renaming a repeat would make a round trip report a
+    difference it created itself.
     """
 
     def __init__(self) -> None:
-        self.renamed: dict[str, int] = {}
         self.states: dict[str, int] = {}
         self.undrawn_counts: dict[str, int] = {}
         self.undrawn_regions: list[flatten.Rect] = []
         self.text_regions: list[flatten.Rect] = []
-        self._seen: dict[str, int] = {}
 
     def take(self, node: flatten.Placed) -> str:
         base = node.node.name or node.node.id
@@ -445,7 +436,7 @@ class _Namer:
         if state is not None:
             base = f"{base}@{state}"
             self.states[state] = self.states.get(state, 0) + 1
-        return self._unique(base)
+        return base
 
     def record_undrawn(self, node: flatten.Placed) -> None:
         """Record an element that produced no layer, with where it sits."""
@@ -455,13 +446,7 @@ class _Namer:
         self.undrawn_regions.append(node.rect)
 
     def _unique(self, name: str) -> str:
-        count = self._seen.get(name, 0) + 1
-        self._seen[name] = count
-        if count == 1:
-            return name
-        renamed = f"{name}_{count}"
-        self.renamed[renamed] = self.renamed.get(renamed, 0) + 1
-        return renamed
+        return name
 
 
 def state_of(node: model.DisplayObject) -> str | None:

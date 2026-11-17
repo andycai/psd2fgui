@@ -19,8 +19,8 @@ from psd2ui.ir import serialize
 
 #: Fallback design resolution for callers that have no document to read one
 #: from -- the editor closure sample is the only one.  A generated project takes
-#: its resolution from the component-tree canvas (see :mod:`psd2ui.ir.canvas`),
-#: so a 720x1440 screen is never scaled against these numbers.
+#: its resolution from the document's canvas, so a 720x1440 screen is never
+#: scaled against these numbers.
 DESIGN_WIDTH = 750
 DESIGN_HEIGHT = 1334
 
@@ -79,27 +79,6 @@ _SETTINGS: Mapping[str, Any] = {
 def identifier(text: str, length: int) -> str:
     """Deterministic identifier for *text*; no randomness may reach an artifact."""
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:length]
-
-
-def document_name(document: Mapping[str, Any] | None) -> str:
-    """The project and package name, derived from the source document path.
-
-    The name becomes a directory that the generator replaces wholesale, so it has
-    to stay a single, visible path segment: a document named '..' would otherwise
-    turn the package directory into the assets directory and delete it.
-    """
-    if not document or not document.get("path"):
-        raise ValueError(
-            "01-parse/stage.json carries no input document; run the parse stage first"
-        )
-    name = Path(str(document["path"])).stem
-    unsafe = not name or name in {".", ".."} or name.startswith(".")
-    unsafe = unsafe or any(separator and separator in name for separator in (os.sep, os.altsep))
-    if unsafe:
-        raise ValueError(
-            "input document name " + repr(name) + " is not usable as a package directory"
-        )
-    return name
 
 
 @dataclass(frozen=True)

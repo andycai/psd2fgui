@@ -4,9 +4,10 @@ This is the P1 path the zero-naming plan calls for.  It reads ``uiir.json`` --
 identities, screens, packages, the tree -- together with the asset slice the same
 run produced, and writes a FairyGUI package.  It deliberately shares the element
 table (:mod:`psd2ui.generate.fgui.elements`), the description writers
-(:mod:`psd2ui.generate.fgui.package`) and the serialiser with the legacy
-generator: those are correct and already asserted against editor samples, and a
-second copy would be a second thing to keep in step with the editor.
+(:mod:`psd2ui.generate.fgui.package`) and the serialiser with the rest of this
+package tree: those describe the editor's own format and are already asserted
+against editor samples, and a second copy would be a second thing to keep in step
+with the editor.
 
 What it does *not* do yet, and reports instead of pretending:
 
@@ -152,6 +153,25 @@ def _xy(bbox: Sequence[Any], owner: Sequence[Any]) -> tuple[int, int]:
     return (
         _number(bbox[0], "bbox x") - _number(owner[0], "owner x"),
         _number(bbox[1], "bbox y") - _number(owner[1], "owner y"),
+    )
+
+
+def _missing_fonts(ir: Mapping[str, Any]) -> list[dict[str, str]]:
+    """Every font the document asks for that this machine did not have.
+
+    The IR records the resolution per family on its asset block, because that
+    answer is a property of the machine and belongs beside the fonts it resolved
+    to.  The manifest merges this inventory from stage reports, so a build that
+    used the IR engine has to state it here or the answer is lost.
+    """
+    fonts = (ir.get("assets") or {}).get("fonts") or {}
+    return sorted(
+        (
+            {"requested_font": family, "fallback_font": str(record.get("font") or "")}
+            for family, record in fonts.items()
+            if isinstance(record, Mapping) and record.get("source") == "fallback"
+        ),
+        key=lambda entry: entry["requested_font"],
     )
 
 
@@ -1495,6 +1515,7 @@ def generate(
             "status": "ok",
             "artifacts": [STAGE + "/" + REPORT_NAME],
             "input": input_record if input_record is not None else _stage_input(ir),
+            "missing_fonts": _missing_fonts(ir),
         },
     )
     manifest.aggregate(out)

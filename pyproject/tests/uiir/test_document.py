@@ -6,7 +6,7 @@ from pathlib import Path
 
 from psd_tools import PSDImage
 
-from psd2ui.uiir import build, config, diagnostics
+from psd2ui.uiir import build, config, diagnostics, document
 
 from .conftest import REPO_ROOT, make_psd
 
@@ -364,3 +364,30 @@ def test_a_kit_in_another_package_is_another_component(tmp_path: Path) -> None:
     first, _ = walk(common, tmp_path)
     second, _ = walk(shared, tmp_path)
     assert set(first.uids.values()).isdisjoint(second.uids.values())
+
+
+# --- how a report names the document ----------------------------------------
+#
+# A manifest must not carry an absolute path, or the same document produces
+# different bytes on two machines.  The name still has to resolve back from the
+# working directory, so the directories cannot simply be dropped either.
+
+
+def test_an_in_project_document_is_recorded_project_relative() -> None:
+    assert document.recorded_path(Path("art/screens/ugui-demo.psd"), Path(".")) == (
+        "art/screens/ugui-demo.psd"
+    )
+
+
+def test_a_document_outside_the_project_keeps_only_its_file_name(tmp_path: Path) -> None:
+    project = tmp_path / "repo"
+    project.mkdir()
+    elsewhere = tmp_path / "designs"
+    elsewhere.mkdir()
+    psd = elsewhere / "WindowBag.psd"
+    psd.write_bytes(b"")
+
+    recorded = document.recorded_path(psd, project)
+
+    assert not Path(recorded).is_absolute(), "a manifest must not carry an absolute path"
+    assert recorded == "WindowBag.psd"

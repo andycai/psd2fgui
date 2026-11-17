@@ -6,21 +6,16 @@ every usage has to stay consistent with the layer it came from.
 
 from __future__ import annotations
 
-import json
-import subprocess
 from pathlib import Path
 
 from PIL import Image
 
 from psd2ui.assets import export
 
-from tests.assets.conftest import REPO_ROOT
 
-
-def test_the_stage_directory_holds_both_records_and_the_images(staged_demo: Path):
+def test_the_directory_holds_both_records_and_the_images(staged_demo: Path):
     assert (staged_demo / "slice.json").is_file()
     assert (staged_demo / "dedup.json").is_file()
-    assert (staged_demo / "stage.json").is_file()
     assert (staged_demo / export.IMAGE_DIRNAME).is_dir()
 
 
@@ -111,29 +106,3 @@ def test_every_png_on_disk_is_claimed_by_a_resource(staged_demo: Path, slice_pay
     present = {path.name for path in (staged_demo / export.IMAGE_DIRNAME).glob("*.png")}
 
     assert present == claimed
-
-
-def test_the_stage_report_lists_every_artifact(staged_demo: Path, slice_payload):
-    report = json.loads((staged_demo / "stage.json").read_text(encoding="utf-8"))
-    listed = {artifact["path"] for artifact in report["artifacts"]}
-
-    assert report["stage"] == "03-assets"
-    assert report["status"] == "ok"
-    assert "03-assets/slice.json" in listed
-    assert "03-assets/dedup.json" in listed
-    for resource in slice_payload["resources"]:
-        assert f"03-assets/{export.IMAGE_DIRNAME}/{resource}.png" in listed
-
-
-def test_the_cli_exposes_the_assets_command():
-    result = subprocess.run(
-        ["uv", "run", "--project", str(REPO_ROOT / "pyproject"), "psd2ui", "assets", "--help"],
-        cwd=REPO_ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-
-    assert "--out" in result.stdout
-    assert "--enable-phash" in result.stdout
-    assert "--phash-threshold" in result.stdout

@@ -113,10 +113,12 @@ def test_main_exits_non_zero_and_names_module_on_load_failure(command_package, c
     assert "cmdpkg_main_failure.kaboom" in captured.err
 
 
-def test_default_package_contains_parse_command():
+def test_default_package_contains_the_semantic_command():
     parser = cli.build_parser()
 
-    assert parser.parse_args(["parse", "art/screens/ugui-demo.psd", "--out", "out"]).command == "parse"
+    args = parser.parse_args(["uiir", "art/screens/ugui-demo.psd", "--out", "out"])
+
+    assert args.command == "uiir"
 
 
 def test_every_discovered_module_exposes_register():
@@ -128,7 +130,7 @@ def test_every_discovered_module_exposes_register():
     # command module under this package, so the set of modules found here grows
     # as the project is built out.  What must hold is that the framework finds
     # the modules that exist and that each one can register itself.
-    assert "psd2ui.commands.parse" in modules
+    assert "psd2ui.commands.uiir" in modules
     assert modules == sorted(modules)
     for module_name in modules:
         register = getattr(importlib.import_module(module_name), "register", None)

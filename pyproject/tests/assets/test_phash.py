@@ -22,48 +22,6 @@ def test_the_default_threshold_is_available_as_a_named_constant():
     assert phash.PHASH_DEFAULT_THRESHOLD == 0.98
 
 
-def _parsed_assets_args(*argv: str):
-    """The namespace the real CLI produces for `assets`, argparse defaults included."""
-    from psd2ui import cli
-
-    return cli.build_parser().parse_args(["assets", "--out", "out", *argv])
-
-
-def test_the_command_line_switch_is_off_unless_it_is_asked_for():
-    """REQ-3: similarity matching is opt-in at the CLI, not merely at the API.
-
-    The stage fixtures call the function directly, so this is the only place the
-    argparse default is actually pinned.
-    """
-    assert _parsed_assets_args().enable_phash is False
-    assert _parsed_assets_args().phash_threshold == phash.PHASH_DEFAULT_THRESHOLD
-    assert _parsed_assets_args("--enable-phash").enable_phash is True
-
-
-def test_identical_images_have_a_similarity_of_one():
-    image = np.full((20, 20, 4), 128, dtype=np.uint8)
-
-    assert phash.similarity(image, image) == 1.0
-
-
-def test_a_one_pixel_change_still_reads_as_highly_similar():
-    image = np.zeros((64, 64, 4), dtype=np.uint8)
-    image[..., 3] = 255
-    nudged = image.copy()
-    nudged[0, 0, 0] = 255
-
-    assert phash.similarity(image, nudged) >= phash.PHASH_DEFAULT_THRESHOLD
-
-
-def test_a_structurally_different_image_reads_as_dissimilar():
-    left = np.zeros((64, 64, 4), dtype=np.uint8)
-    left[:, :32, 3] = 255
-    right = np.zeros((64, 64, 4), dtype=np.uint8)
-    right[:, 32:, 3] = 255
-
-    assert phash.similarity(left, right) < phash.PHASH_DEFAULT_THRESHOLD
-
-
 def test_the_sample_gains_no_phash_group_without_the_switch(dedup_payload):
     assert all(group["basis"] != "phash" for group in dedup_payload["groups"])
 

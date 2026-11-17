@@ -1,18 +1,19 @@
 """Shared fixtures for the assets test suite.
 
-Every fixture is built from the real sample document and the real 01-parse
-artifacts, so the tests assert the behaviour the pipeline actually has on the
-project's own data rather than on a synthetic stand-in.
+Every fixture is built from the real sample document, so the tests assert the
+behaviour the pipeline actually has on the project's own data rather than on a
+synthetic stand-in.  The slice and dedup records are the ones the dedup planner
+produces for that document; no stage writes them any more, so the fixtures build
+the plan directly and hand it to the same record writer.
 """
 
 from __future__ import annotations
 
-import contextlib
 import hashlib
 import json
-import shutil
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 import pytest
 from psd_tools import PSDImage
@@ -21,9 +22,6 @@ from psd2ui.parse import reader
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEMO_PSD = REPO_ROOT / "art" / "screens" / "ugui-demo.psd"
-DEMO_OUT = REPO_ROOT / "artifacts" / "ugui-demo"
-PARSE_STAGE = "01-parse"
-ASSETS_STAGE = "03-assets"
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -41,15 +39,12 @@ def demo_tree(demo_psd: PSDImage) -> reader.LayerTree:
 
 
 @pytest.fixture(scope="session")
-def layers_payload() -> dict[str, Any]:
-    """The committed 01-parse layers artifact."""
-    return json.loads((DEMO_OUT / PARSE_STAGE / "layers.json").read_text(encoding="utf-8"))
-
-
-@pytest.fixture(scope="session")
-def nodes(layers_payload: dict[str, Any]) -> dict[str, dict[str, Any]]:
+def nodes(demo_tree: reader.LayerTree) -> dict[str, dict[str, Any]]:
     """Node records of the sample document, keyed by node id."""
-    return layers_payload["nodes"]
+    return {
+        node_id: {"name": node.name, "bbox": list(node.bbox)}
+        for node_id, node in demo_tree.nodes.items()
+    }
 
 
 def nodes_named(nodes: dict[str, dict[str, Any]], name: str) -> list[str]:
@@ -80,27 +75,32 @@ def bbox_size(bbox: list[int]) -> tuple[int, int]:
 
 
 def run_assets_stage(out_dir: Path, **options: Any) -> Path:
-    """Stage 01-parse artifacts into *out_dir* and run the assets command there.
+    """Write the sample document's resources and records into *out_dir*.
 
-    The 01-parse tree is copied rather than re-parsed: the assets stage consumes
-    that artifact and nothing else, and the copy keeps the sample document out
-    of the assertion path.
+    This is what the export does on a real run -- plan the pictures, write one
+    PNG per identity, write the two records -- with the document read directly
+    instead of through a stage artifact that no longer exists.
     """
-    from psd2ui.commands.assets import run_assets
+    from psd2ui.assets import dedup, export, record
 
-    parse_dir = out_dir / PARSE_STAGE
-    if not parse_dir.exists():
-        parse_dir.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(DEMO_OUT / PARSE_STAGE, parse_dir)
-    with contextlib.chdir(REPO_ROOT):
-        exit_code = run_assets(out_dir=out_dir, **options)
-    assert exit_code == 0, f"assets stage exited with {exit_code}"
-    return out_dir / ASSETS_STAGE
+    out_dir.mkdir(parents=True, exist_ok=True)
+    tree = reader.read_layers(PSDImage.open(DEMO_PSD))
+    decision = dedup.plan(export.collect_sources(tree), **options)
+    # Same rule as the production slice: a picture no resource claims any more
+    # must not survive from an earlier run.
+    images = out_dir / export.IMAGE_DIRNAME
+    if images.is_dir():
+        for stale in sorted(images.iterdir()):
+            if stale.is_file():
+                stale.unlink()
+    export.write_resource_images(out_dir, decision.images)
+    record.write_records(out_dir, decision)
+    return out_dir
 
 
 @pytest.fixture(scope="session")
 def staged_demo(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """The 03-assets directory produced from the sample document."""
+    """The directory holding the sample document's resources and records."""
     return run_assets_stage(tmp_path_factory.mktemp("assets-stage"))
 
 

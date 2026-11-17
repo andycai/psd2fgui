@@ -26,19 +26,11 @@ from typing import Any
 PASSED = "passed"
 FAILED = "failed"
 
-CLASSIFY_STAGE = "02-classify"
-TREE_NAME = "component-tree.json"
 FGUI_STAGE = "06-fgui"
 REPORT_NAME = "report.json"
 FGUI_DISPLAY_LIST = "displayList"
 FGUI_COMPONENT_TAG = "component"
 
-#: The value the IR engine's stage report carries under ``engine``.  Its Screen
-#: is a package root, not the document root, so the display list is judged by
-#: its references rather than by the component tree's root children.
-IR_ENGINE = "uiir"
-
-REPO_ROOT = Path(__file__).resolve().parents[4]
 
 
 class AssemblyError(Exception):
@@ -58,17 +50,13 @@ def _stage_report(out_dir: Path, stage: str) -> Mapping[str, Any]:
     path = out_dir / stage / REPORT_NAME
     if not path.is_file():
         raise ValueError(f"{stage}/{REPORT_NAME} is missing from {out_dir}")
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as error:
+        raise ValueError(f"{stage}/{REPORT_NAME} is not readable JSON: {error}") from error
     if not isinstance(payload, Mapping):
         raise ValueError(f"{stage}/{REPORT_NAME} is not a JSON object")
     return payload
-
-
-def _tree(out_dir: Path) -> Mapping[str, Any]:
-    path = out_dir / CLASSIFY_STAGE / TREE_NAME
-    if not path.is_file():
-        raise ValueError(f"{CLASSIFY_STAGE}/{TREE_NAME} is missing from {out_dir}")
-    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def _relative(recorded: Any) -> PurePosixPath:
@@ -171,7 +159,7 @@ def _cross_package_problem(child: Any, project_dir: Path) -> list[str]:
 
 
 def check_fgui(out_dir: Path, fgui_project: Path) -> dict[str, str]:
-    """The component exists and its display list matches the tree root's children."""
+    """The screen component exists and every component it names was written."""
     report = _stage_report(out_dir, FGUI_STAGE)
     if "screen" not in report:
         raise ValueError(f"{FGUI_STAGE}: its report has no 'screen' entry at all")
@@ -189,12 +177,6 @@ def check_fgui(out_dir: Path, fgui_project: Path) -> dict[str, str]:
     if not path.is_file():
         raise AssemblyError(entry, f"the screen component does not exist: {path}")
 
-    tree = _tree(out_dir)
-    roots = list(tree["root"])
-    if len(roots) != 1:
-        raise AssemblyError(entry, f"the component tree has {len(roots)} roots, not one")
-    expected = list(tree["nodes"][roots[0]].get("children", ()))
-
     # Parsed file is the FGUI component this stage just wrote into the project
     # directory, not third-party input; defusedxml is not a dependency and adding
     # one to read our own output would be the larger change.
@@ -203,32 +185,15 @@ def check_fgui(out_dir: Path, fgui_project: Path) -> dict[str, str]:
     )
     if display is None:
         raise AssemblyError(entry, f"{path} has no <{FGUI_DISPLAY_LIST}>")
-    actual = [child.get("id") for child in display]
-    # The IR engine describes several packages, one per document, so
-    # the Screen being checked is a *package* root and its display list holds
-    # that package's content.  The component tree describes the whole document,
-    # so the two lists are not two spellings of one thing and comparing them
-    # would fail on every correct export.  What still has to hold -- and is
-    # checked below -- is that every component the screen names was written.
-    if report.get("engine") != IR_ENGINE and actual != expected:
-        raise AssemblyError(
-            entry,
-            f"the display list children {actual} do not match the tree root's "
-            f"children {expected}",
-        )
-
     # The display list names its component children by id and refers to their
     # files; resolving those references is what separates an assembled screen
     # from a root that points at component files that were never written.
     # The display list names a component by ``src``, which is the *definition's*
     # editor id: a placement of a smart object carries an ``id`` of its own
-    # (``834urxc7``) and still points at the definition's id (``u6x3ml1e``).  The
-    # report says which of its fields is that id -- ``id`` when it carries one
-    # (the IR engine), ``node`` otherwise, because the legacy generator's item
-    # ids are its node ids.  Indexing by ``node`` alone made every IR-engine
-    # product fail this item with "(no component record)" while all its files
-    # were present and `ofgui validate` called the project VALID; the earlier
-    # fixtures hid it by putting the editor id in ``node``.
+    # (``834urxc7``) and still points at the definition's id (``u6x3ml1e``).
+    # Indexing by anything but that id made every product fail this item with
+    # "(no component record)" while all its files were present and
+    # `ofgui validate` called the project VALID.
     files: dict[str, str] = {}
     for item in report.get("components", ()):
         if not isinstance(item, Mapping) or not item.get("file"):
@@ -250,7 +215,7 @@ def check_fgui(out_dir: Path, fgui_project: Path) -> dict[str, str]:
             # item with "(no component record)".
             unresolved.extend(_cross_package_problem(child, fgui_project))
             continue
-        recorded = files.get(node_id)
+        recorded = files.get(node_id or "")
         if recorded is None:
             unresolved.append(f"{node_id} (no component record)")
             continue

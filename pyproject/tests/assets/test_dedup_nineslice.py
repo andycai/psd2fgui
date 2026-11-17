@@ -10,7 +10,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from psd2ui import variants
 from psd2ui.assets import dedup, export, nineslice
 from psd2ui.parse import reader
 
@@ -86,7 +85,8 @@ def test_merging_never_consults_layer_names(demo_psd, nodes):
     tree = reader.read_layers(demo_psd)
     before = dedup.plan(export.collect_sources(tree))
 
-    variants.scramble_names(variants.Stage(tree=tree))
+    for index, node in enumerate(tree.nodes.values()):
+        node.name = f"layer{index:04d}"
     after = dedup.plan(export.collect_sources(tree))
 
     assert [group.members for group in before.groups] == [group.members for group in after.groups]

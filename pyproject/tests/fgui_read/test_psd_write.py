@@ -27,6 +27,7 @@ from psd2ui.fgui_read import (
     plan,
     psd_write,
     read_project,
+    roundtrip,
 )
 from psd2ui.generate.fgui import schema
 from psd_tools import PSDImage
@@ -56,8 +57,7 @@ def _composite(path: Path) -> np.ndarray:
 @pytest.fixture(scope="module")
 def demo() -> tuple[Reading, model.Component]:
     reading = read_project(PRODUCT)
-    package = reading.project.package("ugui-demo")
-    screen = next(c for c in package.components if c.name == "Screen.xml")
+    screen = roundtrip.component(reading, "ugui-demo/Screen.xml")
     return reading, screen
 
 
@@ -83,7 +83,7 @@ def _names(layers, depth: int = 0) -> list[str]:
 
 
 def test_layers_follow_the_display_tree(demo, tmp_path: Path) -> None:
-    """Every drawn leaf appears, nested as the editor nests it."""
+    """Every drawn element appears, in the order the editor nests it."""
     reading, screen = demo
     out = tmp_path / "screen.psd"
     psd_write.write_screen(reading, screen, out)
@@ -91,11 +91,11 @@ def test_layers_follow_the_display_tree(demo, tmp_path: Path) -> None:
     document = PSDImage.open(out)
     assert document.size == screen.size
     drawn = [layer.name for layer in _walk(document)]
-    # The screen's own children are 16 entries; two of them are placements with
-    # nested placements (Buttons, Dropdown), so the tree is deeper than 16.
-    assert drawn[0] == "BgColor_fillcolor"
-    assert "Buttons" in drawn and "DropdownListView_sv" in drawn
-    assert len(drawn) > len(screen.display)
+    # This screen reuses nothing, so its display list is flat and the written
+    # document is flat too: one layer per drawn element, in declaration order.
+    assert drawn == [element.name for element in screen.display]
+    assert drawn[0] == "img_bg_color_fillcolor"
+    assert "img_ref_vbar_bg_vbarbg" in drawn
 
 
 def _plan_pictures(layers):

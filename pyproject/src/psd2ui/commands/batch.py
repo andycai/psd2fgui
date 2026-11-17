@@ -101,27 +101,6 @@ def register(subparsers: argparse._SubParsersAction) -> None:
         help=f"shared FairyGUI project (default {pipeline.DEFAULT_FGUI_PROJECT})",
     )
     parser.add_argument(
-        "--mode",
-        choices=("suffix", "auto"),
-        default=pipeline.DEFAULT_MODE,
-        help="classify mode, as for `build`",
-    )
-    parser.add_argument(
-        "--fgui-engine",
-        choices=("legacy", "ir"),
-        default="legacy",
-        help=(
-            "legacy: FairyGUI from the classifier's component tree (default); "
-            "ir: from the semantic layer, which the fgui pipeline then includes"
-        ),
-    )
-    parser.add_argument(
-        "--variant",
-        default=None,
-        metavar="spec",
-        help="comma separated IR transforms applied before classification",
-    )
-    parser.add_argument(
         "--stop-on-error",
         action="store_true",
         help="stop at the first failing document instead of processing the rest",
@@ -139,9 +118,6 @@ def _run(args: argparse.Namespace) -> int:
         args.psd_paths,
         args.out,
         fgui_project=args.fgui_project,
-        fgui_engine=args.fgui_engine,
-        mode=args.mode,
-        variant=args.variant,
         stop_on_error=args.stop_on_error,
         dry_run=args.dry_run,
     )
@@ -202,9 +178,6 @@ def run_batch(
     out_root: str | Path,
     *,
     fgui_project: str | Path | None = None,
-    fgui_engine: str = "legacy",
-    mode: str = pipeline.DEFAULT_MODE,
-    variant: str | None = None,
     stop_on_error: bool = False,
     dry_run: bool = False,
 ) -> int:
@@ -239,10 +212,7 @@ def run_batch(
                 pipeline.run_build(
                     document,
                     out_dir,
-                    mode=mode,
-                    variant=variant,
                     fgui_project=fgui,
-                    fgui_engine=fgui_engine,
                 )
             )
         except pipeline.NodeFailure as failure:

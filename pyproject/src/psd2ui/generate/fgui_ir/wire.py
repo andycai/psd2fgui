@@ -6,8 +6,8 @@ mechanically derivable from it:
 * **State artwork.**  A PSD expresses a button's states as artwork layers named
   ``@up``/``@down``/``@over``/``@selected``, hidden or not.  The editor expresses
   the same thing with a controller page set plus a ``gearDisplay`` per artwork, so
-  the right picture shows in the right state.  The page mapping is shared with the
-  legacy generator (:mod:`psd2ui.generate.fgui.states`) rather than restated.
+  the right picture shows in the right state.  The page mapping is imported from
+  :mod:`psd2ui.generate.fgui.states` rather than restated.
 * **Slots.**  A ``#slot=title`` text child and a ``#slot=icon`` picture child are
   placeholders: the editor wants a ``title`` child object whose *text* lives on the
   instance, and an ``icon`` loader whose *url* does.  Lifting them onto the
