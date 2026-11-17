@@ -305,7 +305,7 @@ uv run --project pyproject psd2ui uiir <psd> --check --project ui_project.json -
 # 只检查图层层级结构（2.7），不写产物；有错误退出码 1，干净则 0
 uv run --project pyproject python scripts/check_psd_structure.py art/screens/ugui-demo.psd
 
-# 组件库：写索引并报告缺口；目录里有 PSD 没有可导出的顶层组或智能对象、组件 id 重复、id 不能当文件名时退出码 1（码表见 7.4.1）
+# 组件库：写索引并列各包组件数；目录里有 PSD 没有可导出的顶层组或智能对象、组件 id 重复、id 不能当文件名时退出码 1（码表见 7.4.1）
 uv run --project pyproject psd2ui library art/library
 uv run --project pyproject psd2ui library art/library --check
 
