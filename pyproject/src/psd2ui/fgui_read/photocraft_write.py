@@ -324,6 +324,10 @@ def _aligned(
     display object asks for is reached by arithmetic on that box rather than by
     predicting the editor's line metrics.  A rect smaller than the ink is left
     alone: shrinking the type would misrepresent the design more than overflowing.
+
+    ``TextStyle`` normalises the editor's ``vAlign="middle"`` to ``"center"``, the
+    same word it uses for horizontal centring, so both axes are tested for
+    ``"center"`` -- looking for ``"middle"`` here matches nothing.
     """
     rect = (layer.left, layer.top, layer.size[0], layer.size[1])
     width = box[2] - box[0]
@@ -334,7 +338,7 @@ def _aligned(
     elif layer.style.align == "right":
         left = rect[0] + rect[2] - width
     top = rect[1]
-    if layer.style.valign == "middle":
+    if layer.style.valign == "center":
         top = rect[1] + (rect[3] - height) / 2
     elif layer.style.valign == "bottom":
         top = rect[1] + rect[3] - height
