@@ -57,7 +57,7 @@ def _as_stage(check, directory):
     return check.Stage(directory.name, directory)
 
 
-def _output(root, stages=("01-parse", "02-classify", "03-assets")):
+def _output(root, stages=("01-alpha", "02-beta", "03-gamma")):
     for name in stages:
         _stage(root, name)
     (root / "manifest.json").write_text('{"stages": {}}', encoding="utf-8")
@@ -82,9 +82,9 @@ def _arguments_for(check, stage, scratch):
 @pytest.mark.parametrize(
     ("directory", "subcommand"),
     [
-        ("01-parse", "parse"),
-        ("02-classify", "classify"),
-        ("03-assets", "assets"),
+        ("01-alpha", "alpha"),
+        ("02-beta", "beta"),
+        ("03-gamma", "gamma"),
         ("06-fgui", "fgui"),
         ("07-foo-bar", "foo-bar"),
     ],
@@ -106,7 +106,7 @@ def test_stage_directories_are_ordinal_prefixed_only(check, tmp_path):
 
     names = [path.name for path in check.stage_directories(tmp_path)]
 
-    assert names == ["01-parse", "02-classify", "03-assets"]
+    assert names == ["01-alpha", "02-beta", "03-gamma"]
 
 
 def test_the_semantic_node_is_replayed_first_when_its_record_is_present(check, tmp_path):
@@ -116,9 +116,9 @@ def test_the_semantic_node_is_replayed_first_when_its_record_is_present(check, t
 
     assert [stage.name for stage in stages] == [
         check.IR_STAGE,
-        "01-parse",
-        "02-classify",
-        "03-assets",
+        "01-alpha",
+        "02-beta",
+        "03-gamma",
         "06-fgui",
     ]
 
@@ -129,9 +129,9 @@ def test_an_output_without_the_semantic_record_does_not_replay_it(check, tmp_pat
     stages = check.stages_to_rerun(tmp_path, quick=False)
 
     assert [stage.name for stage in stages] == [
-        "01-parse",
-        "02-classify",
-        "03-assets",
+        "01-alpha",
+        "02-beta",
+        "03-gamma",
         "06-fgui",
     ]
 
@@ -150,9 +150,9 @@ def test_default_comparison_covers_every_stage_and_the_manifest(check, tmp_path)
     compared = check.comparable_files(tmp_path, quick=False)
 
     assert "manifest.json" in compared
-    assert "01-parse/payload.json" in compared
-    assert "02-classify/payload.json" in compared
-    assert "03-assets/payload.json" in compared
+    assert "01-alpha/payload.json" in compared
+    assert "02-beta/payload.json" in compared
+    assert "03-gamma/payload.json" in compared
 
 
 def test_the_semantic_nodes_own_files_are_compared(check, tmp_path):
@@ -180,9 +180,9 @@ def test_quick_comparison_omits_the_manifest_and_later_stages(check, tmp_path):
     # manifest.json aggregates every stage, so it cannot be compared against a
     # re-run of the first node alone.
     assert "manifest.json" not in compared
-    assert "01-parse/payload.json" in compared
-    assert "02-classify/payload.json" not in compared
-    assert "03-assets/payload.json" not in compared
+    assert "01-alpha/payload.json" in compared
+    assert "02-beta/payload.json" not in compared
+    assert "03-gamma/payload.json" not in compared
 
 
 def test_run_telemetry_is_never_compared(check, tmp_path):
@@ -209,11 +209,11 @@ def test_the_closure_a_person_wrote_is_never_compared(check, tmp_path):
 
 def test_quick_comparison_reports_agreement_across_differing_other_stages(check, tmp_path):
     reference = _output(tmp_path / "reference")
-    candidate = _output(tmp_path / "candidate", stages=("01-parse",))
+    candidate = _output(tmp_path / "candidate", stages=("01-alpha",))
     # The reference has two stages the candidate never ran, and its manifest
     # describes all of them; neither may count against a --quick comparison.
-    (reference / "02-classify" / "payload.json").write_text('{"different": 1}', encoding="utf-8")
-    (reference / "manifest.json").write_text('{"stages": {"01-parse": "ok"}}', encoding="utf-8")
+    (reference / "02-beta" / "payload.json").write_text('{"different": 1}', encoding="utf-8")
+    (reference / "manifest.json").write_text('{"stages": {"01-alpha": "ok"}}', encoding="utf-8")
 
     assert check.compare(reference, candidate, quick=True) == []
     assert check.compare(reference, candidate, quick=False) != []
@@ -225,7 +225,7 @@ def test_only_the_ingesting_node_receives_the_document(check, tmp_path):
 
     plan = check.rerun_plan(stages, DOCUMENT, tmp_path / "candidate", tmp_path / "scratch")
 
-    assert [argv[5] for argv in plan] == ["uiir", "parse", "classify", "assets", "fgui"]
+    assert [argv[5] for argv in plan] == ["uiir", "alpha", "beta", "gamma", "fgui"]
     assert DOCUMENT in plan[0]
     assert all(DOCUMENT not in argv for argv in plan[1:])
     for argv in plan:
