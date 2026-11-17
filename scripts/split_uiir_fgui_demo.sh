@@ -50,12 +50,21 @@ ungroup() { CMDS+=(--cmd layer.ungroupLayers --params "{\"layer\":\"$1\"}"); }
 crop() {
   CMDS+=(--cmd image.crop --params "{\"x\":0,\"y\":0,\"width\":$1,\"height\":$2}")
 }
+rename() { CMDS+=(--cmd layer.renameLayer --params "{\"layer\":\"$1\",\"name\":\"$2\"}"); }
 
 # 每次运行都从源稿重新开始，所以三次删除互不影响，名字可以照用。
 CMDS=()
 drop 'Common #lib'
 drop 'Popup #screen'
 ungroup 'Main #screen'
+# 两个标记示例：`#comp` 让这个组单独成为组件，`#group` 让这个组以高级组的形式
+# 留在产物里（docs/psd-spec.md 2.4.11 / 2.4.16）。其余组不写标记，导出时被看穿。
+rename '组件组' '组件组 #comp'
+rename 'Header' 'Header #group'
+# `临时参考` 里那句备注写的是旧模型（组要带包标记），改成现在的事实。按 id 引用：
+# `type.edit` 的按名查找会把嵌套层解析到外层组（实测 `备注` → `临时参考`），而这个
+# 源稿已不在仓里（见头部），它的 lyid 是固定的。
+CMDS+=(--cmd type.edit --params '{"layer":94,"text":"这一组是普通组：发布后组消失，子层平铺到父级"}')
 photocraft-cli run "$SRC" "${CMDS[@]}" --out "$TMP/main.psd"
 
 CMDS=()
