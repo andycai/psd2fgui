@@ -56,6 +56,10 @@ ERROR_CODES = frozenset(
         # (2.4.9), and reading `#comp` there is the rule that once turned 330
         # unmarked copies into 330 empty descriptions.
         "COMP_ORPHAN",
+        # `#group` asks the writer to keep a grouping layer in the product.  A
+        # layer that groups nothing has nothing to keep, so the marker would
+        # leave the artist believing one handle now moves the block.
+        "GROUP_ORPHAN",
     }
 )
 

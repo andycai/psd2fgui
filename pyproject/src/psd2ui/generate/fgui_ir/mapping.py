@@ -127,9 +127,8 @@ def is_component_root(record: Mapping[str, Any]) -> bool:
     * a **role marker** -- the artist asked for a control, and a control is a
       component because it owns artwork per state and slots per caption;
     * an **IR component** -- the screen root, any smart-object definition, and any
-      group the IR marked as a component (``component: true``).  A library
-      document's top-level group is one because of where it sits, not because of
-      a marker; `#comp` used to say this and no longer exists.
+      group the IR marked as a component (``component: true``, from `#comp`).  A
+      library document's top-level group is one because of where it sits.
 
     A plain group qualifies for neither.  That is deliberate and is the whole
     point of the zero-naming plan: without this rule every grouping layer would

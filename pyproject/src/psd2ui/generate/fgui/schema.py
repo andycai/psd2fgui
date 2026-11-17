@@ -87,6 +87,12 @@ _COMPONENT_LIST = "editor-component-list"
 #: A component that *draws* a frame animation, and the package description that
 #: declares the `.jta` behind it.
 _COMPONENT_MOVIE = "editor-component-movie"
+#: An *advanced* group: the one group kind that survives publishing.  Its members
+#: stay siblings and name it by id, and the element itself stands after them --
+#: the group draws nothing, so its position in the displayList only has to come
+#: after the members it owns.  Measured in the recorded project: 27 groups, 13 of
+#: them advanced, none of them nested.
+_COMPONENT_GROUP = "editor-component-advanced-group"
 
 @dataclass(frozen=True)
 class Evidence:
@@ -284,6 +290,17 @@ EVIDENCE: tuple[Evidence, ...] = (
         ),
     ),
     Evidence(
+        id=_COMPONENT_GROUP,
+        kind="editor-generated-component",
+        path=_sample("assets/Basics/Main.xml"),
+        sha256="cc9994f029256f4a02caa6a8666d1fd83ed03c833bf0f89e7aee596c1c923811",
+        note=(
+            'An advanced group: <group id name xy size advanced="true"/> after its '
+            'members, each member a sibling carrying group="n23".  A plain group is '
+            'editor-only and is never published.'
+        ),
+    ),
+    Evidence(
         id=_COMPONENT_BUTTON_CHILDREN,
         kind="editor-generated-component",
         path=_sample("assets/Basics/popupmenu/PopupMenuItem.xml"),
@@ -371,6 +388,10 @@ class Schema:
     #: The display object that draws a frame animation.
     display_movie_tag: str
     display_image_tag: str
+    display_group_tag: str
+    display_group_attr: str
+    display_group_advanced_attr: str
+    display_group_advanced_value: str
     display_component_tag: str
     display_text_tag: str
     display_id_attr: str
@@ -488,6 +509,10 @@ SCHEMA = Schema(
     display_list_item_title_attr="title",
     display_movie_tag="jta",
     display_image_tag="image",
+    display_group_tag="group",
+    display_group_attr="group",
+    display_group_advanced_attr="advanced",
+    display_group_advanced_value="true",
     display_component_tag="component",
     display_text_tag="text",
     display_id_attr="id",
@@ -601,6 +626,10 @@ SCHEMA_SOURCES: dict[str, str] = {
     "display_list_item_title_attr": _COMPONENT_LIST,
     "display_movie_tag": _COMPONENT_MOVIE,
     "display_image_tag": _COMPONENT,
+    "display_group_tag": _COMPONENT_GROUP,
+    "display_group_attr": _COMPONENT_GROUP,
+    "display_group_advanced_attr": _COMPONENT_GROUP,
+    "display_group_advanced_value": _COMPONENT_GROUP,
     "display_component_tag": _COMPONENT,
     "display_text_tag": _COMPONENT_TEXT,
     "display_id_attr": _COMPONENT,

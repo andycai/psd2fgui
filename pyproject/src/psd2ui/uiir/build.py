@@ -1711,6 +1711,12 @@ def _element_kind(node: Any, document: Any) -> tuple[str, dict[str, Any]]:
         # reason as `#item`: it names no control, so there is no editor extension
         # to map it to -- the group's own artwork is what the description draws.
         return ("component", {"component": True})
+    if node.markers.has("group") and node.kind in _GROUP_KINDS:
+        # `#group` asks for the one group kind that survives publishing: an
+        # *advanced* group, which is the only handle that moves or hides a whole
+        # block at once.  A plain group is editor-only structure and is written
+        # away, so the marker is what opts one block in.
+        return ("group", {"group": True})
     if node.kind in _GROUP_KINDS:
         return ("group", {})
     return ("image", {})

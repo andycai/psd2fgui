@@ -52,6 +52,10 @@ MARKER_CODES: dict[str, bool] = {
     "screen": False,
     "lib": False,
     "comp": False,
+    #: ``#group`` keeps the group in the product as an *advanced* group.  A plain
+    #: group is editor-only structure and is written away (2.4.16), so this is the
+    #: one marker that decides a grouping layer survives.
+    "group": False,
     "item": False,
     "btn": False,
     "toggle": False,
@@ -89,6 +93,9 @@ TYPE_FAMILY = frozenset(
         # these on one layer contradict each other the same way, and silently
         # ignoring the second would leave the artist believing it took effect.
         "item",
+        # `#group` says this layer stays a group in the product, which contradicts
+        # every marker that makes it a control or a component of its own.
+        "group",
     }
 )
 
@@ -322,6 +329,12 @@ def conflicts(parsed: Parsed) -> bool:
     # #toggle is a button with a check state, so the pair is not a contradiction.
     if families == {"btn", "toggle"}:
         return False
+    # `#comp` is deliberately outside TYPE_FAMILY -- it says nothing a role marker
+    # contradicts -- but it and `#group` answer the same question oppositely: one
+    # says this group is described on its own, the other says it stays a group in
+    # the product.
+    if "comp" in parsed.markers and "group" in parsed.markers:
+        return True
     return len(families) > 1
 
 

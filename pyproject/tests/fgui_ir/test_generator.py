@@ -848,3 +848,41 @@ def test_a_component_body_draws_its_picture_at_its_own_origin(tmp_path, monkeypa
     assert picture.get("src") == "r1"
     assert picture.get("xy") == "0,0"
     assert picture.get("size") == "80,40"
+
+
+def _ir_with_a_marked_group(*, marked: bool) -> dict:
+    """A screen holding one group; ``marked`` makes it an advanced group."""
+    ir = _ir_with_a_group_holding_a_caption(group_visible=True)
+    if marked:
+        ir["elements"]["g_block"]["group"] = True
+    return ir
+
+
+def test_a_group_marker_writes_an_advanced_group_around_its_members(tmp_path):
+    """The editor keeps an advanced group in the product; a plain one is structure.
+
+    Measured on the official sample (UIProject/assets/Basics/Main.xml): members
+    are siblings carrying ``group="n23"``, and ``<group id name xy size
+    advanced="true"/>`` sits after them in the same displayList.
+    """
+    items = _written_display_list(_ir_with_a_marked_group(marked=True), tmp_path)
+
+    assert [item.tag for item in items] == [
+        schema.SCHEMA.display_text_tag,
+        schema.SCHEMA.display_group_tag,
+    ]
+    caption, group = items
+    assert caption.get(schema.SCHEMA.display_group_attr) == group.get(schema.SCHEMA.display_id_attr)
+    assert group.get(schema.SCHEMA.display_group_advanced_attr) == (
+        schema.SCHEMA.display_group_advanced_value
+    )
+    # Named by the same walk as every other node, so the kind's prefix leads.
+    assert group.get(schema.SCHEMA.display_name_attr) == "group_block"
+
+
+def test_an_unmarked_group_still_writes_no_group_element(tmp_path):
+    """One marker opts in; it must not become the default for every group."""
+    items = _written_display_list(_ir_with_a_marked_group(marked=False), tmp_path)
+
+    assert [item.tag for item in items] == [schema.SCHEMA.display_text_tag]
+    assert items[0].get(schema.SCHEMA.display_group_attr) is None

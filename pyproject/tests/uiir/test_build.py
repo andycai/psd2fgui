@@ -271,11 +271,11 @@ def test_the_cli_check_returns_one_for_a_blocked_fixture(
 
 
 def test_check_and_out_together_are_a_usage_error() -> None:
-    from types import SimpleNamespace
+    from argparse import Namespace
 
     from psd2ui.commands.uiir import _run
 
-    args = SimpleNamespace(
+    args = Namespace(
         psd_path="art/screens/ugui-demo.psd",
         out="/tmp/x",
         project=None,
@@ -293,7 +293,7 @@ def test_check_and_out_together_are_a_usage_error() -> None:
 
 def test_check_with_a_render_or_baseline_flag_is_a_usage_error(demo_psd: Path) -> None:
     """Silently dropping these flags made --check and a real run disagree."""
-    from types import SimpleNamespace
+    from argparse import Namespace
 
     from psd2ui.commands.uiir import _run
 
@@ -316,15 +316,15 @@ def test_check_with_a_render_or_baseline_flag_is_a_usage_error(demo_psd: Path) -
         {"baseline_b": "/tmp/x"},
         {"screens": ["demo=psd_tools"]},
     ):
-        assert _run(SimpleNamespace(**{**base, **change})) == 2
+        assert _run(Namespace(**{**base, **change})) == 2
 
 
 def test_neither_check_nor_out_is_a_usage_error(demo_psd: Path) -> None:
-    from types import SimpleNamespace
+    from argparse import Namespace
 
     from psd2ui.commands.uiir import _run
 
-    args = SimpleNamespace(
+    args = Namespace(
         psd_path=str(demo_psd),
         out=None,
         project=None,
@@ -569,3 +569,37 @@ def test_two_packages_may_number_their_layers_alike() -> None:
         diags,
     )
     assert [item.code for item in diags] == []
+
+
+def test_a_group_marker_keeps_the_group_in_the_product(tmp_path: Path) -> None:
+    """`#group` flags the grouping layer; the unmarked one stays structure."""
+    source = make_psd(
+        tmp_path / "art" / "screens" / "PanelScreen.psd",
+        groups={"Panel #group": ["plate"], "Header": ["title"]},
+        layers=["bg"],
+    )
+
+    result = build.build(source, project_root=tmp_path)
+
+    assert result.ok is True
+    flagged = [
+        record for record in result.payload["elements"].values() if record.get("group") is True
+    ]
+    assert len(flagged) == 1
+    names = result.payload["documents"][0]["nodes"]
+    assert names[flagged[0]["uid"]]["name"] == "Panel"
+    # Its kind is unchanged: it is still a group, just one the writer keeps.
+    assert flagged[0]["kind"] == "group"
+
+
+def test_group_on_a_layer_that_is_not_a_group_is_reported(tmp_path: Path) -> None:
+    """A marker that silently does nothing is an error, as with `#comp`."""
+    source = make_psd(
+        tmp_path / "art" / "screens" / "OrphanGroup.psd",
+        groups={"Panel": ["plate #group"]},
+    )
+
+    result = build.build(source, project_root=tmp_path)
+
+    assert result.ok is False
+    assert "GROUP_ORPHAN" in codes(result)

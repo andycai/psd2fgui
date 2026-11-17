@@ -835,15 +835,21 @@ def _place(
     external_names: Mapping[tuple[str, str], str] | None = None,
     package_name: str = "",
     hidden: bool = False,
+    group: str = "",
 ) -> None:
     """Place *keys* into their owner's displayList, descending into wrappers.
 
-    A group owns no display object: it is structure the IR keeps so the tree can
-    be read, and the editor expresses the same grouping by the component that
+    A plain group owns no display object: it is structure the IR keeps so the tree
+    can be read, and the editor expresses the same grouping by the component that
     contains the leaves.  Treating it as one item therefore loses everything
     inside it -- measured: the sample's 下拉选项 group made four nodes vanish from
     the package.  Descending instead keeps the leaves, positioned against the
     owning component, which is what the granularity rule says they belong to.
+
+    A group the artist marked `#group` is the exception: the editor keeps that one
+    in the product as an *advanced* group, which is the only way one handle can
+    move or hide a whole block (docs/psd-spec.md 2.4.16).  Its members stay
+    siblings and name it by id, so *group* is carried down into them.
 
     *hidden* carries the wrapper's visibility down: a group the artist hid hides
     everything inside it, and the text leaves inside an instance-carrying group
@@ -865,6 +871,8 @@ def _place(
                 gaps=gaps,
             )
             if element is not None:
+                if group:
+                    element.set(schema.SCHEMA.display_group_attr, group)
                 inline.append(
                     package.InlineDisplay(
                         node_id=_id(child),
@@ -909,6 +917,7 @@ def _place(
                             written or _file_segment(target, index.name_of(target))
                         ),
                         hidden=child_hidden,
+                        group=group,
                     )
                 )
                 continue
@@ -924,10 +933,53 @@ def _place(
                     display_id=_id(child),
                     order=len(children) + len(inline),
                     hidden=child_hidden,
+                    group=group,
                 )
             )
             continue
         mapped = mapping.map_node(record)
+        if record.get("group") is True:
+            # `#group`: the one group the product keeps.  Its members are placed
+            # first and name it, then the group element itself follows them -- it
+            # draws nothing, so its order only has to come after what it owns.
+            if not child_bbox:
+                gaps.append({"node": child, "reason": "#group 组没有 bbox，无法定位"})
+                continue
+            group_id = _id(child)
+            _place(
+                index,
+                index.children(child),
+                roots=roots,
+                owner_box=owner_box,
+                join=join,
+                owners=owners,
+                fonts=fonts,
+                children=children,
+                inline=inline,
+                gaps=gaps,
+                external_names=external_names,
+                package_name=package_name,
+                hidden=child_hidden,
+                group=group_id,
+            )
+            element = package.group_element(
+                group_id,
+                index.name_of(child),
+                _xy(child_bbox, owner_box),
+                _size(child_bbox),
+            )
+            if group:
+                # A group inside a group belongs to the outer one, the same way
+                # any other member does.
+                element.set(schema.SCHEMA.display_group_attr, group)
+            inline.append(
+                package.InlineDisplay(
+                    node_id=group_id,
+                    element=element,
+                    order=len(children) + len(inline),
+                )
+            )
+            continue
         if mapped.ok and mapping.elements.editor_element(mapped.type_name or "").display is None:
             # A wrapper: descend, positioning its children against the same owner.
             _place(
@@ -944,6 +996,7 @@ def _place(
                 external_names=external_names,
                 package_name=package_name,
                 hidden=child_hidden,
+                group=group,
             )
             continue
         element = _display_for(
@@ -956,6 +1009,8 @@ def _place(
             hidden=child_hidden,
         )
         if element is not None:
+            if group:
+                element.set(schema.SCHEMA.display_group_attr, group)
             inline.append(
                 package.InlineDisplay(
                     node_id=_id(child),

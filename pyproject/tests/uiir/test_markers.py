@@ -302,3 +302,26 @@ def test_a_short_token_is_not_compared_at_all(name: str) -> None:
     parsed = markers.parse(name)
     assert parsed.base == name
     assert parsed.unknown == []
+
+
+def test_the_group_code_is_stripped_from_the_name() -> None:
+    """`#group` is structure, like `#comp`: the token leaves the name behind."""
+    parsed = markers.parse("card #group")
+
+    assert parsed.markers == {"group": ""}
+    assert parsed.base == "card"
+    assert parsed.unknown == []
+
+
+def test_group_and_comp_together_are_a_conflict() -> None:
+    """One layer cannot both become a component and stay a group in the product."""
+    parsed = markers.parse("card #comp #group")
+
+    assert markers.conflicts(parsed) is True
+
+
+def test_group_beside_a_role_marker_is_a_conflict() -> None:
+    """A button component is described on its own; an advanced group is drawn in place."""
+    parsed = markers.parse("buy #btn #group")
+
+    assert markers.conflicts(parsed) is True

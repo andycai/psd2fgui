@@ -142,6 +142,10 @@ RULES: dict[str, Rule] = {
         "§3.2",
         "把 #comp 放到要成为组件的那个组上；智能对象不需要它（角色标记、共享 uid 或库索引决定）",
     ),
+    "GROUP_ORPHAN": Rule(
+        "§3.2",
+        "把 #group 放到要保留成高级组的那一层组上；不参与分组的图层不需要它",
+    ),
     # --- layers that cannot be exported separately (§2.5) -----------------
     "EFFECT_UNSUPPORTED": Rule(
         "§2.5.1", "把调整层合并/烘焙进它影响的像素层后删掉它；它若不属于任何组，先移进受影响的那一组"

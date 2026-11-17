@@ -90,6 +90,10 @@ class ChildInstance:
     #: instance owns a display object of its own, unlike a plain group's leaves,
     #: but the group that hid it does not, so the hiding has to be written here.
     hidden: bool = False
+    #: The id of the advanced group this placement belongs to, or empty.  An
+    #: advanced group owns no display object of its own: the editor links it to
+    #: its members by id, and only the members carry the link.
+    group: str = ""
 
 
 @dataclass(frozen=True)
@@ -435,6 +439,30 @@ def component_element(
     return xmlwrite.element(schema.SCHEMA.component_root_tag, attributes, body)
 
 
+def group_element(
+    node_id: str,
+    name: str,
+    xy: tuple[int, int],
+    size: tuple[int, int],
+) -> ET.Element:
+    """An advanced group: the one group kind that survives publishing.
+
+    It comes after the members it owns in the displayList, because it draws
+    nothing -- its only job is to give one control (position, visibility) a
+    handle on the block.  Nested advanced groups are not written: measured in the
+    recorded project, none of the 27 groups contains another, and the editor
+    links a member to exactly one group.
+    """
+    attributes: list[tuple[str, str]] = [
+        (schema.SCHEMA.display_id_attr, node_id),
+        (schema.SCHEMA.display_name_attr, name),
+        (schema.SCHEMA.display_xy_attr, _size_text(xy)),
+        (schema.SCHEMA.display_size_attr, _size_text(size)),
+        (schema.SCHEMA.display_group_advanced_attr, schema.SCHEMA.display_group_advanced_value),
+    ]
+    return xmlwrite.element(schema.SCHEMA.display_group_tag, attributes)
+
+
 def child_instance_element(
     child: ChildInstance,
     child_spec: ComponentSpec | None = None,
@@ -469,6 +497,10 @@ def child_instance_element(
         attributes.append(
             (schema.SCHEMA.display_visible_attr, schema.SCHEMA.display_visible_false_value)
         )
+    if child.group:
+        # An advanced group is a sibling of its members, so the member is the only
+        # place the link can be written.
+        attributes.append((schema.SCHEMA.display_group_attr, child.group))
     lifted: list[ET.Element] = []
     # The placement's own override wins over the description's lifted value: that
     # is what makes one shared button component serve every caption in a product.

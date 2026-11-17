@@ -476,6 +476,17 @@ def read_document(
                     "共享 uid 或库索引成为组件（见 2.4.9），这个图层会按原样导出",
                     uid,
                 )
+            if name.has("group") and not _is_group_layer(layer):
+                # `#group` asks the writer to keep a grouping layer in the
+                # product.  A layer that is not a grouping layer has nothing to
+                # keep: the marker would read as "leave this one alone" and the
+                # artist would believe the block became movable.
+                diags.error(
+                    "GROUP_ORPHAN",
+                    "#group 只能放在组上，它让这个组以高级组的形式保留在产物里；"
+                    "这个图层不分组，会按原样导出",
+                    uid,
+                )
 
             if layer.kind in {"smartobject"}:
                 node.smart = smartobjects.read_smart_object(
