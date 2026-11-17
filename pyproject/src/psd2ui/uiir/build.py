@@ -22,7 +22,7 @@ from psd_tools import PSDImage
 from psd2ui import __version__, library, manifest
 from psd2ui.ir import serialize
 from psd2ui.uiir import config as project_config
-from psd2ui.uiir import diagnostics, flatten, identity, screens, smartobjects
+from psd2ui.uiir import diagnostics, flatten, identity, roles, screens, smartobjects
 
 IR_SCHEMA = "psd2ui.uiir/1"
 IR_NAME = "uiir.json"
@@ -51,6 +51,10 @@ class Built:
     payload: dict[str, Any]
     diagnostics: diagnostics.Diagnostics
     documents: list[Any] = field(default_factory=list)
+    #: The documents the run was asked for.  A package authored as several files
+    #: has more than one; everything else in ``documents`` was read because one
+    #: of these pointed at it.
+    roots: list[Any] = field(default_factory=list)
     packages: dict[str, screens.Package] = field(default_factory=dict)
     owners: dict[str, str] = field(default_factory=dict)
     project_root: Path = Path(".")
@@ -77,37 +81,55 @@ def build(
 ) -> Built:
     """Run every P0 step and return the IR, the diagnostics and the graph.
 
+    *psd_path* names a package: one file, or the directory that authors it.  A
+    file whose directory is the package (``screens/Shop/ShopMain.psd``) reads its
+    siblings too, so naming any one file of a package builds the package; a file
+    that is its own package (``screens/Setting.psd``) reads only itself.
+
     *library_index* is the scanned component library (:mod:`psd2ui.library`).
     When given, a component id the library knows is owned by the library's
     package and is resolved by id rather than by uuid, so two screens carrying
     embedded copies of the same component become one component instead of two.
     """
     root = Path(project_root).resolve()
-    source = Path(psd_path).resolve()
+    sources = roles.package_paths(psd_path, project_root=root)
     settings = project_config.load(project_file, project_root=root)
     diags = diagnostics.Diagnostics()
 
-    root_doc = read_document(
-        source,
-        project_root=root,
-        settings=settings,
-        diags=diags,
-        depth=0,
-    )
-    linked = scan_links(root_doc, project_root=root, settings=settings, diags=diags)
-    library_docs = pull_library_documents(
-        root_doc,
-        library_index,
-        project_root=root,
-        settings=settings,
-        diags=diags,
-        already=[root_doc, *linked],
-    )
+    roots = [
+        read_document(
+            source,
+            project_root=root,
+            settings=settings,
+            diags=diags,
+            depth=0,
+        )
+        for source in sources
+    ]
+    linked: list[Any] = []
+    library_docs: list[Any] = []
+    for document in roots:
+        for link in scan_links(
+            document, project_root=root, settings=settings, diags=diags
+        ):
+            if all(link.doc_key != seen.doc_key for seen in linked):
+                linked.append(link)
+        # Read once per package: a kit pulled in by one screen is a kit for the
+        # whole package, and the second screen must not read it again.
+        for library_doc in pull_library_documents(
+            document,
+            library_index,
+            project_root=root,
+            settings=settings,
+            diags=diags,
+            already=[*roots, *linked, *library_docs],
+        ):
+            library_docs.append(library_doc)
+    documents = [*roots, *linked, *library_docs]
     # A copied object and its kit original become one uid before anything reads
     # a uid: ownership, the definition key and the instance's reference are all
     # written in terms of one.
-    resolved = resolve_copies([root_doc, *linked, *library_docs], library_docs, diags)
-    documents = [root_doc, *linked, *library_docs]
+    resolved = resolve_copies(documents, library_docs, diags)
     report_uid_conflicts(documents, diags)
 
     owners, component_packages = ownership(
@@ -117,10 +139,13 @@ def build(
     # Every library package the run can see, not only the external kits: a run
     # that includes a kit document has to recognise a copy of one of its
     # components wherever the copy sits.
-    group_components = library_group_components([root_doc, *linked, *library_docs])
-    copies = library_copies(root_doc, group_components, diags)
+    group_components = library_group_components(documents)
+    copies: dict[str, GroupCopy] = {}
+    for document in roots:
+        copies.update(library_copies(document, group_components, diags))
     packages = package_graph(
         documents,
+        roots=roots,
         owner_packages=component_packages,
         diags=diags,
         # Only the packages a copy actually points at: a kit that was read and
@@ -161,11 +186,13 @@ def build(
         library_documents=library_docs,
         resolved=resolved,
         group_copies=copies,
+        roots=roots,
     )
     return Built(
         payload=payload,
         diagnostics=diags,
         documents=documents,
+        roots=roots,
         packages=packages,
         owners=owners,
         renames=renames,
@@ -972,14 +999,22 @@ def component_definition_packages(
 def package_graph(
     documents: list[Any],
     *,
+    roots: Sequence[Any] | None = None,
     owner_packages: Mapping[str, str],
     diags: diagnostics.Diagnostics,
     extra_library_packages: Iterable[str] = (),
     group_copies: Mapping[str, GroupCopy] = {},
 ) -> dict[str, screens.Package]:
-    """Assemble the package graph and validate its edges (§6.4)."""
-    root = documents[0]
-    packages = screens.screen_packages(root.screens)
+    """Assemble the package graph and validate its edges (§6.4).
+
+    *documents* is everything read; *roots* is what the run was asked for.  The
+    packages are the roots' screens: a linked document is content, not a package
+    of its own.
+    """
+    asked = list(roots) if roots is not None else documents[:1]
+    packages = screens.screen_packages(
+        screen for document in asked for screen in document.screens
+    )
     screen_package = {
         (document.doc_key, screen.name): screen.package
         for document in documents
@@ -1000,7 +1035,7 @@ def package_graph(
     # A group copy is a usage too.  It carries no smart object, so the loop below
     # cannot see it; without this the screen package and its kit would both be
     # emitted with no edge between them.
-    for document in documents[:1]:
+    for document in asked:
         for node in document.nodes.values():
             if node.uid not in group_copies or not node.screen:
                 continue
@@ -1010,7 +1045,7 @@ def package_graph(
                 packages[source].dependencies.add(target)
 
     # Dependencies come from actual usage, never from a declaration.
-    for document in documents[:1]:
+    for document in asked:
         for node in document.nodes.values():
             if node.smart is None or not node.screen:
                 continue
@@ -1086,6 +1121,24 @@ def item_id_map(
         for uid, item in items.items():
             assigned[(package, uid)] = item
     return assigned
+
+
+def _flatten_summary(documents: Sequence[Any]) -> dict[str, Any]:
+    """The report block for every root document, as if they were one document."""
+    return flatten.summary(
+        record for document in documents for record in (document.flatten or ())
+    )
+
+
+def screen_key(screen: Any) -> str:
+    """A screen's key in the IR: its name, qualified by its package when differ.
+
+    A package authored as one file is named after that file, so its single
+    screen's name is already the package name and needs no qualifier; a package
+    authored as a directory holds several screens, whose names only have to be
+    unique inside it, so the package is what keeps two of them apart.
+    """
+    return screen.name if screen.name == screen.package else f"{screen.package}/{screen.name}"
 
 
 def _node_package(
@@ -1186,6 +1239,7 @@ def ir_payload(
     library_documents: Sequence[Any] = (),
     resolved: Sequence[Mapping[str, str]] = (),
     group_copies: Mapping[str, GroupCopy] | None = None,
+    roots: Sequence[Any] | None = None,
 ) -> dict[str, Any]:
     """The deterministic UI IR document (§8.2).
 
@@ -1193,8 +1247,10 @@ def ir_payload(
     this same run so their packages are generated here: one package cannot
     describe another package's component, which is what a cross-package instance
     needs.  *resolved* records the copies that became references, for the report.
+    *roots* are the documents the run was asked for; every screen belongs to one.
     """
     root = documents[0]
+    screen_roots_documents = list(roots) if roots is not None else documents[:1]
     screen_package = {
         (document.doc_key, screen.name): screen.package
         for document in documents
@@ -1219,14 +1275,23 @@ def ir_payload(
     copies = (
         group_copies
         if group_copies is not None
-        else library_copies(root, library_group_components(library_documents), diags)
+        else library_copies(
+            screen_roots_documents[0],
+            library_group_components(library_documents),
+            diags,
+        )
     )
     consumed_by_library: set[str] = set()
-    ids = item_id_map([*documents[:1], *library_documents], component_packages, diags)
+    ids = item_id_map(
+        [*screen_roots_documents, *library_documents], component_packages, diags
+    )
 
     # Reuse is decided per document: a uid placed twice asks for a component, a
     # lone unmarked object is a picture (see smart_object_is_component).
-    smart_instances = smart_object_instances(root)
+    smart_instances: dict[str, int] = {}
+    for document in screen_roots_documents:
+        for uid, count in smart_object_instances(document).items():
+            smart_instances[uid] = smart_instances.get(uid, 0) + count
     known_component_ids = (
         library_index.components if library_index is not None else {}
     )
@@ -1245,37 +1310,46 @@ def ir_payload(
     # A node inside a flattened subtree is described by that subtree's picture.
     # Emitting it as an element as well would put an image in the product with no
     # source to draw, which a generator can only report as a gap.
-    flattened_into = flatten.excluded_nodes(root, root.flatten or ())
+    flattened_into: dict[str, str] = {}
+    for document in screen_roots_documents:
+        flattened_into.update(flatten.excluded_nodes(document, document.flatten or ()))
 
     def package_for(document: Any, node: Any) -> str | None:
         return _node_package(node, document, screen_package)
 
     # Screen roots are components, not elements; the whole canvas has no node.
     screens_payload: dict[str, Any] = {}
-    for screen in root.screens:
-        if screen.kind != screens.SCREEN_PACKAGE:
-            # A library group is a package, not an interface: it gets no Screen
-            # component, and its direct children become its components below --
-            # groups here, smart objects through the smart-object path.
-            continue
-        key = COMPONENT_PREFIX + item(screen.package, screen.layer_uid)
-        screens_payload[screen.name] = {
-            "package": screen.package,
-            "source": root.source,
-            "rung": screen.source,
-            "root": key,
-        }
-        components[key] = {
-            "kind": "screen",
-            "uid": screen.layer_uid,
-            "package": screen.package,
-            "size": [screen.bbox[2] - screen.bbox[0], screen.bbox[3] - screen.bbox[1]],
-            "children": [],
-        }
-        if (root.doc_key, screen.layer_uid) in screen_roots:
-            node = root.nodes.get(screen.layer_uid)
-            if node is not None:
-                node_key[(root.doc_key, node.uid)] = key
+    for document in screen_roots_documents:
+        for screen in document.screens:
+            if screen.kind != screens.SCREEN_PACKAGE:
+                # A library group is a package, not an interface: it gets no
+                # Screen component, and its direct children become its components
+                # below -- groups here, smart objects through the smart-object
+                # path.
+                continue
+            key = COMPONENT_PREFIX + item(screen.package, screen.layer_uid)
+            screens_payload[screen_key(screen)] = {
+                "name": screen.name,
+                "package": screen.package,
+                "document": screen.doc_key,
+                "source": document.source,
+                "rung": screen.source,
+                "root": key,
+            }
+            components[key] = {
+                "kind": "screen",
+                "uid": screen.layer_uid,
+                "package": screen.package,
+                "size": [
+                    screen.bbox[2] - screen.bbox[0],
+                    screen.bbox[3] - screen.bbox[1],
+                ],
+                "children": [],
+            }
+            if (document.doc_key, screen.layer_uid) in screen_roots:
+                node = document.nodes.get(screen.layer_uid)
+                if node is not None:
+                    node_key[(document.doc_key, node.uid)] = key
 
     # A library package holds components, not a screen.  Its top-level groups are
     # components, so each gets a description; the canvas itself stays structure
@@ -1322,7 +1396,7 @@ def ir_payload(
         definition["children"].append(artwork_key)
         return key
 
-    for document in [*documents[:1], *library_documents]:
+    for document in [*screen_roots_documents, *library_documents]:
         for scope in document.screens:
             if scope.kind == screens.SCREEN_PACKAGE:
                 continue
@@ -1371,7 +1445,7 @@ def ir_payload(
     # group component needs its children as elements, or its description comes
     # out as an empty `<displayList/>` -- measured on a group component, which
     # draws nothing.
-    for document in [*documents[:1], *library_documents]:
+    for document in [*screen_roots_documents, *library_documents]:
         for node in document.nodes.values():
             package = package_for(document, node)
             if package is None:
@@ -1507,7 +1581,11 @@ def ir_payload(
             else:
                 key = ELEMENT_PREFIX + item(package, node.uid)
                 kind, extra = _element_kind(node, document)
-                if node.uid in ({record.node_id for record in (root.flatten or ()) if record.allowed}):
+                if node.uid in {
+                    record.node_id
+                    for record in (document.flatten or ())
+                    if record.allowed
+                }:
                     # A flattened subtree is one picture in the product; saying
                     # "group" would tell a generator to look for children it must
                     # not draw.
@@ -1540,7 +1618,7 @@ def ir_payload(
     # whether a parent exists yet.  A group is an element; only screen roots and
     # library components are components, so a child must not silently create one.
     children_of: dict[str, list[str]] = {}
-    for document in [*documents[:1], *library_documents]:
+    for document in [*screen_roots_documents, *library_documents]:
         for node in document.nodes.values():
             key = node_key.get((document.doc_key, node.uid))
             if key is None:
@@ -1587,7 +1665,7 @@ def ir_payload(
         # Which subtrees were rasterised whole, and which were refused.  Recorded
         # in the artifact rather than only in the diagnostics because it changes
         # what the product can do: a baked region cannot be swapped per icon.
-        "flatten": flatten.summary(root.flatten or ()),
+        "flatten": _flatten_summary(screen_roots_documents),
         "config": settings.payload(),
         "documents": [document.payload() for document in documents],
         "packages": {name: packages[name].payload() for name in sorted(packages)},
@@ -1673,10 +1751,12 @@ def write(built: Built, out_dir: str | Path) -> dict[str, Any]:
     manifest_payload = {
         "schema": MANIFEST_SCHEMA,
         "tool": {"name": manifest.TOOL_NAME, "version": __version__},
-        "input": {
-            "path": built.documents[0].source,
-            "sha256": built.documents[0].content_hash,
-        },
+        "input": manifest.input_record(
+            [
+                {"source": document.source, "sha256": document.content_hash}
+                for document in built.roots
+            ]
+        ),
         "backend": built.backend,
         "docs": {
             document.doc_key: {
@@ -1728,13 +1808,16 @@ def report_owner_moves(
 
 def summarize(built: Built) -> str:
     """One line per screen and package, for the CLI's summary."""
-    root = built.documents[0]
-    interfaces = [s for s in root.screens if s.kind == screens.SCREEN_PACKAGE]
+    all_screens = [
+        screen for document in built.roots for screen in document.screens
+    ]
+    interfaces = [s for s in all_screens if s.kind == screens.SCREEN_PACKAGE]
+    nodes = sum(len(document.nodes) for document in built.roots)
     lines = [
         f"{len(interfaces)} 个界面，{len(built.packages)} 个包，"
-        f"{len(root.nodes)} 个节点，{len(built.owners)} 个智能对象",
+        f"{nodes} 个节点，{len(built.owners)} 个智能对象",
     ]
-    for screen in root.screens:
+    for screen in all_screens:
         lines.append(f"  {screen.name} -> {screen.package} ({screen.source})")
     return "\n".join(lines)
 

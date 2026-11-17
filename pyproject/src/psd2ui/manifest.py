@@ -38,6 +38,33 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def input_record(documents: Iterable[Mapping[str, Any]]) -> dict[str, str] | None:
+    """The one ``{path, sha256}`` record every stage report carries.
+
+    One document is itself.  A package authored as several files has no single
+    path, so the record digests the set instead: what a reader needs is "these
+    sources made this product", and the aggregate already refuses a run whose
+    stages disagree about the record.  Recording only the first file would let a
+    change to the second one leave a stale product looking current.
+    """
+    items = sorted(
+        (
+            {"path": str(document["source"]), "sha256": str(document["sha256"])}
+            for document in documents
+        ),
+        key=lambda item: item["path"],
+    )
+    if not items:
+        return None
+    if len(items) == 1:
+        return items[0]
+    joined = "".join(f"{item['path']}\n{item['sha256']}\n" for item in items)
+    return {
+        "path": " + ".join(item["path"] for item in items),
+        "sha256": hashlib.sha256(joined.encode("utf-8")).hexdigest(),
+    }
+
+
 def write_stage(out_dir: str | Path, stage: str, payload: Mapping[str, Any]) -> Path:
     """Write `<out_dir>/<stage>/stage.json`.
 

@@ -159,21 +159,54 @@ def _cross_package_problem(child: Any, project_dir: Path) -> list[str]:
 
 
 def check_fgui(out_dir: Path, fgui_project: Path) -> dict[str, str]:
-    """The screen component exists and every component it names was written."""
+    """The screen components exist and every component they name was written."""
     report = _stage_report(out_dir, FGUI_STAGE)
     if "screen" not in report:
         raise ValueError(f"{FGUI_STAGE}: its report has no 'screen' entry at all")
-    screen = report["screen"]
-    if screen is None:
+    screens = _screen_entries(report)
+    if not screens:
         # An explicit null states that the document has no interface (a library
         # package); a missing key would mean the report lost it, which is a
         # defect and is judged differently below.
         return _check_library_package(report, fgui_project)
-    if not isinstance(screen, Mapping):
-        raise ValueError(f"{FGUI_STAGE}: its 'screen' entry is not an object")
-    component = screen.get("component")
-    entry = _display(fgui_project, component)
-    path = _product(fgui_project, component)
+    # Every screen the run wrote is judged, not just the one the run leads with: a
+    # package under ``screens/<directory>/`` holds an interface per document, and
+    # a screen nobody checked is a screen nobody can rely on.
+    entries = [_check_screen(screen, report, fgui_project) for screen in screens]
+    return {
+        "status": PASSED,
+        "entry": entries[0],
+        "detail": "" if len(entries) == 1 else f"{len(entries)} screens assembled",
+    }
+
+
+def _screen_entries(report: Mapping[str, Any]) -> list[Mapping[str, Any]]:
+    """Every screen component a report describes, in report order."""
+    found: list[Mapping[str, Any]] = []
+    for block in report.get("packages", ()):
+        if not isinstance(block, Mapping):
+            continue
+        for screen in block.get("screens", ()) or ():
+            if isinstance(screen, Mapping) and screen.get("component"):
+                found.append(screen)
+    if found:
+        return found
+    screen = report.get("screen")
+    if isinstance(screen, Mapping) and screen.get("component"):
+        return [screen]
+    return []
+
+
+def _check_screen(
+    screen: Mapping[str, Any], report: Mapping[str, Any], fgui_project: Path
+) -> str:
+    """Judge one screen component; returns the entry a reader would open.
+
+    Raises ``AssemblyError`` naming that entry when the product is not an
+    assembled interface.
+    """
+    entry = _display(fgui_project, screen.get("component"))
+    path = _product(fgui_project, screen.get("component"))
     if not path.is_file():
         raise AssemblyError(entry, f"the screen component does not exist: {path}")
 
@@ -228,7 +261,7 @@ def check_fgui(out_dir: Path, fgui_project: Path) -> dict[str, str]:
             f"the screen component refers to component files that are not there: "
             f"{unresolved}",
         )
-    return {"status": PASSED, "entry": entry, "detail": ""}
+    return entry
 
 
 # --- the aggregated item ----------------------------------------------------

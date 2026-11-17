@@ -1,15 +1,17 @@
 """Screen identification and the package graph (plan v2 §6.4).
 
 What a document is and which package it belongs to comes from its path, not from
-a marker: ``screens/**/<X>.psd`` is the interface package ``X`` and
-``library/...`` is a library package.  :mod:`psd2ui.uiir.roles` holds the three
-rules; this module turns the answer into the one scope a document can have.
+a marker: ``screens/<X>.psd`` is the interface package ``X``, ``screens/<X>/<Y>.psd``
+is the screen ``Y`` of that package, and ``library/...`` is a library package.
+:mod:`psd2ui.uiir.roles` holds the rules; this module turns the answer into the
+scope a document has.
 
-Every document is one package, so every document is one whole canvas.  What the
-two kinds differ in is what the generator writes: an interface package gets a
-``Screen`` component at its root, a library package holds components and pictures
-only.  Packages no longer nest, so there is nothing to say about a marker inside
-another one.
+A screen spans its document's whole canvas, and a package may hold several
+screens -- one file each, each named after its file.  What the two kinds differ
+in is what the generator writes: an interface package gets one component per
+screen at its root, a library package holds components and pictures only.
+Packages no longer nest, so there is nothing to say about a marker inside another
+one.
 """
 
 from __future__ import annotations
@@ -26,7 +28,7 @@ LIBRARY_PACKAGE = roles.LIBRARY
 
 @dataclass
 class Screen:
-    """The one package a document declares, spanning its whole canvas."""
+    """One screen of a package, spanning its document's whole canvas."""
 
     name: str
     package: str
@@ -45,6 +47,7 @@ class Screen:
         record: dict[str, Any] = {
             "name": self.name,
             "package": self.package,
+            "document": self.doc_key,
             "source": self.source,
             "uid": self.layer_uid,
             "bbox": list(self.bbox),
@@ -97,14 +100,17 @@ def identify(
         diags.error(
             "PACKAGE_PATH",
             "PSD 不在约定目录下，无法确定它的包；放到 `library/<包名>/`、"
-            "`library/<包名>.psd` 或 `screens/**/<包名>.psd`",
+            "`library/<包名>.psd`、`screens/<包名>.psd` 或 "
+            "`screens/<包名>/<文件>.psd`",
             doc_key,
         )
         return []
     width, height = psd.size
     return [
         Screen(
-            name=role.package,
+            # The file names the screen; only a screen beside no directory borrows
+            # the package's name, because there the two are the same word.
+            name=role.screen or role.package,
             package=role.package,
             doc_key=doc_key,
             layer_uid=identity.canvas_uid(uid_doc or doc_key),
@@ -115,15 +121,25 @@ def identify(
 
 
 def screen_packages(screens: Iterable[Screen]) -> dict[str, Package]:
-    """One package per scope, keyed by package name."""
+    """One package per package name, listing every screen it holds.
+
+    A package arrives once per document: ``screens/<X>/`` files several screens
+    under one package, so the screens accumulate instead of the last one
+    replacing the others.  A name claimed by two kinds is kept as the first kind
+    seen because :func:`check_names` reports it -- inventing a second package here
+    would be the guess that function exists to refuse.
+    """
     packages: dict[str, Package] = {}
     for screen in screens:
-        is_screen = screen.kind == SCREEN_PACKAGE
-        packages[screen.package] = Package(
-            name=screen.package,
-            kind=screen.kind,
-            screens=[screen.name] if is_screen else [],
-        )
+        package = packages.get(screen.package)
+        if package is None:
+            package = packages[screen.package] = Package(
+                name=screen.package, kind=screen.kind
+            )
+        elif package.kind != screen.kind:
+            continue
+        if screen.kind == SCREEN_PACKAGE:
+            package.screens.append(screen.name)
     return packages
 
 
@@ -137,16 +153,19 @@ def check_names(
 
     A library package legitimately arrives several times -- one kit may span
     several files under ``library/<name>/`` and keep one package (§2.2.3), and
-    the ids are what must stay unique there.  So the count is per kind, and the
-    only cross-kind rule is that a library must not take an interface's name.
+    the ids are what must stay unique there.  A screen package legitimately
+    arrives several times too, one screen per file; what may not repeat is a
+    *screen* name inside one package, because the name is the component's file
+    name and two descriptions with one name would overwrite each other.
     """
     owners: dict[str, set[str]] = {}
     for screen in screen_list:
         owners.setdefault(screen.package, set()).add(screen.kind)
-    screens_: dict[str, int] = {}
+    screen_names: dict[tuple[str, str], int] = {}
     for screen in screen_list:
         if screen.kind == SCREEN_PACKAGE:
-            screens_[screen.package] = screens_.get(screen.package, 0) + 1
+            key = (screen.package, screen.name)
+            screen_names[key] = screen_names.get(key, 0) + 1
     for name in sorted(owners):
         kinds = owners[name]
         if len(kinds) > 1:
@@ -156,12 +175,15 @@ def check_names(
                 name,
                 packages=len(kinds),
             )
-        elif screens_.get(name, 0) > 1:
+    for (package, screen_name) in sorted(screen_names):
+        if screen_names[(package, screen_name)] > 1:
             diags.error(
                 "SCREEN_NAME_CONFLICT",
-                f"包名 {name} 重复，无法唯一确定包；请给包根改名",
-                name,
-                packages=screens_[name],
+                f"包 {package} 里有两份文档都叫界面 {screen_name}，组件文件会互相覆盖；"
+                "请给其中一份改名",
+                screen_name,
+                package=package,
+                documents=screen_names[(package, screen_name)],
             )
 
 

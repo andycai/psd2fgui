@@ -1,4 +1,4 @@
-"""FGUI generation from the UI IR: one package per screen.
+"""FGUI generation from the UI IR: one package per screen, more when a package has several.
 
 This is the P1 path the zero-naming plan calls for.  It reads ``uiir.json`` --
 identities, screens, packages, the tree -- together with the asset slice the same
@@ -600,8 +600,7 @@ def component_specs(
     *,
     join: Mapping[str, str],
     package_name: str,
-    root_key: str | None = None,
-    root_name: str | None = None,
+    root_names: Mapping[str, str] | None = None,
     interface: bool = True,
     external_names: Mapping[tuple[str, str], str] | None = None,
     notes: list[dict[str, str]] | None = None,
@@ -614,10 +613,10 @@ def component_specs(
     """One package's component descriptions, inline leaves, gaps and renames.
 
     A package holds only the components the IR assigned to it: a screen package
-    is one interface, a library package is the components of one group.  *root_key*
-    is the screen component the package leads with, and *root_name* is what that
-    description is called -- an interface always calls it Screen, whatever the
-    interface itself is named.
+    is the interfaces of one directory, a library package is the components of
+    one group.  *root_names* is every screen component the package leads with --
+    one per document -- keyed by its IR key, valued by the name it is written
+    as; a caller that leaves it out gets the package's own screens.
 
     Four results rather than three because a component whose display name cannot
     be a file name is not a gap in the product -- it is still written -- but the
@@ -633,21 +632,23 @@ def component_specs(
         # Collected through the caller because the report is one per run and
         # naming is one per package.
         notes.extend({**note, "package": package_name} for note in index.name_notes)
-    if interface and root_key is None:
-        root_key = _screen_root(index, package_name)
-    # Bound for both branches: a library package has no screen, so its root is
-    # never one and the size below never reads this, but an unbound name is how
-    # that invariant would be lost the day the branches move.
-    canvas: tuple[int, int] = (0, 0)
-    if root_key is None:
-        canvas_box = (0, 0, 0, 0)
-        roots = set(index.component_roots())
-        owners: dict[str, Sequence[int]] = {}
-    else:
-        canvas = screen_canvas(ir, index, root_key)
-        canvas_box = (0, 0, canvas[0], canvas[1])
-        roots = set(index.component_roots())
-        owners = owner_boxes(index, root_key, canvas_box, roots)
+    if interface and root_names is None:
+        root_names = _screen_roots(index, package_name)
+    # Bound for both branches: a library package holds no screen, so nothing below
+    # reads this, but an unbound name is how that invariant would be lost the day
+    # the branches move.
+    screens_in_package: Mapping[str, str] = root_names or {}
+    roots = set(index.component_roots())
+    # A screen package leads with one screen per document in its directory
+    # (§2.7), so the canvas each screen is positioned against is per screen: one
+    # walk from the first screen would place every later document's tree against
+    # the wrong box.
+    canvases: dict[str, tuple[int, int]] = {}
+    owners: dict[str, Sequence[int]] = {}
+    for root in screens_in_package:
+        canvas = screen_canvas(ir, index, root)
+        canvases[root] = canvas
+        owners.update(owner_boxes(index, root, (0, 0, canvas[0], canvas[1]), roots))
     fonts: Mapping[str, Mapping[str, Any]] = ir["assets"].get("fonts") or {}
     instance_sizes = referenced_component_sizes(index)
     specs: list[package.ComponentSpec] = []
@@ -657,11 +658,10 @@ def component_specs(
     # Two descriptions with one name would overwrite each other on disk without
     # any error; the editor would then list two resources pointing at one file.
     used_segments: set[str] = set()
-    if root_name is not None:
-        # The interface's Screen name belongs to its root, not to whoever is
-        # described first: a child that happens to be called Screen is renamed
-        # instead of quietly taking the entry point's file.
-        used_segments.add(root_name)
+    # The screens' names belong to their roots, not to whoever is described
+    # first: a child that happens to be called ShopMain is renamed instead of
+    # quietly taking the screen's file.
+    used_segments.update(screens_in_package.values())
 
     for key in index.component_roots():
         record = index.record(key) or {}
@@ -689,7 +689,8 @@ def component_specs(
             continue
         assert mapped.type_name is not None
         bbox = record.get("bbox")
-        if key == root_key:
+        canvas = canvases.get(key)
+        if canvas is not None:
             size = (canvas[0], canvas[1])
         elif bbox:
             size = _size(bbox)
@@ -715,7 +716,7 @@ def component_specs(
             )
             continue
 
-        owner_box = bbox if bbox else canvas_box
+        owner_box = bbox if bbox else (0, 0, *(canvas or (0, 0)))
         # A component that states its own origin positions its children against
         # it: a library package has no screen root to walk from, and a smart
         # object's definition is reached only through its instances, so the
@@ -759,11 +760,11 @@ def component_specs(
                 )
 
         display_name = index.name_of(key) or _id(key)
-        # An interface's leading description is called Screen: that is the name
-        # the entry point and the caller use, and the interface name is already
-        # the package name.  It is a rename by convention, not a fallback, so it
-        # is not reported as one.
-        fixed_name = root_name if key == root_key else None
+        # A screen component is called after its document: the package name is
+        # the directory, so it cannot name two screens, and the file a caller
+        # opens has to be the one the artists named it.  It is a name by
+        # convention, not a fallback, so it is not reported as a rename.
+        fixed_name = screens_in_package.get(key)
         file_segment = fixed_name or _file_segment(key, display_name)
         if fixed_name is None and file_segment in used_segments:
             collisions = _id(key)
@@ -793,9 +794,10 @@ def component_specs(
                 size=size,
                 children=tuple(children),
                 # A library package exists to be referenced, so everything in
-                # it is exported; a screen package exports only its Screen.
-                exported=(key == root_key) if interface else True,
-                at_root=key == root_key,
+                # it is exported; a screen package exports the screens it leads
+                # with -- one per document -- and nothing else.
+                exported=(key in screens_in_package) if interface else True,
+                at_root=key in screens_in_package,
                 name=file_segment,
                 inline=tuple(inline),
                 own_display=own_display,
@@ -1169,6 +1171,25 @@ def _screen_root(index: _Index, package_name: str) -> str | None:
     return None
 
 
+def _screen_roots(index: _Index, package_name: str) -> dict[str, str]:
+    """Every interface a package leads with, keyed by its IR key.
+
+    One package can hold several screens: a directory under ``screens/`` is one
+    package and every PSD in it contributes the screen named after it
+    (docs/psd-spec.md §2.7).  The value is the component's name -- the document's
+    own name, never the package's, since the package is the directory.
+    """
+    found: dict[str, str] = {}
+    for screen in index.screens.values():
+        if str(screen.get("package") or "") != package_name:
+            continue
+        root = str(screen.get("root") or "")
+        if not root:
+            continue
+        found[root] = str(screen.get("name") or "") or package_name
+    return found
+
+
 def _movie_clips(
     index: _Index,
     package_name: str,
@@ -1247,8 +1268,8 @@ def generate(
 ) -> dict[str, Any]:
     """Write every package the IR describes into one editor project.
 
-    The IR already knows which packages exist (§2.7): one per document, named by
-    its path.  Generating one
+    The IR already knows which packages exist (§2.7): one per directory under
+    ``library/`` and ``screens/``, plus one per loose file.  Generating one
     package per scope is what makes that structure reachable in the editor -- a
     single package holding every screen would collapse the module boundaries the
     PSD states.
@@ -1338,14 +1359,13 @@ def generate(
     external_names: dict[tuple[str, str], str] = {}
 
     for name, scope in scopes:
-        root_key = _screen_root(index, name)
-        is_interface = root_key is not None
+        root_names = _screen_roots(index, name)
+        is_interface = bool(root_names)
         specs, package_gaps, skipped, renamed = component_specs(
             ir,
             join=join,
             package_name=name,
-            root_key=root_key,
-            root_name=package.SCREEN_COMPONENT_NAME if is_interface else None,
+            root_names=root_names,
             interface=is_interface,
             external_names=external_names,
             notes=name_notes,
@@ -1452,28 +1472,38 @@ def generate(
                 }
             )
 
+        # One entry per screen: a package under ``screens/<directory>/`` holds an
+        # interface per document, and a reader has to be able to open each of
+        # them -- a report naming only the first would leave the rest unverified
+        # by the assembly item.
+        described = {_key_of(index, spec.node_id): spec.name for spec in specs}
+        screen_entries = [
+            {
+                "id": key,
+                "component": project.relative(
+                    package.component_file(
+                        package_dir, described.get(key, screen_name), at_root=True
+                    )
+                ),
+            }
+            for key, screen_name in root_names.items()
+        ]
         screen_block: dict[str, Any] = {
             "kind": scope.get("kind"),
             "package": name,
             "module": scope.get("module"),
             "components": project.relative(package_dir / package.COMPONENTS_DIR),
             "images": project.relative(package_dir / package.IMAGES_DIR),
+            "screens": screen_entries,
         }
-        if is_interface:
-            screen_block["id"] = root_key
-            screen_block["component"] = project.relative(
-                package.component_file(
-                    package_dir, package.SCREEN_COMPONENT_NAME, at_root=True
-                )
-            )
-            if primary_screen is None:
-                primary_screen = {
-                    "id": root_key,
-                    "package": name,
-                    "component": screen_block["component"],
-                }
-        else:
-            screen_block["component"] = None
+        if screen_entries and primary_screen is None:
+            # The run's entry: the first interface in package order.  Every screen
+            # stays listed in its own package above.
+            primary_screen = {
+                "id": screen_entries[0]["id"],
+                "package": name,
+                "component": screen_entries[0]["component"],
+            }
         report_packages.append(screen_block)
 
     if not report_packages:

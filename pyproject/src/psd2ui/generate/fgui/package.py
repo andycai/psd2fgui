@@ -1,9 +1,10 @@
 """Package description and component descriptions (design contracts 5 and 7).
 
-One PSD produces one package (design D-2).  Only the nodes the granularity rule
-calls component roots get a description file; a leaf (an image or a label) is
-written as a display object inside the description of its owning component, so
-the number of descriptions equals the number of component roots (FRD AC-2, AC-11).
+A package is written from the specs it is handed (design D-2).  Only the nodes
+the granularity rule calls component roots get a description file; a leaf (an
+image or a label) is written as a display object inside the description of its
+owning component, so the number of descriptions equals the number of component
+roots (FRD AC-2, AC-11).
 
 A component displayList therefore mixes two kinds of item, in tree order: a
 component-root child becomes a component reference, and a leaf becomes the
@@ -32,10 +33,6 @@ COMPONENT_SUFFIX = ".xml"
 #: same way.
 COMPONENTS_DIR = "components"
 IMAGES_DIR = "images"
-
-#: The described name of an interface's top-level component.  Fixed, because a
-#: caller opens a package's screen by that name.
-SCREEN_COMPONENT_NAME = "Screen"
 
 #: Component names and resource ids become file names.  The classifier derives
 #: display names from this alphabet, but a tree is an external input, so the
@@ -114,10 +111,10 @@ class ComponentSpec:
     size: tuple[int, int]
     children: tuple[ChildInstance, ...] = ()
     exported: bool = False
-    #: True for the interface's ``Screen``: its description lives at the package
-    #: root, not under ``components/``.  A flag rather than a name test, because
-    #: a library package may well own a component that happens to be called
-    #: ``Screen`` -- and that one belongs under ``components/``.
+    #: True for a package's screen components: their descriptions live at the
+    #: package root, not under ``components/``.  A flag rather than a name test,
+    #: because a library package may well own a component that happens to be
+    #: called after a screen -- and that one belongs under ``components/``.
     at_root: bool = False
     #: Display name from the component tree (design D-7).
     name: str = ""
@@ -502,7 +499,7 @@ def _package_element(
         attributes = [
             (schema.SCHEMA.resource_id_attr, spec.node_id),
             (schema.SCHEMA.resource_name_attr, spec.name + COMPONENT_SUFFIX),
-            # The interface's Screen component sits at the package root; every
+            # A package's screen components sit at the package root; every
             # other description goes to components/.  This is the only layout
             # difference between an interface package and a library package.
             (
@@ -560,7 +557,7 @@ def _package_element(
 def component_file(package_dir: str | Path, name: str, *, at_root: bool = False) -> Path:
     """Where a description of *name* is written.
 
-    The interface's ``Screen`` component sits at the package root; every other
+    A package's screen components sit at the package root; every other
     description goes to ``components/``.  One function so the writer and the
     report cannot disagree about a file's location.
     """

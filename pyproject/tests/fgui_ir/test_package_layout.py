@@ -27,7 +27,7 @@ def _ir() -> dict:
         "schema": "psd2ui.uiir/1",
         "project": {"canvas": [720, 1560], "design": [1920, 1080]},
         "screens": {
-            "WndRank": {"package": "WndRank", "root": "c_root", "rung": "modules"},
+            "WndRank": {"package": "WndRank", "root": "c_root", "rung": "modules", "name": "WndRank"},
         },
         "packages": {
             "WndRank": {"name": "WndRank", "kind": "screen", "module": "Rank"},
@@ -71,8 +71,8 @@ def test_the_project_description_is_always_game_fairy(generated) -> None:
 
 def test_an_interface_package_leads_with_a_screen_component(generated) -> None:
     package = generated["project"] / "assets" / "WndRank"
-    assert (package / "Screen.xml").is_file()
-    assert not list((package / "components").glob("Screen.xml"))
+    assert (package / "WndRank.xml").is_file()
+    assert not list((package / "components").glob("WndRank.xml"))
     assert (package / "images" / "r1.png").is_file()
 
 
@@ -80,7 +80,7 @@ def test_a_component_group_is_a_package_without_a_screen(generated) -> None:
     """Common/Shared are libraries: components and pictures, never a screen."""
     components = generated["project"] / "assets" / "Common" / "components"
     names = {path.name for path in components.glob("*.xml")}
-    assert "Screen.xml" not in names
+    assert "WndRank.xml" not in names
     assert names, "the group's components must be described"
 
 
@@ -97,16 +97,16 @@ def test_package_descriptions_point_at_the_subdirectories(generated) -> None:
         if tag == "image":
             assert path == "/images/"
         else:
-            assert path == ("/" if name == "Screen.xml" else "/components/")
+            assert path == ("/" if name == "WndRank.xml" else "/components/")
 
 
 def test_the_report_names_every_package(generated) -> None:
     report = generated["report"]
     assert sorted(item["package"] for item in report["packages"]) == ["Common", "WndRank"]
     screen = next(item for item in report["packages"] if item["package"] == "WndRank")
-    assert screen["component"].endswith("WndRank/Screen.xml")
+    assert screen["screens"][0]["component"].endswith("WndRank/WndRank.xml")
     common = next(item for item in report["packages"] if item["package"] == "Common")
-    assert common["component"] is None
+    assert common["screens"] == []
 
 
 def test_a_package_only_carries_the_pictures_it_draws(generated) -> None:
@@ -251,8 +251,8 @@ def test_a_library_only_document_reports_no_screen_and_still_has_an_entry(tmp_pa
 
 
 def test_two_descriptions_never_share_one_file_name(tmp_path, monkeypatch):
-    """An interface root is always Screen; a child of the same name would
-    silently overwrite it on disk."""
+    """A screen owns its file name; a child of the same name would silently
+    overwrite it on disk."""
     ir = _ir()
     ir["components"]["c_screen_child"] = {
         "kind": "component",
@@ -279,7 +279,7 @@ def test_two_descriptions_never_share_one_file_name(tmp_path, monkeypatch):
     # The IR name of c_screen_child is derived from its uid, so the collision this
     # test pins is the file-name rule, not a particular display name.
     assert len(child_names) == len(set(child_names))
-    assert "Screen.xml" in names
+    assert "WndRank.xml" in names
     assert report["renamed_components"] == [] or all(
         entry["file_name"] for entry in report["renamed_components"]
     )
@@ -372,12 +372,12 @@ def test_a_library_component_named_screen_stays_under_components(tmp_path, monke
     assert paths == ["/components/"], target["packages"]
 
 
-def test_a_child_named_screen_does_not_take_the_entry_point(tmp_path, monkeypatch):
-    """The root keeps Screen.xml even when a child's layer is called Screen.
+def test_a_child_named_like_the_screen_does_not_take_the_entry_point(tmp_path, monkeypatch):
+    """The entry point keeps its file even when a child folds to the same name.
 
-    The kind prefix is what separates them now -- ``Screen`` becomes
-    ``comp_screen`` and the entry point's fixed name is untouched -- so the
-    collision this test used to reach through a rename cannot arise.
+    The screen root's name is the document's, and a child of the same name is
+    renamed instead -- two descriptions with one file name would overwrite each
+    other, and the editor would list two resources pointing at one file.
     """
     ir = _ir()
     ir["components"]["c_clash"] = {
@@ -388,13 +388,15 @@ def test_a_child_named_screen_does_not_take_the_entry_point(tmp_path, monkeypatc
     }
     ir["components"]["c_root"]["children"] = ["e_bg", "c_clash"]
     ir["documents"] = [
-        {"source": "art/screens/ugui-demo.psd", "sha256": "0" * 64, "nodes": {"u:clash": {"name": "Screen"}}}
+        {"source": "art/screens/WndRank.psd", "sha256": "0" * 64, "nodes": {"u:clash": {"name": "WndRank"}}}
     ]
-    target = _generate(tmp_path / "out", ir, monkeypatch)
+    _generate(tmp_path / "out", ir, monkeypatch)
 
     package = tmp_path / "fguiproject" / "assets" / "WndRank"
-    assert (package / "Screen.xml").is_file()
-    assert not (package / "components" / "Screen.xml").exists()
-    assert [path.name for path in (package / "components").glob("Screen*.xml")] == []
-    assert target["renamed_components"] == [], target["renamed_components"]
+    assert (package / "WndRank.xml").is_file()
+    # The child is described, but under its own kind-prefixed name: the entry
+    # point's file is the one the screen root owns.
+    assert [path.name for path in (package / "components").glob("*.xml")] == [
+        "comp_wnd_rank.xml"
+    ]
 PATH_DUMMY=1

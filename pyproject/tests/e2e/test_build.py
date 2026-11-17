@@ -263,7 +263,7 @@ def test_the_target_runs_its_chain_and_the_manifest_says_so(tmp_path):
     assert list(manifest["stages"]) == ["06-fgui"]
     assert list(manifest["outputs"]) == ["fgui"]
     assert list(manifest["entries"]) == ["fgui"]
-    assert (tmp_path / "fgui" / "assets" / "ugui-demo" / "Screen.xml").is_file()
+    assert (tmp_path / "fgui" / "assets" / "ugui-demo" / "ugui-demo.xml").is_file()
 
 
 def test_the_one_target_carries_every_item():

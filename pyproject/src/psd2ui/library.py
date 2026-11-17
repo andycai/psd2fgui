@@ -26,9 +26,10 @@ This module owns two things and nothing else:
 
 A package is the document's *path* (see :mod:`psd2ui.uiir.roles`):
 ``art/library/Common/`` and ``art/library/Common.psd`` are both package
-``Common``.  One file is one package, so the index never has to reconcile two
-documents that both claim a name -- that is :func:`psd2ui.structure.check_file`'s
-question, not the index's.
+``Common``.  The path names the package, so two documents of one package are
+two files of one thing -- the index keys on the component id and reports a clash
+across files, which is :func:`psd2ui.structure.report_ids_across_files`'s
+question to answer in full.
 """
 
 from __future__ import annotations

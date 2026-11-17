@@ -173,10 +173,10 @@ def check_file(path: Path) -> FileResult:
 def check_tree(top: Sequence[Node], *, role: roles.Role | None) -> list[Issue]:
     """Report what the document's own shape can still say about its package.
 
-    The path convention leaves little: one document is one package, so nothing
-    inside it can declare, nest or duplicate one.  Two things remain worth
-    saying -- the document names no package at all, or a kit names one and holds
-    nothing to put in it -- and both are about the file, not about a layer.
+    The path convention leaves little: one document belongs to one package, so
+    nothing inside it can declare, nest or duplicate one.  Two things remain
+    worth saying -- the document names no package at all, or a kit names one and
+    holds nothing to put in it -- and both are about the file, not about a layer.
     """
     if role is None:
         return [
@@ -184,7 +184,8 @@ def check_tree(top: Sequence[Node], *, role: roles.Role | None) -> list[Issue]:
                 "LAYOUT_NO_PACKAGE",
                 "error",
                 "PSD 不在约定目录下，无法确定它的包；放到 `library/<包名>/`、"
-                "`library/<包名>.psd` 或 `screens/**/<包名>.psd`",
+                "`library/<包名>.psd`、`screens/<包名>.psd` 或 "
+                "`screens/<包名>/<文件>.psd`",
             )
         ]
     if role.kind == roles.LIBRARY and not any(

@@ -55,7 +55,7 @@ def test_the_fgui_inventory_names_the_package_files(demo_build):
     # internal id: the screen component sits at the package root, a slider
     # Slider_sld.xml is one of the other components under components/.
     assert "fguiproject/game.fairy" in fgui
-    assert "fguiproject/assets/ugui-demo/Screen.xml" in fgui
+    assert "fguiproject/assets/ugui-demo/ugui-demo.xml" in fgui
     assert not any(path.endswith("/n000000.xml") for path in fgui)
     assert any(path.endswith(".png") for path in fgui)
 

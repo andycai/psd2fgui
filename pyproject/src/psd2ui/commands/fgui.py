@@ -22,7 +22,7 @@ def register(subparsers: argparse._SubParsersAction) -> None:
         help="generate a FairyGUI editor project from the semantic layer",
         description=(
             "Read uiir.json and write a FairyGUI editor project, one package "
-            "per document."
+            "per artifact directory."
         ),
     )
     parser.add_argument(

@@ -34,7 +34,7 @@ def _base_ir() -> dict:
     """A screen holding one group, plus whatever the caller puts under it."""
     return {
         "schema": "psd2ui.uiir/1",
-        "screens": {"Demo": {"package": "Demo", "root": "c_root"}},
+        "screens": {"Demo": {"package": "Demo", "root": "c_root", "name": "Demo"}},
         "components": {
             "c_root": {
                 "kind": "screen",
@@ -118,8 +118,7 @@ def _write(ir: dict, tmp_path: Path) -> dict:
         ir,
         join={usage["node"]: usage["resource"] for usage in ir["assets"]["usages"]},
         package_name="Demo",
-        root_key="c_root",
-        root_name=package.SCREEN_COMPONENT_NAME,
+        root_names={"c_root": "Demo"},
         interface=True,
     )
     images = {key: b"\x89PNG-fake-" + key.encode() for key in ir["assets"]["resources"]}
@@ -151,7 +150,7 @@ def _write(ir: dict, tmp_path: Path) -> dict:
 
 def test_a_list_with_an_item_template_becomes_an_editor_list(tmp_path):
     written = _write(_list_ir(), tmp_path)
-    root = read_xml(written["dir"] / "Screen.xml")
+    root = read_xml(written["dir"] / "Demo.xml")
 
     lists = [item for item in root.iter() if item.tag == "list"]
     assert len(lists) == 1
@@ -216,7 +215,7 @@ def test_every_picture_a_list_row_names_is_packed_into_its_package(tmp_path):
 
     described = read_xml(written["dir"] / "package.xml")
     packed = {entry.get("id") for entry in described.iter() if entry.get("id")}
-    lists = [item for item in read_xml(written["dir"] / "Screen.xml").iter() if item.tag == "list"]
+    lists = [item for item in read_xml(written["dir"] / "Demo.xml").iter() if item.tag == "list"]
 
     for item in lists[0].findall("item"):
         icon = item.get("icon")
@@ -231,7 +230,7 @@ def test_every_picture_a_list_row_names_is_packed_into_its_package(tmp_path):
 def test_a_movie_becomes_a_jta_display_object_backed_by_a_movieclip(tmp_path):
     written = _write(_movie_ir(), tmp_path)
 
-    root = read_xml(written["dir"] / "Screen.xml")
+    root = read_xml(written["dir"] / "Demo.xml")
     displays = [item for item in root.iter() if item.tag == schema.SCHEMA.display_movie_tag]
     assert len(displays) == 1
     assert displays[0].get("src") == editor_id("e_movie")

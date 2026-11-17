@@ -108,7 +108,7 @@ def test_every_stage_node_leaves_its_own_report_behind(demo_build):
 def test_the_target_stage_writes_where_the_caller_pointed_it(demo_build):
     root, _ = demo_build
 
-    assert (root / "fguiproject" / "assets" / "ugui-demo" / "Screen.xml").is_file()
+    assert (root / "fguiproject" / "assets" / "ugui-demo" / "ugui-demo.xml").is_file()
 
 
 def test_a_build_outside_the_repository_never_touches_the_canonical_products(demo_build):

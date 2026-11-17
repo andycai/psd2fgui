@@ -1,6 +1,7 @@
 """Project skeleton: the project description and the editor settings (T-05).
 
-Design D-2 fixes the layout as one project that holds one package per PSD.  The
+Design D-2 fixes the layout as one project that holds one package per source
+package.  The
 project description and the settings are written on every run with fixed content,
 so a repeated run reproduces the project directory byte for byte (contract 4).
 """
@@ -193,7 +194,7 @@ def write_settings(project: Project) -> list[Path]:
 def existing_project_name(root: Path) -> str | None:
     """The project a directory already holds, or None when it holds none.
 
-    Design D-2 is one project holding one package per source document, so a
+    Design D-2 is one project holding one package per source package, so a
     second document joins the project that is already there.  Naming the
     description after whichever document ran produced a second ``.fairy`` beside
     the first, and only one of them can be the project a reader opens.  More

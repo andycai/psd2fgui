@@ -33,8 +33,8 @@ def _built(path) -> build.Built:
 
 
 def test_each_document_is_a_package_named_by_its_path() -> None:
-    assert roles.role_of(SCREEN) == roles.Role(roles.SCREEN, "Main")
-    assert roles.role_of(POPUP) == roles.Role(roles.SCREEN, "Popup")
+    assert roles.role_of(SCREEN) == roles.Role(roles.SCREEN, "Main", "Main")
+    assert roles.role_of(POPUP) == roles.Role(roles.SCREEN, "Popup", "Popup")
     assert roles.role_of(KIT) == roles.Role(roles.LIBRARY, KIT_PACKAGE)
 
 
