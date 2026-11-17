@@ -177,3 +177,90 @@ def test_the_committed_product_draws_its_list_and_loaders() -> None:
     listed = _layer(built, "列表")
     assert isinstance(listed, plan.Group)
     assert len(listed.children) == 2
+
+
+def _flow(root: Path, attrs: str, items: int) -> plan.Plan:
+    """A screen holding one list of *items* empty items, for layout questions."""
+    body = "".join("<item/>" for _ in range(items))
+    (root / "assets" / "pkg" / "A.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?><component size="400,400"><displayList>'
+        f'<list id="li" name="列表" {attrs}>{body}</list>'
+        "</displayList></component>",
+        encoding="utf-8",
+    )
+    return _built(root)
+
+
+def _item_origins(built: plan.Plan) -> list[tuple[int, int]]:
+    listed = _layer(built, "列表")
+    assert isinstance(listed, plan.Group)
+    origins = []
+    for child in listed.children:
+        assert isinstance(child, plan.Group)
+        plate = child.children[0]
+        assert isinstance(plate, plan.Picture)
+        origins.append((plate.left, plate.top))
+    return origins
+
+
+def test_a_flow_list_wraps_onto_the_next_line(tmp_path: Path) -> None:
+    """``flow_hz`` puts ``lineItemCount`` items on a line, then starts a new one.
+
+    Measured on the Bag project: BagView.itemList holds 23 items in a 7-per-line
+    flow, and ListBag holds 32 -- the grid is the content of the window, so a
+    walk that stops at "a later slice" leaves the product empty where the items
+    belong.
+    """
+    _project(tmp_path)
+    built = _flow(
+        tmp_path,
+        'xy="0,0" size="100,90" layout="flow_hz" lineItemCount="2" '
+        'defaultItem="ui://pkgpkpkpritem"',
+        5,
+    )
+    assert built.undrawn == {}, built.undrawn
+    assert _item_origins(built) == [
+        (0, 0),
+        (100, 0),
+        (0, 30),
+        (100, 30),
+        (0, 60),
+    ]
+
+
+def test_a_flow_list_wraps_where_the_list_runs_out_room(tmp_path: Path) -> None:
+    """With no ``lineItemCount`` the line holds as many items as fit, gaps included."""
+    _project(tmp_path)
+    built = _flow(
+        tmp_path,
+        'xy="0,0" size="250,60" layout="flow_hz" defaultItem="ui://pkgpkpkpritem"',
+        3,
+    )
+    assert _item_origins(built) == [(0, 0), (100, 0), (0, 30)]
+
+
+def test_a_flow_list_measures_inside_its_margin(tmp_path: Path) -> None:
+    """The list's margin is its inner padding, in the editor's own order.
+
+    FGUI writes ``margin`` as top,bottom,left,right; ListBag uses "8,0,17,0", so
+    reading it any other way would shift every item by the wrong amount.
+    """
+    _project(tmp_path)
+    built = _flow(
+        tmp_path,
+        'xy="0,0" size="250,60" layout="flow_hz" margin="8,0,17,0" '
+        'defaultItem="ui://pkgpkpkpritem"',
+        3,
+    )
+    assert _item_origins(built) == [(17, 8), (117, 8), (17, 38)]
+
+
+def test_a_vertical_flow_fills_columns(tmp_path: Path) -> None:
+    _project(tmp_path)
+    built = _flow(
+        tmp_path,
+        'xy="0,0" size="200,90" layout="flow_vt" lineItemCount="2" '
+        'defaultItem="ui://pkgpkpkpritem"',
+        3,
+    )
+    assert _item_origins(built) == [(0, 0), (0, 30), (100, 0)]

@@ -202,13 +202,14 @@ def _size(path: Path) -> tuple[int, int]:
     return PSDImage.open(path).size
 
 
-def test_a_screen_with_a_flow_list_is_reported_incomplete(tmp_path: Path) -> None:
-    """The official sample project, one real screen with a list that wraps.
+def test_a_screen_with_flow_lists_is_restored(tmp_path: Path) -> None:
+    """The official sample project, one screen holding every list layout.
 
-    ``Basics/Demo_List.xml`` holds two flow lists, whose rows are placed by a rule
-    that needs the rendered size of every item, so this walk does not lay them
-    out.  The product is written -- a screen with a hole is worth more than no
-    screen -- but the run must say so, and the exit code must not claim success.
+    ``Basics/Demo_List.xml`` holds four lists: the editor's plain column, a row, a
+    ``flow_hz`` and a ``flow_vt``.  The two flow ones are the shape a bag grid is
+    built from, so a walk that lays out only rows and columns leaves the content
+    of the screen out.  What is still reported is the two loaders whose url names
+    nothing the project holds -- a gap in the sample project, not in the walk.
     """
     recorded = Path(schema.SAMPLE_PROJECT_ROOT)
     code = reverse.run_reverse(
@@ -224,7 +225,5 @@ def test_a_screen_with_a_flow_list_is_reported_incomplete(tmp_path: Path) -> Non
     )
     assert payload["incomplete"] == ["Basics/Demo_List.xml"]
     component = payload["components"][0]
-    assert "list" in component["plan"]["undrawn"], component["plan"]["undrawn"]
-    assert any(
-        "flow" in reason for reason in component["walk"]["undrawn"]
-    ), component["walk"]["undrawn"]
+    assert "list" not in component["plan"]["undrawn"], component["plan"]["undrawn"]
+    assert set(component["plan"]["undrawn"]) == {"loader"}

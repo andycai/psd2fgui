@@ -36,9 +36,14 @@ PICTURE_TAGS = frozenset({"image", "movieclip", "jta", "loader"})
 ITEM_PICTURE = "icon"
 ITEM_CAPTION = "title"
 
-#: List layouts this walk can lay out.  ``pagination`` and the flow layouts wrap
-#: by a rule that needs the rendered size of every item, so they stay undrawn.
-LINEAR_LIST_LAYOUTS = frozenset({"", "column", "row"})
+#: List layouts this walk lays out.  An absent ``layout`` is the editor's plain
+#: column of items; ``pagination`` wraps by a page size the editor computes from
+#: its scroll pane, so it stays undrawn.
+LINEAR_LIST_LAYOUTS = frozenset({"column", "row"})
+
+#: The layouts that wrap: items run along one axis and start a new line where the
+#: list runs out of room, which is how the editor's own bag grids are built.
+FLOW_LIST_LAYOUTS = frozenset({"flow_hz", "flow_vt"})
 
 #: Attributes that change how an element looks and that no writer here applies.
 #: Counted rather than ignored: a product that drops a tint without saying so
@@ -434,17 +439,17 @@ def _place_items(
     if template is None:
         findings._bump(findings.missing_component, resource.id)
         return ()
-    layout = node.attrs.get("layout", "")
-    if layout not in LINEAR_LIST_LAYOUTS:
+    layout = node.attrs.get("layout") or "column"
+    origins = _origins(node, template, layout, rect, len(node.items))
+    if origins is None:
         findings._bump(findings.undrawn, f"list: layout={layout} 需要逐项排版")
         return ()
-    step_x, step_y = _list_step(node, template, layout)
     inner = clip
     if node.attrs.get("overflow") in ("hidden", "scroll"):
         inner = rect if clip is None else (clip.intersect(rect) or rect)
     placed: list[Placed] = []
     for index, item in enumerate(node.items):
-        origin = (rect.x + step_x * index, rect.y + step_y * index)
+        origin = origins[index]
         display = _filled(
             template.display, item.attrs.get("icon"), item.attrs.get("title")
         )
@@ -477,13 +482,82 @@ def _place_items(
     return tuple(placed)
 
 
-def _list_step(
-    node: model.DisplayObject, template: model.Component, layout: str
-) -> tuple[float, float]:
-    """How far each item sits from the previous one, in the list's own pixels."""
+def _origins(
+    node: model.DisplayObject,
+    template: model.Component,
+    layout: str,
+    rect: Rect,
+    count: int,
+) -> list[tuple[float, float]] | None:
+    """Where each item's top-left sits, in the component's own pixels.
+
+    ``None`` when the layout is one this walk does not lay out; the caller counts
+    that, so an unsupported list is stated rather than drawn in the wrong place.
+    """
     if layout == "row":
-        return (_gap(node, "columnGap") + template.size[0], 0.0)
-    return (0.0, _gap(node, "lineGap") + template.size[1])
+        return [
+            (rect.x + (_gap(node, "columnGap") + template.size[0]) * index, rect.y)
+            for index in range(count)
+        ]
+    if layout == "column":
+        return [
+            (rect.x, rect.y + (_gap(node, "lineGap") + template.size[1]) * index)
+            for index in range(count)
+        ]
+    if layout not in FLOW_LIST_LAYOUTS:
+        return None
+    left, top, right, _bottom = _margins(node)
+    along_x = layout == "flow_hz"
+    step_x = template.size[0] + _gap(node, "columnGap")
+    step_y = template.size[1] + _gap(node, "lineGap")
+    room = (rect.width - left - right) if along_x else rect.height
+    per_line = _per_line(node, template, layout, room)
+    origins: list[tuple[float, float]] = []
+    for index in range(count):
+        first, second = divmod(index, per_line)
+        column, line = (second, first) if along_x else (first, second)
+        origins.append((rect.x + left + step_x * column, rect.y + top + step_y * line))
+    return origins
+
+
+def _per_line(
+    node: model.DisplayObject,
+    template: model.Component,
+    layout: str,
+    room: float,
+) -> int:
+    """How many items fit on one line before the layout wraps.
+
+    The editor lets a list declare the count; when it does not, the line holds as
+    many items as the free space takes, the gap between them included.
+    """
+    declared = _gap(node, "lineItemCount")
+    if declared >= 1:
+        return int(declared)
+    along_x = layout == "flow_hz"
+    size = template.size[0] if along_x else template.size[1]
+    gap = _gap(node, "columnGap") if along_x else _gap(node, "lineGap")
+    if size <= 0:
+        return 1
+    return max(1, int((room + gap) // (size + gap)))
+
+
+def _margins(node: model.DisplayObject) -> tuple[float, float, float, float]:
+    """The list's inner margin as (left, top, right, bottom).
+
+    The editor writes top,bottom,left,right -- the order FairyGUI's ``Margin``
+    parses -- so it is reordered here once rather than at every use.
+    """
+    raw = node.attrs.get("margin")
+    if not raw:
+        return (0.0, 0.0, 0.0, 0.0)
+    try:
+        values = [float(part) for part in raw.split(",")]
+    except ValueError:
+        return (0.0, 0.0, 0.0, 0.0)
+    values += [0.0] * (4 - len(values))
+    top, bottom, left, right = values[:4]
+    return (left, top, right, bottom)
 
 
 def _gap(node: model.DisplayObject, name: str) -> float:
