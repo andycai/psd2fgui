@@ -536,6 +536,78 @@ def test_two_instances_of_one_component_get_their_own_display_ids(tmp_path):
     assert {item.get("src") for item in items} == {"child"}
 
 
+# --- a hidden group hides what it holds -------------------------------------
+#
+# A plain group owns no display object, so `_place` descends into it and writes
+# its children into the owning component.  The group's own `visible` used to be
+# dropped on the way down: every child was written as visible, and a block the
+# artist hid in the document was drawn in the product.
+
+
+def _ir_with_a_group_holding_a_caption(*, group_visible: bool) -> dict:
+    """A screen whose one plain group holds one caption.
+
+    A caption rather than a picture: ``_written_display_list`` writes the package
+    with ``join={}``, and a picture with no joined resource is a gap rather than a
+    display object.  The rule under test is the group's visibility, so the leaf
+    kind does not matter.
+    """
+    ir = _ir_with_one_instance()
+    ir["elements"] = {
+        "e_caption": {
+            "kind": "text",
+            "uid": "u:caption",
+            "bbox": [0, 0, 40, 20],
+            "text": {
+                "text": "caption",
+                "font": "Arial",
+                "font_size": 12,
+                "fill_color": "#ffffff",
+            },
+        },
+        "g_block": {
+            "kind": "group",
+            "uid": "u:block",
+            "bbox": [0, 0, 40, 20],
+            "visible": group_visible,
+            "children": ["e_caption"],
+        },
+    }
+    ir["components"] = {
+        "c_root": {
+            "kind": "screen",
+            "size": [400, 300],
+            "children": ["g_block"],
+            "uid": "u:root",
+        },
+    }
+    ir["references"] = {}
+    ir["documents"][0]["nodes"].update(
+        {
+            "u:caption": {"name": "caption", "uid": "u:caption"},
+            "u:block": {"name": "block", "uid": "u:block"},
+        }
+    )
+    return ir
+
+
+def test_a_hidden_group_hides_the_caption_inside_it(tmp_path):
+    """Measured on a hidden plain group: its children were written visible."""
+    items = _written_display_list(_ir_with_a_group_holding_a_caption(group_visible=False), tmp_path)
+
+    assert [item.tag for item in items] == [schema.SCHEMA.display_text_tag]
+    assert items[0].get(schema.SCHEMA.display_visible_attr) == (
+        schema.SCHEMA.display_visible_false_value
+    )
+
+
+def test_a_visible_group_writes_no_visible_attribute(tmp_path):
+    """The fix must not start writing `visible="true"` everywhere."""
+    items = _written_display_list(_ir_with_a_group_holding_a_caption(group_visible=True), tmp_path)
+
+    assert items[0].get(schema.SCHEMA.display_visible_attr) is None
+
+
 # --- determinism ------------------------------------------------------------
 
 

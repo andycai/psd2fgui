@@ -521,6 +521,7 @@ def _display_for(
     owner: Sequence[int],
     gaps: list[dict[str, str]],
     fonts: Mapping[str, Mapping[str, Any]],
+    hidden: bool = False,
 ) -> ET.Element | None:
     """The display object an element owns, or None with the gap recorded."""
     record = index.record(key) or {}
@@ -563,13 +564,15 @@ def _display_for(
             _resolved_text(record.get("text"), fonts),
             is_input=record.get("role") == "input",
         )
-    if record.get("visible") is False:
+    if hidden or record.get("visible") is False:
         # A hidden layer (``#keep``, ``@page:x``) is content the artist kept in the
         # document and asked not to show.  Written visible, it covers whatever the
         # page puts next to it -- measured: the sample's 隐藏提示 and 页签 drew on
         # top of the screen.  The writer drops the attribute again when a
         # gearDisplay already gates the artwork, because a state layer's
-        # visibility *is* the controller's job.
+        # visibility *is* the controller's job.  *hidden* extends that to this
+        # layer's hidden ancestors: a group that owns no display object has no
+        # other way to hide what it holds.
         display.set(schema.SCHEMA.display_visible_attr, schema.SCHEMA.display_visible_false_value)
     return display
 
@@ -831,6 +834,7 @@ def _place(
     gaps: list[dict[str, str]],
     external_names: Mapping[tuple[str, str], str] | None = None,
     package_name: str = "",
+    hidden: bool = False,
 ) -> None:
     """Place *keys* into their owner's displayList, descending into wrappers.
 
@@ -840,10 +844,15 @@ def _place(
     inside it -- measured: the sample's 下拉选项 group made four nodes vanish from
     the package.  Descending instead keeps the leaves, positioned against the
     owning component, which is what the granularity rule says they belong to.
+
+    *hidden* carries the wrapper's visibility down: a group the artist hid hides
+    everything inside it, and the text leaves inside an instance-carrying group
+    would otherwise keep visible, so the hidden group would keep its captions.
     """
     for child in keys:
         record = index.record(child) or {}
         child_bbox = record.get("bbox")
+        child_hidden = hidden or record.get("visible") is False
         template = index.list_template(child)
         if template is not None:
             element = _list_element(
@@ -899,6 +908,7 @@ def _place(
                         file_name=_external_file_name(
                             written or _file_segment(target, index.name_of(target))
                         ),
+                        hidden=child_hidden,
                     )
                 )
                 continue
@@ -913,6 +923,7 @@ def _place(
                     size=_size(child_bbox),
                     display_id=_id(child),
                     order=len(children) + len(inline),
+                    hidden=child_hidden,
                 )
             )
             continue
@@ -932,6 +943,7 @@ def _place(
                 gaps=gaps,
                 external_names=external_names,
                 package_name=package_name,
+                hidden=child_hidden,
             )
             continue
         element = _display_for(
@@ -941,6 +953,7 @@ def _place(
             owner=owners.get(child, (0, 0, 0, 0)),
             gaps=gaps,
             fonts=fonts,
+            hidden=child_hidden,
         )
         if element is not None:
             inline.append(

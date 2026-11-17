@@ -86,6 +86,10 @@ class ChildInstance:
     #: of them.  None means "use the description's value".
     title: str | None = None
     icon: str | None = None
+    #: The placement sits inside a hidden group, so the editor must hide it.  An
+    #: instance owns a display object of its own, unlike a plain group's leaves,
+    #: but the group that hid it does not, so the hiding has to be written here.
+    hidden: bool = False
 
 
 @dataclass(frozen=True)
@@ -459,6 +463,12 @@ def child_instance_element(
         (schema.SCHEMA.display_xy_attr, _size_text(child.xy)),
         (schema.SCHEMA.display_size_attr, _size_text(child.size)),
     ]
+    if child.hidden:
+        # A plain group owns no display object, so hiding one of its instances can
+        # only be written on the instance.
+        attributes.append(
+            (schema.SCHEMA.display_visible_attr, schema.SCHEMA.display_visible_false_value)
+        )
     lifted: list[ET.Element] = []
     # The placement's own override wins over the description's lifted value: that
     # is what makes one shared button component serve every caption in a product.
