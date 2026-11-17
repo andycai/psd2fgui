@@ -157,6 +157,14 @@ DISPLAY_ATTRS: Mapping[str, frozenset[str]] = {
             "ptrRes",
             "touchable",
             "align",
+            # `visible` and `group` are declared although the recorded project
+            # has no `<list>` inside an advanced group (0 of its 25 lists).  The
+            # runtime reads neither name from the package -- `GObject.cs:1984`
+            # resolves a member's group by child index -- so both are display
+            # object attributes the publisher consumes generically, and this
+            # generator writes them on a list the artist grouped or hid.
+            "visible",
+            "group",
         }
     ),
     "loader": frozenset(

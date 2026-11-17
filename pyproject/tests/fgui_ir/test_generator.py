@@ -608,6 +608,50 @@ def test_a_visible_group_writes_no_visible_attribute(tmp_path):
     assert items[0].get(schema.SCHEMA.display_visible_attr) is None
 
 
+def _ir_with_a_group_holding_a_list(*, group_visible: bool) -> dict:
+    """A screen whose one plain group holds a `#list` with a `#item` template.
+
+    The list is written as an editor `<list>` display object rather than as a
+    component of its own, which is the third way `_place` can emit something.
+    """
+    ir = _ir_with_a_group_holding_a_caption(group_visible=group_visible)
+    ir["elements"]["e_row"] = {
+        "kind": "component",
+        "uid": "u:row",
+        "bbox": [0, 0, 100, 40],
+        "component": True,
+        "list_item": True,
+    }
+    ir["elements"]["g_list"] = {
+        "kind": "component",
+        "uid": "u:list",
+        "bbox": [0, 0, 100, 40],
+        "role": "list",
+        "visible": True,
+        "children": ["e_row"],
+    }
+    ir["elements"]["g_block"]["children"] = ["g_list"]
+    ir["documents"][0]["nodes"].update(
+        {
+            "u:row": {"name": "row", "uid": "u:row"},
+            "u:list": {"name": "list", "uid": "u:list"},
+        }
+    )
+    return ir
+
+
+def test_a_list_inside_a_hidden_group_is_written_hidden(tmp_path):
+    """Measured: the `<list>` branch of `_place` dropped the group's visibility."""
+    items = _written_display_list(_ir_with_a_group_holding_a_list(group_visible=False), tmp_path)
+
+    lists = [item for item in items if item.tag == schema.SCHEMA.display_list_object_tag]
+    assert [item.get(schema.SCHEMA.display_visible_attr) for item in lists] == (
+        [schema.SCHEMA.display_visible_false_value] * len(lists)
+    )
+    assert lists, "the list was not written at all"
+
+
+
 # --- determinism ------------------------------------------------------------
 
 

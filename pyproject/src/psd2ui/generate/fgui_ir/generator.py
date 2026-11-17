@@ -869,6 +869,7 @@ def _place(
                 owner=owners.get(child, owner_box),
                 package_name=package_name,
                 gaps=gaps,
+                hidden=child_hidden,
             )
             if element is not None:
                 if group:
@@ -1038,6 +1039,7 @@ def _list_element(
     owner: Sequence[Any],
     package_name: str,
     gaps: list[dict[str, str]],
+    hidden: bool = False,
 ) -> ET.Element | None:
     """The editor `<list>` a `#list` group with a `#item` template becomes.
 
@@ -1066,6 +1068,8 @@ def _list_element(
         _size(bbox),
         url_prefix + _id(template),
     )
+    if hidden:
+        element.set(schema.SCHEMA.display_visible_attr, schema.SCHEMA.display_visible_false_value)
     for child in index.children(key):
         if child == template:
             continue
