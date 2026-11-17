@@ -1,90 +1,6 @@
 {
   "artifacts": [
     {
-      "path": "01-parse/colors.json",
-      "sha256": "0c5706303d2f4638088126d3423b779da9cdc1ebdc3d32487b9f82884c03272d"
-    },
-    {
-      "path": "01-parse/effects.json",
-      "sha256": "e36dd04d6de00753ee7445eeaa04f87d59c2634e8a9b373c869a56f9180a0b84"
-    },
-    {
-      "path": "01-parse/features.json",
-      "sha256": "9bcdc974f697a5a02ce7f6816a94f3cb50853b81a5d14a8902ca055d681c5d72"
-    },
-    {
-      "path": "01-parse/layers.json",
-      "sha256": "f639d27503bee4ce0812d95dbd4866069dc0d4944a1d90e9822b6c327a09f3ec"
-    },
-    {
-      "path": "01-parse/text.json",
-      "sha256": "0f9eadb8970dc527a86ceb2429f74ecb08913bcc1d43f4473b15d90f57830f3a"
-    },
-    {
-      "path": "02-classify/classification.json",
-      "sha256": "9082d43bccb475c32e4069d16bbd56e633ed3070b0cfdc0b4b2744ed342015e0"
-    },
-    {
-      "path": "02-classify/component-tree.json",
-      "sha256": "bd4835b2f13a4be8ef9967ec236fbe08f238c20b9df4b9136f06f2e49c73f3a6"
-    },
-    {
-      "path": "02-classify/unknown-components.json",
-      "sha256": "4f8124b451289faff8f68361c655490e455257fdfe4262c0db80e24b95ba7294"
-    },
-    {
-      "path": "03-assets/dedup.json",
-      "sha256": "5d0100bf2b4a8945f107e121ae5d3f9fc2bcddccc48cf31d68ee5ac0a0a8ff17"
-    },
-    {
-      "path": "03-assets/psd2ui-assets/r0109d299.png",
-      "sha256": "2a9baf7e47a2280b52081d9285b38514bb2c92a525ba1af8f4743bf0b68dbe73"
-    },
-    {
-      "path": "03-assets/psd2ui-assets/r355e9574.png",
-      "sha256": "2f2a9d65d3eaa33904a6d0998801a2c07fe3318ce697ecacc4d7c7efc5ed243a"
-    },
-    {
-      "path": "03-assets/psd2ui-assets/r409a025a.png",
-      "sha256": "a3cd7660f98befe13ff4b82c3e97302432c2f5e2f70465dafde96b1a58963e3d"
-    },
-    {
-      "path": "03-assets/psd2ui-assets/r68cbece3.png",
-      "sha256": "1c45a8513d90103f300be72b6832b1dd4a8b183b23e0f642246834d248d855cb"
-    },
-    {
-      "path": "03-assets/psd2ui-assets/ra6a82721.png",
-      "sha256": "e4843e5138e7e1461743e53edb780090d31424b3139477d75e2415b06158618e"
-    },
-    {
-      "path": "03-assets/psd2ui-assets/ra78a5c0a.png",
-      "sha256": "6a9ca5b81c18abeaa210e144b02ae94d56da71b2a30dfe801dc49a2f90558e6f"
-    },
-    {
-      "path": "03-assets/psd2ui-assets/ra7d06e33.png",
-      "sha256": "3d827ce7443b22682fb7ff0acd4d2f0b6d7bad57e3030212e3bcd90cd76fbfd6"
-    },
-    {
-      "path": "03-assets/psd2ui-assets/raadf05f1.png",
-      "sha256": "379b3eea2d5935cb9a964c1d66a4026e0d075ee2ce608a7d7fa6c5878b148786"
-    },
-    {
-      "path": "03-assets/psd2ui-assets/re5121a1f.png",
-      "sha256": "120f58c3fc736a97a58088968bdb6d8df695bf423e074eef0cfdbed7f43279bb"
-    },
-    {
-      "path": "03-assets/psd2ui-assets/redbd1d0b.png",
-      "sha256": "1d7717079b12a3d9d8d209fdf844ffa5b65c8bba88788bee7b8d0ef2c98255bb"
-    },
-    {
-      "path": "03-assets/psd2ui-assets/rf12867cd.png",
-      "sha256": "b8778ed2b917b205fd3e5e588acc52ea0b3cdd4c2aa9fff5d46f24df59792f80"
-    },
-    {
-      "path": "03-assets/slice.json",
-      "sha256": "7550a7a6f8b98e176aa010b0a4100f44aa0f94b93fe0d92fd88897661a4f9651"
-    },
-    {
       "path": "06-fgui/report.json",
       "sha256": "ab3ce007be8bca7721d1e27b4f72f695a617d74f4d732447a257f1856c63541e"
     }
@@ -104,14 +20,6 @@
     {
       "fallback_font": "Helvetica",
       "requested_font": "Adobe Heiti Std"
-    },
-    {
-      "fallback_font": "Helvetica",
-      "requested_font": "Adobe Invis Font"
-    },
-    {
-      "fallback_font": "Helvetica",
-      "requested_font": "ST Fangsong"
     }
   ],
   "outputs": {
@@ -142,13 +50,8 @@
       "artifacts/psd2fgui-test-fgui/game.fairy"
     ]
   },
-  "skipped_hidden": [
-    "矩形 14 副本@down"
-  ],
+  "skipped_hidden": [],
   "stages": {
-    "01-parse": "ok",
-    "02-classify": "ok",
-    "03-assets": "ok",
     "06-fgui": "ok"
   },
   "tool": {
