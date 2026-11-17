@@ -202,31 +202,29 @@ def _size(path: Path) -> tuple[int, int]:
     return PSDImage.open(path).size
 
 
-def test_a_screen_with_lists_is_restored_and_reported_incomplete(tmp_path: Path) -> None:
-    """The official sample project, one real screen.
+def test_a_screen_with_a_flow_list_is_reported_incomplete(tmp_path: Path) -> None:
+    """The official sample project, one real screen with a list that wraps.
 
-    ``Basics/Main.xml`` holds an editor ``<group>``, which draws no art of its
-    own and is still not reproduced.  The product is written -- a screen with a
-    hole is worth more than no screen -- but the run must say so, and the exit
-    code must not claim success.
+    ``Basics/Demo_List.xml`` holds two flow lists, whose rows are placed by a rule
+    that needs the rendered size of every item, so this walk does not lay them
+    out.  The product is written -- a screen with a hole is worth more than no
+    screen -- but the run must say so, and the exit code must not claim success.
     """
     recorded = Path(schema.SAMPLE_PROJECT_ROOT)
     code = reverse.run_reverse(
-        project=recorded, out_dir=tmp_path, screens=("Basics/Main.xml",)
+        project=recorded, out_dir=tmp_path, screens=("Basics/Demo_List.xml",)
     )
     assert code == reverse.EXIT_FAILED
 
-    product = tmp_path / reverse.STAGE / "Basics" / "Main.psd"
+    product = tmp_path / reverse.STAGE / "Basics" / "Demo_List.psd"
     assert product.is_file()
-    assert _size(product) == (1136, 640)
 
     payload = json.loads(
         (tmp_path / reverse.STAGE / "report.json").read_text(encoding="utf-8")
     )
-    assert payload["incomplete"] == ["Basics/Main.xml"]
+    assert payload["incomplete"] == ["Basics/Demo_List.xml"]
     component = payload["components"][0]
-    assert component["plan"]["undrawn"], "the gap has to be named, not counted only"
-    # The lists and the runtime-filled loaders are now drawn or accounted for as
-    # placeholders; what is left is the group element.
-    assert "list" not in component["plan"]["undrawn"]
-    assert component["plan"]["placeholders"]["loader"] > 0
+    assert "list" in component["plan"]["undrawn"], component["plan"]["undrawn"]
+    assert any(
+        "flow" in reason for reason in component["walk"]["undrawn"]
+    ), component["walk"]["undrawn"]

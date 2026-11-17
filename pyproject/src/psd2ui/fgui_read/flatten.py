@@ -40,6 +40,25 @@ ITEM_CAPTION = "title"
 #: by a rule that needs the rendered size of every item, so they stay undrawn.
 LINEAR_LIST_LAYOUTS = frozenset({"", "column", "row"})
 
+#: Attributes that change how an element looks and that no writer here applies.
+#: Counted rather than ignored: a product that drops a tint without saying so
+#: reads as a faithful restore of a picture that does not look like the design.
+UNAPPLIED_ATTRIBUTES = (
+    "rotation",
+    "pivot",
+    "skew",
+    "anchor",
+    "flip",
+    "fillMethod",
+    "grayed",
+    "filter",
+    "aspect",
+)
+
+#: The same, for tags where ``color`` is *not* already used: on text it is the
+#: glyph colour and the text writer applies it.
+UNAPPLIED_COLOUR_TAGS = frozenset({"image", "movieclip", "jta", "loader", "graph"})
+
 
 class LayoutError(Exception):
     """A placement cannot be resolved into something drawable."""
@@ -216,9 +235,11 @@ def _place_node(
     width, height = _node_size(reading, node, home, scale)
     rect = Rect(round(x), round(y), round(width), round(height))
 
-    for name in ("rotation", "pivot", "skew", "anchor", "flip", "fillMethod"):
+    for name in UNAPPLIED_ATTRIBUTES:
         if node.attrs.get(name) not in (None, "0", "false"):
             findings._bump(findings.unsupported_attribute, name)
+    if node.tag in UNAPPLIED_COLOUR_TAGS and node.attrs.get("color"):
+        findings._bump(findings.unsupported_attribute, "color")
 
     visible = _visible_on_selected_page(node, controllers, findings)
     override = (overrides or {}).get(node.name) if node.tag in ("text", "richtext") else None
@@ -259,6 +280,10 @@ def _place_node(
         # A list with no items shows nothing; one whose items we failed to draw
         # is a gap.
         placeholder = not children and not node.items
+    elif node.tag == "group":
+        # An editor group is a box drawn around siblings; the members are their
+        # own display objects and are placed here independently.
+        placeholder = True
     elif node.tag in PICTURE_TAGS:
         resource = _resolve_resource(node, home, findings)
 
@@ -512,8 +537,14 @@ def _component_scale(
 def _visible_on_selected_page(
     node: model.DisplayObject, controllers: dict[str, str], findings: Findings
 ) -> bool:
-    """Whether a gear keeps this element on the page the still image shows."""
-    visible = True
+    """Whether this element is on the page the still image shows.
+
+    Two switches decide it, and both are the source saying "not here": the
+    ``visible`` attribute the designer set, and a ``gearDisplay`` that puts the
+    element on a page other than the selected one.
+    """
+    visible = node.attrs.get("visible") != "false"
+    elsewhere = False
     for gear in node.gears:
         if gear.tag not in ("gearDisplay", "gearDisplay2"):
             continue
@@ -522,10 +553,10 @@ def _visible_on_selected_page(
             continue
         pages = {page for page in gear.pages.split(",") if page}
         if pages and selected not in pages:
-            visible = False
-    if not visible:
+            elsewhere = True
+    if elsewhere:
         findings.hidden_by_gear += 1
-    return visible
+    return visible and not elsewhere
 
 
 def _lookup(package: model.Package, resource_id: str) -> model.Resource | None:

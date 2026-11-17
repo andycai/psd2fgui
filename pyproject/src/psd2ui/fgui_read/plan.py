@@ -244,8 +244,10 @@ def _unsupported(node: flatten.Placed) -> bool:
     """Whether a node that produced no layer is a gap rather than simply empty.
 
     An empty text object is empty in the editor too, so writing nothing is the
-    faithful answer and reporting it would cry wolf; a list, a loader or a shape
-    whose kind this writer does not know *is* a gap and is counted.
+    faithful answer and reporting it would cry wolf; a shape whose kind this
+    writer does not know *is* a gap and is counted.  A node the walk marked a
+    placeholder -- a loader with no url, an editor group -- produced no layer for
+    the same faithful reason, and ``record_undrawn`` files it apart.
     """
     return node.tag not in ("text", "richtext", "image", "movieclip", "jta", "component")
 

@@ -103,6 +103,21 @@ def test_a_loader_with_no_url_is_counted_as_a_placeholder(tmp_path: Path) -> Non
     assert built.undrawn == {}
 
 
+def test_an_editor_group_is_a_placeholder_not_a_gap(tmp_path: Path) -> None:
+    """A group is a box drawn around siblings; its members place themselves."""
+    _project(tmp_path)
+    (tmp_path / "assets" / "pkg" / "A.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?><component size="100,100"><displayList>'
+        '<group id="g" name="组" xy="0,0" size="100,100"/>'
+        "</displayList></component>",
+        encoding="utf-8",
+    )
+    built = _built(tmp_path)
+    assert built.layers == ()
+    assert built.placeholders == {"group": 1}
+    assert built.undrawn == {}
+
+
 def test_a_list_places_one_template_per_item(tmp_path: Path) -> None:
     _project(tmp_path)
     built = _built(tmp_path)
