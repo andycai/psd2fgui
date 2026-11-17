@@ -205,7 +205,10 @@ def _place_node(
 ) -> Placed:
     x = origin[0] + (node.xy[0] if node.xy else 0) * scale
     y = origin[1] + (node.xy[1] if node.xy else 0) * scale
-    width, height = _node_size(reading, node, package, scale)
+    # A placement may name another package's resource; the size, the resource and
+    # the component all have to be looked up where ``pkg`` says, not here.
+    home = _home(reading, node, package)
+    width, height = _node_size(reading, node, home, scale)
     rect = Rect(round(x), round(y), round(width), round(height))
 
     for name in ("rotation", "pivot", "skew", "anchor", "flip", "fillMethod"):
@@ -219,7 +222,7 @@ def _place_node(
     resource: model.Resource | None = None
 
     if node.tag == "component":
-        component = _resolve_component(node, package, findings)
+        component = _resolve_component(node, home, findings)
         if component is not None:
             inner_clip = clip
             if component.attrs.get("overflow") in ("hidden", "scroll"):
@@ -236,7 +239,7 @@ def _place_node(
                 overrides=_overrides(node),
             )
     elif node.tag in PICTURE_TAGS:
-        resource = _resolve_resource(node, package, findings)
+        resource = _resolve_resource(node, home, findings)
 
 
     return Placed(
@@ -348,6 +351,26 @@ def _lookup(package: model.Package, resource_id: str) -> model.Resource | None:
         if resource.id == resource_id:
             return resource
     return None
+
+
+def _home(
+    reading: reader.Reading, node: model.DisplayObject, package: model.Package
+) -> model.Package:
+    """The package *node*'s ``src`` belongs to.
+
+    A shared-library instance carries ``pkg`` -- the id of the package that owns
+    what it names -- and the forward direction writes exactly that shape, so
+    looking only in the placing package loses the whole subtree of a component
+    used by more than one screen.  An unknown id falls back to the placing
+    package so the miss is counted by id rather than raised.
+    """
+    target = node.attrs.get("pkg")
+    if not target or target == package.id:
+        return package
+    for candidate in reading.project.packages:
+        if candidate.id == target:
+            return candidate
+    return package
 
 
 def _lookup_component(
