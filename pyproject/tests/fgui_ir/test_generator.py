@@ -930,3 +930,47 @@ def test_an_unmarked_group_still_writes_no_group_element(tmp_path):
 
     assert [item.tag for item in items] == [schema.SCHEMA.display_text_tag]
     assert items[0].get(schema.SCHEMA.display_group_attr) is None
+
+
+def _ir_with_two_marked_groups() -> dict:
+    """A marked group holding another marked group holding one caption."""
+    ir = _ir_with_a_marked_group(marked=True)
+    ir["elements"]["g_outer"] = {
+        "kind": "group",
+        "uid": "u:outer",
+        "bbox": [0, 0, 80, 60],
+        "visible": True,
+        "group": True,
+        "children": ["g_block"],
+    }
+    ir["components"]["c_root"]["children"] = ["g_outer"]
+    ir["documents"][0]["nodes"]["u:outer"] = {"name": "outer", "uid": "u:outer"}
+    return ir
+
+
+def test_a_marked_group_inside_another_links_to_it(tmp_path):
+    """Nesting keeps one handle on the whole block, not two independent ones.
+
+    The runtime chains the link: every display object reads a group index in
+    ``GObject.Setup_AfterAdd`` (``GObject.cs:1984``, and ``GGroup`` calls that
+    base first), and ``internalVisible`` is ``_internalVisible && (group == null
+    || group.internalVisible)``.  So an inner group that names the outer one is
+    hidden, moved and faded with it.  Measured: none of the sample project's 27
+    groups is nested, so this shape comes from the runtime, not from the editor
+    project -- see the note on the ``#group`` rule in docs/psd-spec.md §2.4.16.
+    """
+    items = _written_display_list(_ir_with_two_marked_groups(), tmp_path)
+
+    groups = {item.get(schema.SCHEMA.display_id_attr): item for item in items}
+    caption, inner = items[0], next(
+        item
+        for item in items
+        if item.get(schema.SCHEMA.display_name_attr) == "group_block"
+    )
+    assert caption.get(schema.SCHEMA.display_group_attr) == inner.get(
+        schema.SCHEMA.display_id_attr
+    )
+    assert inner.get(schema.SCHEMA.display_group_attr) == groups["outer"].get(
+        schema.SCHEMA.display_id_attr
+    )
+    assert groups["outer"].get(schema.SCHEMA.display_group_attr) is None

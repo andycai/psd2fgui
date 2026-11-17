@@ -449,9 +449,12 @@ def group_element(
 
     It comes after the members it owns in the displayList, because it draws
     nothing -- its only job is to give one control (position, visibility) a
-    handle on the block.  Nested advanced groups are not written: measured in the
-    recorded project, none of the 27 groups contains another, and the editor
-    links a member to exactly one group.
+    handle on the block.  A group nested in another group names the outer one
+    through the same ``group`` attribute every member uses, so the runtime
+    chains the two: ``GObject.Setup_AfterAdd`` reads a group index for every
+    display object and ``internalVisible`` walks the chain.  Measured: none of
+    the recorded project's 27 groups is nested, so this shape is derived from
+    the runtime rather than read off the editor.
     """
     attributes: list[tuple[str, str]] = [
         (schema.SCHEMA.display_id_attr, node_id),
