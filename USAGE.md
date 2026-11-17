@@ -7,22 +7,16 @@ psd2ui 把 PSD 设计稿转换为 FairyGUI 工程。整条管线由**节点**组
 
 | 节点 | 命令 | 产物 | 依赖 |
 | --- | --- | --- | --- |
-| `parse` | `psd2ui parse` | `01-parse/` | 源 PSD |
-| `classify` | `psd2ui classify` | `02-classify/` | `parse` |
-| `assets` | `psd2ui assets` | `03-assets/` | `parse`、`classify` |
-| `ir` | `psd2ui uiir` | 输出根目录的 `uiir.json`（身份、链接、界面与包） | `parse`、`classify` |
-| `fgui` | `psd2ui fgui` | `06-fgui/` 报告 + `fguiproject/` | `parse`、`classify`、`assets`（IR 引擎还要求 `ir`） |
+| `ir` | `psd2ui uiir` | 输出根目录的 `uiir.json`（身份、链接、界面与包）、`psd2ui-assets/` 图片 | 源 PSD |
+| `fgui` | `psd2ui fgui` | `06-fgui/` 报告 + `fguiproject/` | `ir` |
 
 | 目标 | 管道 | 产出 |
 | --- | --- | --- |
-| `fgui` | parse → classify → assets → ir → fgui | FairyGUI 工程 |
+| `fgui` | ir → fgui | FairyGUI 工程 |
 
-`ir` 是条件节点：只有 FGUI 的 `ir` 引擎（或 `auto` 引擎遇上声明了包的文档）才进入管道，
-其余情况记为 `skipped`。图层名的作用分两处：`classify` 的 `auto` 模式不依赖命名，只用名字
-派生展示名/文件名，但名字尾部的 `@状态` 标记（`@up/@down/@over/@selected/@disabled`）会让
-按钮生成五页 controller（`0,up,1,down,2,over,3,selectedOver,4,disabled`）与每张状态美术的
-gearDisplay；`ir` 节点消费名字尾部的标记（`#btn`、`@down` 等）决定屏幕
-划分与组件语义（见 `docs/psd-spec.md` §3）。
+图层名里的标记是唯一的语义来源：尾部 `@状态` 标记（`@up/@down/@over/@selected/@disabled`）
+让按钮生成五页 controller（`0,up,1,down,2,over,3,selectedOver,4,disabled`）与每张状态美术的
+gearDisplay，`#btn`/`#slot=`/`#override=`/`#keep` 决定组件语义与复用（见 `docs/psd-spec.md` §3）。
 
 所有命令都在**仓库根**执行；`uv run --project pyproject` 使用 `pyproject/` 的工程定义但保持当前目录不变。
 
@@ -72,16 +66,13 @@ uv run --project pyproject psd2ui <command> --help
 | --- | --- | --- |
 | `build` | 组合节点并执行（目标只有一个：`fgui`），随后写验收报告 | 无（单份文档的入口） |
 | `clean` | 删除显式列出的产物目录 | 无 |
-| `parse` | 解析 PSD，写 `01-parse` 产物 | 无 |
-| `classify` | 解析结果 → 组件树，写 `02-classify` | `01-parse` |
-| `assets` | 导出、去重、切片图片资源，写 `03-assets` | `01-parse` |
-| `fgui` | 生成 FairyGUI 工程，写 `06-fgui` 报告 | `01-parse`、`02-classify`、`03-assets` |
-| `uiir` | 构建 FGUI 语义层 IR 与诊断（即 `ir` 节点） | 无 |
+| `uiir` | 构建 FGUI 语义层 IR 与诊断，切图（即 `ir` 节点） | 无 |
+| `fgui` | 由 `uiir.json` 生成 FairyGUI 工程，写 `06-fgui` 报告 | `uiir` 产物 |
 | `library` | 扫描组件库 PSD，写 `index.json` 并报告缺失的状态/槽位 | 无 |
 | `batch` | 对多份 PSD 各跑一遍整条管道，写共享 FairyGUI 工程与 `batch.json` | 无 |
 | `reverse` | 从 FairyGUI 编辑器工程还原 PSD，写 `07-reverse` | FairyGUI 工程 |
 
-辅助脚本（见[验收与回归检查](#验收与回归检查)）：`check_env.py`、`check_determinism.py`、`check_marker_panel.mjs`、`fgui_minimal_closure.py`、`export_components.py`、`compare_fgui_engines.py`、`check_performance.py`、`check_psd_structure.py`、`check_psd_spec.py`。
+辅助脚本（见[验收与回归检查](#验收与回归检查)）：`check_env.py`、`check_determinism.py`、`check_marker_panel.mjs`、`fgui_minimal_closure.py`、`export_components.py`、`check_performance.py`、`check_psd_structure.py`、`check_psd_spec.py`。
 
 ### PSD 放在哪
 
@@ -107,7 +98,7 @@ uv run --project pyproject psd2ui build fgui --src art/screens/bag.psd          
 
 目标名决定节点子集：`ir` 只在需要的引擎下进入管道。随后运行规范验收并写
 `acceptance.json`。任一节点失败立即中止，退出码非 0，标准错误指出失败的节点与其产物目录
-（`node parse (01-parse) failed (exit code 1)`）；全部成功退出码 0。
+（`node ir failed (exit code 1)`）；全部成功退出码 0。
 
 产物位置按约定，不需要参数（`--fgui-project` 只是覆盖默认值的出口）：
 
@@ -123,9 +114,6 @@ uv run --project pyproject psd2ui build fgui --src art/screens/bag.psd          
 | `--src <path>` | 文件路径 | 源 PSD（必填） |
 | `--out <dir>` | 目录，默认 `artifacts/<文档名>` | 中间产物目录（节点报告、manifest、验收报告） |
 | `--fgui-project <dir>` | 目录，默认 `fguiproject` | FairyGUI 工程 |
-| `--mode` | `suffix` \| `auto`（默认） | 分类模式：`suffix` 依据图层命名后缀（遗留），`auto` 只看结构 |
-| `--engine` | `auto`（默认）\| `legacy` \| `ir` | FGUI 生成器 |
-| `--variant <spec>` | 逗号分隔列表 | 分类前施加的 IR 级变换，见[变体运行](#变体运行) |
 | `--project-root <dir>` | 目录，默认 `.` | 每层身份与 FGUI item id 的相对基准；改它等于给所有身份改名（已发布的 `ui://` 地址也会变），CI 里当常量钉住 |
 | `--library-index <index.json>` | `psd2ui library` 写的索引 | 让屏幕里复制的组件归到库包（FGUI 端）：产物写跨包引用而不是副本；不带索引时同一组件按界面各存一份，见[组件库](#组件库索引与跨文件复用) |
 
@@ -154,48 +142,21 @@ uv run --project pyproject psd2ui build fgui --src art/screens/bag.psd          
 | 路径 | 内容 |
 | --- | --- |
 | `artifacts/ugui-demo/manifest.json` | 聚合清单：本次跑过的节点状态、已产出目标的产物清单、入口 `entries`、缺失字体与降级节点 |
-| `artifacts/ugui-demo/uiir.json` | 语义层（仅 FGUI 的 IR 引擎运行时产出） |
-| `artifacts/ugui-demo/acceptance.json` | 规范验收结论（仅规范运行产出） |
-| `artifacts/ugui-demo/acceptance-not-applicable.json` | 变体运行标记（仅变体运行产出，与上一行互斥） |
+| `artifacts/ugui-demo/uiir.json` | 语义层：屏、包、引用与资源切片 |
+| `artifacts/ugui-demo/acceptance.json` | 规范验收结论 |
 | `artifacts/ugui-demo/run.json` | 运行遥测（run id、耗时；不参与确定性比对） |
-| `artifacts/ugui-demo/01-parse/` | 图层、文字、样式、颜色、像素特征 |
-| `artifacts/ugui-demo/02-classify/` | 组件树与分类证据 |
-| `artifacts/ugui-demo/03-assets/` | 去重图片、去重记录、九宫格记录 |
+| `artifacts/ugui-demo/psd2ui-assets/` | 去重后的图片文件（`uiir.json` 的 `assets` 指向它们） |
 | `artifacts/ugui-demo/06-fgui/` | 生成报告 |
 | `artifacts/ugui-demo/06-fgui/closure.json` | FairyGUI 人工确认记录（见[人工确认项](#人工确认项-fgui-open)） |
 | `fguiproject/` | FairyGUI 工程（`game.fairy`；界面包在 `assets/<包>/Screen.xml` 有 `Screen` 组件，其余组件在 `assets/<包>/components/`，图片在 `assets/<包>/images/`） |
 
-### 变体运行
+### 验收报告（两项）
 
-`--variant` 在分类前对 IR 施加确定性变换，用于回归实验：
-
-| 变体 | 作用 |
-| --- | --- |
-| `scramble-names` | 全部图层名替换为确定性乱码（验证分类不依赖命名） |
-| `hide-layers` | 按固定步长丢弃若干节点（含子树），验证跳过留痕 |
-| `inject-duplicates` | 复制若干像素节点为相同兄弟（验证去重合并） |
-| `swap-fonts` | 文字层轮换为文档内不同字体（缺失字体时换不可安装字体，验证降级可见） |
-
-```bash
-uv run --project pyproject psd2ui build --src art/screens/ugui-demo.psd \
-    --variant scramble-names,inject-duplicates
-```
-
-变体运行的语义与规范运行有明确分界：
-
-- **不评估**规范验收：退出码只由阶段成败决定；产出 `acceptance-not-applicable.json`，逐项写明 `not-evaluated` 及原因。
-- **会覆盖**规范产物（`fguiproject/`）。回归实验请用 `pytest tests/e2e/test_variants.py`，它把每个变体隔离到各自临时目录。
-- 判断变体运行成功看退出码或 `manifest.json` 的 `stages`；判断规范产物达标看 `acceptance.json`。
-
-### 验收报告（五项）
-
-规范运行的 `acceptance.json` 固定五项，每项带 `method` 与 `status`：
+规范运行的 `acceptance.json` 固定两项，每项带 `method` 与 `status`：
 
 | 项 | method | 说明 |
 | --- | --- | --- |
-| `parse-fidelity` | automated | 解析产物与源 PSD 的图层数、文字图层数、画布尺寸一致 |
-| `asset-dedup` | automated | 去重记录确有合并组，且九宫格复用同一资源 |
-| `screen-assembly` | automated | FairyGUI 显示列表匹配组件树——入口唯一、每个子组件都在产物里；失败时在 `backends` 中指名 |
+| `screen-assembly` | automated | FairyGUI 显示列表里的组件与报告一致——入口唯一、显示列表点名的每个组件文件都在产物里；失败时在 `backends` 中指名 |
 | `fgui-open` | manual | 人工确认项，见下节 |
 
 任一失败即退出码非 0。
@@ -224,28 +185,19 @@ python3 pyproject/scripts/fgui_minimal_closure.py   # 默认写到 .tmp/fgui-min
 前面的节点必须已跑过（`psd2ui uiir` 就是 `ir` 节点的命令名）：
 
 ```bash
-uv run --project pyproject psd2ui parse    art/screens/ugui-demo.psd --out artifacts/ugui-demo
-uv run --project pyproject psd2ui classify --out artifacts/ugui-demo --mode auto
-uv run --project pyproject psd2ui assets   --out artifacts/ugui-demo
-uv run --project pyproject psd2ui uiir     art/screens/ugui-demo.psd --out artifacts/ugui-demo --assets
-uv run --project pyproject psd2ui fgui     --out artifacts/ugui-demo --project fguiproject
+uv run --project pyproject psd2ui uiir art/screens/ugui-demo.psd --out artifacts/ugui-demo --assets
+uv run --project pyproject psd2ui fgui --out artifacts/ugui-demo --project fguiproject
 ```
 
-各阶段独有参数：
+各阶段独有的参数：
 
 | 命令 | 参数 | 说明 |
 | --- | --- | --- |
-| `parse` | `--variant <spec>` | 同 build 的变体变换 |
-| `parse` | `--force` | 接受但无效（parse 总是原地覆盖），仅为与其他阶段对称 |
-| `classify` | `--mode suffix\|auto` | 分类模式（默认 auto） |
-| `classify` | `--scramble-names` | 分类前把图层名替换为确定性乱码 |
-| `assets` | `--enable-phash` | 额外合并感知相似的图片（默认只合并逐字节相同者） |
-| `assets` | `--phash-threshold <ratio>` | `--enable-phash` 生效时的相似度阈值 |
-| `fgui` | `--name <name>` | 该文档的包目录名（默认取文档名） |
+| `uiir` | `--assets` | 同时切图：去重后写 `psd2ui-assets/` 并把资源记录写进 `uiir.json` |
+| `uiir` | `--library-index <index.json>` | 让屏里复制的组按内容认回库包 |
 | `fgui` | `--project <dir>` | FairyGUI 工程目录，不存在则创建，存在则原地刷新 |
-| `fgui` | `--engine auto\|legacy\|ir` | `auto`（默认）按文档是否声明包选择引擎；`legacy` 强制一文件一包；`ir` 只读 `uiir.json`（需先 `uiir --assets`） |
 
-`build` 不带 `--variant` 时各节点均用默认参数；单独运行节点时的非默认参数（如 `classify --mode suffix`）生成的目录无法被确定性检查按默认参数重放复现，会如实报告不一致。只出一端或两端的运行，报告里只有与这些目标相关的验收条目。
+单独运行节点生成目录的确定性由 `pyproject/scripts/check_determinism.py` 负责：它以 `--quick` 重跑第一个阶段并逐字节比较。
 
 ## clean：删除产物
 
@@ -293,7 +245,7 @@ uv run --project pyproject psd2ui build fgui --src art/screens/shop.psd \
 
 （`art/screens/shop.psd` 是示例路径，换成实际的界面文档。）
 
-- 界面里**复制**来的组件按内容认回 kit 的定义，分三层：内容一致 → 实例；只有文字不同 → 实例加上文字覆盖；差异里含美术（颜色、图片、尺寸）→ 保留本地组并报 `LIB_COPY_DIVERGED`（判据见 [`docs/psd-spec.md`](docs/psd-spec.md) §2.4.14）。命中之后 kit 文档被读进同一次运行并作为独立包写出，界面那一侧写的是**跨包引用**（`src`/`pkg`/`fileName`），不是组件的副本。这条需要 `ir` 节点（`--engine ir`，或 `auto` 遇上包路径下的文档）；
+- 界面里**复制**来的组件按内容认回 kit 的定义，分三层：内容一致 → 实例；只有文字不同 → 实例加上文字覆盖；差异里含美术（颜色、图片、尺寸）→ 保留本地组并报 `LIB_COPY_DIVERGED`（判据见 [`docs/psd-spec.md`](docs/psd-spec.md) §2.4.14）。命中之后 kit 文档被读进同一次运行并作为独立包写出，界面那一侧写的是**跨包引用**（`src`/`pkg`/`fileName`），不是组件的副本。这条需要 `ir` 节点；
 - 复用只能**跨文件**：一个 PSD 就是一个包，屏所在的那份文档里没有「本文件的库」，要复用的结构得放进 `art/library/` 下的另一份 kit。索引的作用是告诉构建该读哪几份 kit，并省掉逐个扫描；
 - 不带索引时同一组件在每个界面各存一份，包之间互不认账；链接的智能对象走链接路径，不受影响；
 - 哈希与 id 都对不上的组件报 `LIB_UNKNOWN_COMPONENT` 警告，并按图片处理（本身就带标记、或被多处引用的对象不报：它不靠库就已是组件）。
@@ -322,8 +274,7 @@ uv run --project pyproject python pyproject/scripts/export_components.py \
 
 ```bash
 uv run --project pyproject psd2ui batch art/screens/Main.psd art/screens/Popup.psd --out artifacts/batch
-uv run --project pyproject psd2ui batch art/screens/a.psd art/screens/b.psd --out artifacts/batch \
-    --fgui-engine ir --dry-run
+uv run --project pyproject psd2ui batch art/screens/a.psd art/screens/b.psd --out artifacts/batch --dry-run
 ```
 
 - 位置参数给文件或目录；目录只取第一层 `.psd`，按路径排序并去重（顺序不依赖 shell 展开）；
@@ -337,8 +288,6 @@ uv run --project pyproject psd2ui batch art/screens/a.psd art/screens/b.psd --ou
 | --- | --- |
 | `--out <dir>` | 必填；每份文档的子目录与 `batch.json` 都写在这里 |
 | `--fgui-project <dir>` | 共享工程目录（默认 `fguiproject`） |
-| `--mode`、`--variant` | 同 `build` |
-| `--fgui-engine legacy\|ir` | 默认 `legacy`（注意与 `build --engine` 的默认 `auto` 不同） |
 | `--stop-on-error`、`--dry-run` | 见上 |
 
 它故意一次只跑一份文档：多份文档写同一个 `fguiproject/`，同时进行会互相覆盖；并行是另一次变更，不是一个开关。
@@ -404,7 +353,7 @@ demo 屏实测：3 处差异，全部是 `PingFang SC` 在本机不存在导致�
 
 一个 PSD 就是一个包，一张画布就是那个包的全部内容：界面包在包根生成 `Screen` 组件，库包只有组件与图片。图层名里的 `#screen`/`#lib` 不再声明包，`#comp` 已取消（三个 token 仍会被剥掉，但不再决定任何东西；写了会报 `UNKNOWN_MARKER` 以外无其它效果）。
 
-**`build` 也按这条规则出包。** `build` 的 fgui 阶段用 `--engine auto`（默认）：路径承诺了包的文档（`screens/` 或 `library/` 下）由语义层生成，一个文档一个包；不在约定下的旧文档仍按一文件一包走 legacy 引擎，产物与从前逐字节相同。
+**`build` 也按这条规则出包。** `build` 只有一个引擎：路径承诺了包的文档由语义层生成，一个文档一个包；不在约定下的文档在 `ir` 节点就报 `PACKAGE_PATH` 交错下，不会静默出一份按文件名命名的产物。
 
 ### 检查输入 PSD（不写任何文件）
 
@@ -497,13 +446,13 @@ uv run --project pyproject psd2ui uiir art/screens/ugui-demo.psd --out artifacts
 # 单元与端到端测试（全量）
 uv run --project pyproject pytest -q
 
-# 端到端、变体回归与验收项
+# 端到端与验收项
 uv run --project pyproject pytest pyproject/tests/e2e pyproject/tests/acceptance -q
 
 # 环境体检：缺项打印修复命令；--strict 连阶段工具（Node、ofgui...）也当失败
 uv run --project pyproject python scripts/check_env.py --strict
 
-# 确定性检查：--quick 只重放比对 01-parse；默认重放全部阶段并比对阶段目录与 manifest.json
+# 确定性检查：--quick 只重放比对第一阶段；默认重放全部阶段并比对阶段目录与 manifest.json
 python3 pyproject/scripts/check_determinism.py artifacts/ugui-demo --quick
 python3 pyproject/scripts/check_determinism.py artifacts/ugui-demo
 # --full 再比对规范产物 fguiproject/
@@ -521,9 +470,6 @@ uv run --project pyproject python scripts/check_psd_structure.py art/library/通
 uv run --project pyproject python scripts/check_psd_structure.py --list-codes
 
 # 两个 FGUI 引擎对同一份 PSD 的差异清单（报告，不是门禁）
-uv run --project pyproject python scripts/compare_fgui_engines.py art/screens/ugui-demo.psd
-
-# 阶段耗时基线（报告，不是门禁；取多轮中位数）
 uv run --project pyproject python scripts/check_performance.py art/screens/ugui-demo.psd
 ```
 
@@ -532,13 +478,11 @@ uv run --project pyproject python scripts/check_performance.py art/screens/ugui-
 ## 常见注意事项
 
 1. **产物与遥测分离**：`manifest.json` 必须逐字节确定（可比对），`run.json` 每次运行可变。判断两次运行是否等价比对前者，忽略后者。
-2. **确定性口径**：FairyGUI 工程原地刷新，同一份文档同一次输入两次运行逐字节一致；换引擎或换 `--project-root` 才会改变产物。
-3. **隐藏层两链不同**：uiir 链保留带状态/`#keep` 标记的隐藏层；build 链（含 `auto` 模式）整棵丢弃隐藏层。
-4. **suffix 模式是遗留**：仅 `build --mode suffix` 消费 v1 后缀词表（`.btn`、`.sv`…）；uiir 链不识别这些后缀。新 PSD 按 `psd-spec.md` 第 3 节标记表达语义。
-5. **组件类型判定不依赖命名**（build `auto` 模式）：改图层名不影响产物结构；内容相同的图片合并为同一份资源，合并只认结构等价（九宫格角区/边区逐字节相等且 border 相同）。
-6. **变体运行覆盖规范产物**：`build --variant` 仍写 `fguiproject/` 的规范位置，做完变体实验后要重建规范产物请重跑不带 `--variant` 的 `build`。
-7. **FairyGUI 人工项**：`fgui-open` 只认 `06-fgui/closure.json` 的 `verified` 字面真值；没有人工确认前它是 `pending`，不代表失败，也不代表通过。
-8. **本机无 Photoshop 属预期**：逐层渲染会记 `RENDER_FALLBACK` 警告（psd-tools 只画描边一类样式）；整屏真值（PSD 内置合并图）不需要 Photoshop。
-9. **组件库索引会过期**：`psd2ui library` 写的 `index.json` 不会跟随 kit 变动；改了 kit 就重跑，否则构建按旧哈希与旧 id 归并，报出来的 `LIB_UNKNOWN_COMPONENT` 也指向旧结论。
-10. **`--project-root` 是常量，不是偏好**：它决定每层身份与 FGUI item id，进而决定 `ui://` 地址；CI 与本地必须给同一个值，否则同一份文档得到两套身份。
-11. **跨包引用只在带索引时产生**：不带 `--library-index` 时界面里的副本各自成组件、不指向库包；`reverse` 与 `batch` 都不消费索引。
+2. **确定性口径**：FairyGUI 工程原地刷新，同一份文档同一次输入两次运行逐字节一致；换 `--project-root` 才会改变产物。
+3. **隐藏层**：只有带状态/`@page`/`#keep` 标记的隐藏层（以及包含它们的组）会留在产物里，其余隐藏子树整棵丢弃并在 `diagnostics` 留痕。
+4. **组件类型判定不依赖命名**：改图层名不影响产物结构；内容相同的图片合并为同一份资源，合并只认结构等价（九宫格角区/边区逐字节相等且 border 相同）。
+5. **FairyGUI 人工项**：`fgui-open` 只认 `06-fgui/closure.json` 的 `verified` 字面真值；没有人工确认前它是 `pending`，不代表失败，也不代表通过。
+6. **本机无 Photoshop 属预期**：逐层渲染会记 `RENDER_FALLBACK` 警告（psd-tools 只画描边一类样式）；整屏真值（PSD 内置合并图）不需要 Photoshop。
+7. **组件库索引会过期**：`psd2ui library` 写的 `index.json` 不会跟随 kit 变动；改了 kit 就重跑，否则构建按旧哈希与旧 id 归并，报出来的 `LIB_UNKNOWN_COMPONENT` 也指向旧结论。
+8. **`--project-root` 是常量，不是偏好**：它决定每层身份与 FGUI item id，进而决定 `ui://` 地址；CI 与本地必须给同一个值，否则同一份文档得到两套身份。
+9. **跨包引用只在带索引时产生**：不带 `--library-index` 时界面里的副本各自成组件、不指向库包；`reverse` 与 `batch` 都不消费索引。

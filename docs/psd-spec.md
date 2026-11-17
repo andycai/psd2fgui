@@ -2,7 +2,7 @@
 
 > 本文是 psd2ui 项目中 **PSD 图层命名与输入结构的唯一权威规范**。
 > 用途：① harness 检查输入源 PSD 是否符合规范；② 旧项目 PSD 改造的参考；③ 图层命名规范的唯一权威。
-> 本文件取代 [`PSD转FairyGUI工程规范_v1.md`](PSD转FairyGUI工程规范_v1.md) 中的命名规范部分；v1 的 TAG 体系不再受支持（见[第 5 节](#5-legacy-后缀标注体系)）。
+> 本文件取代 [`PSD转FairyGUI工程规范_v1.md`](PSD转FairyGUI工程规范_v1.md) 中的命名规范部分；v1 的 TAG 体系不再受支持，其代码也已删除（见[第 5 节](#5-v1-后缀已移除)）。
 > 语义出处：标记语言实现于 `pyproject/src/psd2ui/uiir/`（词表闭集 `markers.py` 的 `MARKER_CODES`），结构检查实现于 `uiir/document.py`、`uiir/screens.py`、`uiir/smartobjects.py`，智能对象的出图/组件判定实现于 `uiir/build.py`。代码与本文**必须一致**：不一致即缺陷，以评审后的本文为准修复代码或本文（见[第 8 节](#8-修订规则)）。
 
 ## 0. 适用范围与链路
@@ -13,7 +13,7 @@
 | --- | --- | --- | --- |
 | `ir` 节点（FGUI 语义层） | `psd2ui uiir <psd> [--check]`，或 `build fgui` 的 IR 引擎 | 名字尾部的**标记**（`#btn`、`@down`、`@page:x`）实际决定屏幕划分、组件根、状态、隐藏层保留、九宫格、槽位覆盖 | **本文权威管辖** |
 | `classify` + 三端节点 | `psd2ui build [target …] --src <psd>` | 默认 `auto` 模式**不消费**名字做分类，只用名字派生展示名/文件名；但会解析图层名尾部的 `@状态` 标记写进 component-tree 节点，fgui 端据 `@up/@down/@over/@selected/@disabled` 生成五页 controller（`0,up,1,down,2,over,3,selectedOver,4,disabled`）与每张状态美术的 gearDisplay | 命名无硬性要求（见[第 4 节](#4-命名与身份约定)） |
-| `classify` 遗留模式 | `psd2ui build --src <psd> --mode suffix` | 名字尾部的 v1 后缀（`.btn`、`.sv`…）决定组件类型 | **legacy，不再作为新 PSD 依据**（[第 5 节](#5-legacy-后缀标注体系)） |
+| `classify` 遗留模式 | 已删除 | 名字尾部的 v1 后缀（`.btn`、`.sv`…）决定组件类型 | **代码与词表全删，任何链都不读后缀**（[第 5 节](#5-v1-后缀已移除)） |
 
 本文其余部分以 **`ir` 节点**为权威基准。harness 检查输入 PSD 时，以第 2、3 节为判据。
 
@@ -58,7 +58,7 @@
 | 2.3.1 | 隐藏层默认被**丢弃**（不出现在产物里） | 无违规（行为） | — |
 | 2.3.2 | 要保留隐藏层，名字尾部须带 `@状态` / `@page:名` / `#keep` 之一，或其后代带（旧文件里带 `#screen` / `#lib` 的层同样保留：这两个 token 仍按标记解析，见 3.2） | 无违规（行为） | `not layer.visible` 且无上述标记 → 该层不会进产物 |
 
-注意：uiir 链保留带状态标记的隐藏层；legacy `build` 链是**整棵丢弃**隐藏层（[第 5 节](#5-legacy-后缀标注体系)）。两链对同一 PSD 的可见性处理不同。
+注意：只有带状态标记、`@page` 或 `#keep` 的隐藏层（及其祖先组）会留在产物里，其余隐藏子树整棵丢弃并在 `diagnostics` 留痕。
 
 ### 2.4 智能对象与复用
 
@@ -125,7 +125,7 @@ art/
 
 1. `screens/**/<名>.psd` → 界面包：包名 = 文件名去掉扩展名；整个画布是包，包根生成 `Screen` 组件，图片写 `<包>/images/`。
 2. `library/<包名>/<文件>.psd`、`library/<包名>.psd` → 组件库包：包名 = `<包名>`；顶层节点（组**或智能对象**）是组件，写 `<包>/components/`。
-3. 其余路径 → 声明不了包：检查器报 `LAYOUT_NO_PACKAGE`（错误），语义层（IR 引擎）拒绝出包；旧版 legacy 生成器仍能读这份文档，但它的组件划分来自 v1 的名字后缀，与包约定无关（见下「谁来出包」）。
+3. 其余路径 → 声明不了包：检查器报 `LAYOUT_NO_PACKAGE`（错误），语义层拒绝出包（`PACKAGE_PATH`）。
 
 最近的一层约定目录胜出（`library/kit/screens/Shop.psd` 是界面包 `Shop`）。文档内部不再有第二个包：组名、图层名、`#screen`/`#lib` 都不声明包，整份文档就是一个包。旧版 `RootUI > Modules > <模块> > <界面>` 固定目录、`__` 前缀、以及 `#screen`/`#lib` 标记都已取消。
 
@@ -240,37 +240,14 @@ value    := 1*( 字母 / 数字 / "," / "_" / "-" / "." )
 3. **标记剥离**：`#` 之后的标记解析后从展示名剥掉（名字只影响展示名，不影响身份）；屏名/包名不再取名字，只取路径（见 2.2）。
 4. **组件实例名**：一个实例的名字取**该实例自己的图层名**（转写成 ASCII，但不加类型前缀——放置的名字是标签，不是资源），不取组件的定义名——同一定义的多个放置是多个控件，必须能被分别引用。同一 displayList 内两个实例同名时（复制图层是常态），后出现的追加计数后缀（`ka_pian2`、`ka_pian3`…），替换逐条记进 `06-fgui/report.json` 的 `instance_renames`，不静默改名。
 5. **身份格式**（供 harness 核对产物，不是输入要求）：图层实例 `<docKey>:layer:<layer_id>`；整画布界面 `<docKey>:canvas`；组件 `so:<unique_id>`；`docKey` = 相对项目根的路径去扩展名，项目根由 `--project-root` 给出（默认 cwd）——同一项目里它是常量，改它等于给每层身份与每个 FGUI item id 改名。**库文档例外**：`library/**` 的文档参与 uid 计算时用**包名**代替 `docKey`（`<包名>:layer:<layer_id>`、`<包名>:canvas`），因为 kit 拆文件是 Photoshop 的性能手段，不该换 id；跨包搬文件则换 id，那是另一个组件。同包两文件撞同一个 `layer_id` → `LAYER_ID_ACROSS_FILES`。缺失图层 ID 的层（`layer_id < 0`）兜底身份为 `<docKey>:path:<父链哈希>:<序号>`（该身份对插入兄弟不稳定，2.1.1 的错误就是要拦住它）；全文档缺失时另报 `LAYER_ID_FALLBACK` 警告。
-6. **build 链（默认 `auto` 模式）**：不用图层名判定组件类型，对命名没有任何硬性要求；清洗/去重实现点同为 `classify/naming.py`。`--mode suffix` 遗留模式见第 5 节。
+6. **命名不参与判定**：不用图层名判定组件类型，对命名没有任何硬性要求；清洗/去重实现点是 `generate/fgui_ir/naming.py`。名字只决定展示名、文件名与 `<Package>Ids.cs` 里的常量名。
 7. **id 常量**：每个包另外写一份 `<Package>Ids.cs`（`fguiproject/assets/<包名>/`），把 `name → item id` 写成 `public const string`。名字可以改，id 不能——要让代码稳定引用一个控件，就引常量。
 
-## 5. Legacy 后缀标注体系
+## 5. v1 后缀（已移除）
 
-> **状态：遗留。** 仅 `psd2ui build --mode suffix` 消费。uiir 链**不识别、不映射、不迁移**这些后缀——在 uiir 链里 `X.btn` 就是一个叫 `X.btn` 的普通名字（v2 决策：不兼容旧 TAG）。新 PSD 一律按第 3 节标记 + 结构表达语义，不再使用后缀。
+> **状态：不存在。** v1 的后缀词表（`.btn`、`.sv`…）连同它的分类器、`component_rules.json` 与 `--mode suffix` 一起删了。任何链都不再读后缀：`X.btn` 就是一个叫 `X.btn` 的普通名字，与 `X` 没有关系。
 
-词表（`pyproject/src/psd2ui/rules/component_rules.json`）：
-
-| 后缀 | 组件类型 |
-| --- | --- |
-| `.btn` `.tmpbtn` | button |
-| `.sv` | scrollview |
-| `.sld` | slider |
-| `.tg` | toggle；若点前部分（stem，不区分大小写）含子串 `item` → checkbox |
-| `.ipt` | input |
-| `.dpd` | dropdown |
-| `.label` `.tmptxt` `.tips` `.iptlb` | label |
-| `.img` `.mark` `.fill` `.fillcolor` `.filled` `.vbar` `.vbarbg` `.bg` `.sliced` | image |
-
-匹配语义（实测自 `classify/rules.py` 的 `SuffixMode.lookup`）：
-
-- 取名字**最后一个小数点之后的整段**作为后缀（`icon.v2.bg` 只认 `.bg`），不区分大小写。
-- 名字里**没有点**时整名当作后缀：`btn`、`Btn` 都会命中 `.btn` 家族；含空格的名字（`close btn`）不命中。
-- 命中 → 组件类型即该家族，置信度 1；未命中 → 按图层 kind 兜底（group→container、pixel→image、type→label），置信度 0.6。
-
-`build` 链对 PSD 的其余假设（与 uiir 链不同，改造时注意）：
-
-- **隐藏层整棵丢弃**（无状态保留机制）。
-- 源文档按 **2x** 创作（`CANVAS_SCALE=2`，IR 原样上报 `scale`）。
-- 蒙版、剪切蒙版、智能对象、调整层、填充层**降级栅格化**为像素层（记录 reason）；填充层/调整层的栅格化已知不忠实。
+新 PSD 一律按第 3 节的标记表达语义。旧稿的改法见 [6.2](#62-v1-后缀--新规范映射) 的逐条映射表——那张表是给人看的迁移指引，不是机器的规则。
 
 ## 6. 旧 PSD 改造指引
 
@@ -281,7 +258,7 @@ value    := 1*( 字母 / 数字 / "," / "_" / "-" / "." )
 1. **用 Photoshop 重新存盘**（另存一次即可）。目的：补齐 `layer_id`。
    验证：`uv run --project pyproject psd2ui uiir <psd> --check` 无 `LAYER_ID_MISSING` / `LAYER_ID_FALLBACK` / `LAYER_ID_DUPLICATE`。
 2. **剥离全部 v1 后缀**：`X.btn` → `X`。后缀在 uiir 链是普通名字，不剥也能跑，但会污染展示名与检索；剥离是规范要求。
-   验证：图层名不再匹配第 5 节词表（可用正则 `\.(btn|tmpbtn|sv|sld|tg|ipt|dpd|label|tmptxt|tips|iptlb|img|mark|fill|fillcolor|filled|vbar|vbarbg|bg|sliced)$` 扫描）。
+   验证：图层名不再匹配 v1 后缀（可用正则 `\.(btn|tmpbtn|sv|sld|tg|ipt|dpd|label|tmptxt|tips|iptlb|img|mark|fill|fillcolor|filled|vbar|vbarbg|bg|sliced)$` 扫描）。
 3. **按包归位**（仅当文件还没放在约定目录下）：界面 PSD 移到 `art/screens/<名>.psd`（一屏一个文件），组件库移到 `art/library/<包名>/<文件>.psd`；工作层级怎么套都行，导出不看它们。
    验证：`--check` 无 `PACKAGE_PATH`。
 4. **复用改智能对象**：普通复制 SO（同 `unique_id`）= 多实例；「通过拷贝新建」= 变体；跨 PSD 共享改为链接 SO，目标文件放哪里不限，库包由目标 PSD 的路径声明。单个、不跨文件复用的智能对象**不用打标记**，按图片出图（[2.4.8](#24-智能对象与复用)）。
@@ -428,7 +405,7 @@ IR 侧把有图的形状当图片元素输出；没有图的（裁剪层，其�
 
 两条名字启发式（`ROLE_NAME_WITHOUT_MARKER` 与 `DUPLICATE_COMPONENT_NAME`）直接与第 1 节「名字不是身份」相抵：它们只因为「名字说的和产物做的不一样」才存在，所以**只能是提示**，不得升为错误或警告。
 
-名字里的角色**按两种语言的原有优先级读**：先看 v1 后缀（第 5 节，`pyproject/src/psd2ui/rules/component_rules.json` 是机械真源，经 `SuffixMode.lookup` 判定，含 `suffix.stem_override`），再看 `ROLE_NAME_HINTS` 词表。所以 `DropdownItem.tg` 是「像 #toggle」而不是「像 #combo」——虽然名字里有 `dropdown`。后缀判出的类型经 `generate/fgui_ir/mapping.py` 的 `ROLE_TYPES` 取反得到角色码（不另写一张表），其中 `checkbox` 折叠到 `#toggle`：3.2 对 `#toggle` 的释义就是「开关/勾选组件」。后缀对应的类型没有角色码时（`.label`、`.bg`）不报：那些名字声明的是「不是控件」，没有标记可讨。
+名字里的角色**按标记与词表读**：标记（如 `#toggle`）优先，未打标记时看 `ROLE_NAME_HINTS` 词表（`scripts/check_psd_spec.py`）——`DropdownItem` 看起来像 `#toggle` 因为词表里 `toggle/checkbox/勾选/开关` 命中，不是因为名字里有 `dropdown`。词表声明的角色没有对应控件时（`Panel`、`Background`）不报：那些名字没声明任何控件。
 
 词表只收能映射到 3.2 角色码的词（`btn`/`按钮` → `#btn`）；「页签」「图标」这类名字不声称任何角色，不造建议——这正是 3.1 对 `UNKNOWN_MARKER` 的同一个理由：误报一多，读者会忽略整个码。
 
@@ -445,7 +422,7 @@ uv run --project pyproject python scripts/check_psd_spec.py art/screens/ugui-dem
 
 ## 8. 修订规则
 
-1. **词表的单一机械真源**在代码：标记闭集 = `MARKER_CODES`，后缀闭集 = `pyproject/src/psd2ui/rules/component_rules.json`。本文是规范的权威表述；代码是执行者。两者不一致 = 缺陷，须在同一变更中同时修复（不允许文档先行而代码滞后的漂移窗口）。
+1. **词表的单一机械真源**在代码：标记闭集 = `MARKER_CODES`。本文是规范的权威表述；代码是执行者。两者不一致 = 缺陷，须在同一变更中同时修复（不允许文档先行而代码滞后的漂移窗口）。
 2. 修改词表、匹配语义、结构要求任一项，都必须同步更新本文，并跑一致性对拍（[第 9 节](#9-一致性对拍harness-自检)）。
 3. 本文档只依据**实测**行为修订；引用代码写符号名（如 `markers.parse`），不写行号。
 
@@ -457,12 +434,8 @@ uv run --project pyproject python scripts/check_psd_spec.py art/screens/ugui-dem
 uv run --project pyproject python - <<'PY'
 from psd2ui.uiir import markers
 from psd2ui.uiir.diagnostics import ERROR_CODES, WARNING_CODES
-from psd2ui.classify.rules import load_rules
 
-marker_codes = sorted(markers.MARKER_CODES)
-suffixes = sorted(s for f in load_rules().suffix_mode.families for s in f.suffixes)
-print("markers:", marker_codes)
-print("suffixes:", suffixes)
+print("markers:", sorted(markers.MARKER_CODES))
 print("errors:", sorted(ERROR_CODES))
 print("warnings:", sorted(WARNING_CODES))
 PY
@@ -477,9 +450,8 @@ uv run --project pyproject pytest scripts/tests/test_check_psd_spec.py -q
 把上面的输出与本文逐一对拍：
 
 1. 第 3.2 节标记词表 ↔ `markers` 行；
-2. 第 5 节后缀词表 ↔ `suffixes` 行；
-3. 第 7.2/7.3 节诊断码 ↔ `errors` / `warnings` 行；
-4. 第 7.4 节结构检查码 ↔ `--list-codes` 的两行；
-5. 第 7.5 节规范报告码 ↔ 该测试（`test_local_codes_are_documented`）与 `test_rule_table_covers_both_upstream_closed_sets`。
+2. 第 7.2/7.3 节诊断码 ↔ `errors` / `warnings` 行；
+3. 第 7.4 节结构检查码 ↔ `--list-codes` 的两行；
+4. 第 7.5 节规范报告码 ↔ 该测试（`test_local_codes_are_documented`）与 `test_rule_table_covers_both_upstream_closed_sets`。
 
 任一集合不一致即本规范失效，先修一致再交付。

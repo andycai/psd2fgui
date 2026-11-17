@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # mozi-psd2ui
 
-一份 PSD → FairyGUI 工程（本仓库只有这一端）。解析与分类分离，组件类型默认由结构判定而非图层命名。**所有命令都在仓库根执行**，用 `uv run --project pyproject`（只换工程定义，不改当前目录）；在 `pyproject/` 里执行会把产物路径落错位置。
+一份 PSD → FairyGUI 工程（本仓库只有这一端）。组件类型由标记与结构判定，不由图层命名判定。**所有命令都在仓库根执行**，用 `uv run --project pyproject`（只换工程定义，不改当前目录）；在 `pyproject/` 里执行会把产物路径落错位置。
 
 ## 开工前读什么
 
@@ -25,13 +25,11 @@ disable-model-invocation: true
 | 走整条管道 | `psd2ui build --src art/screens/<name>.psd` | `artifacts/<name>/`、`fguiproject/` |
 | 写明目标 | `psd2ui build fgui --src art/screens/<name>.psd` | 同上（唯一目标） |
 | 只验证 PSD 能否构建 | `psd2ui uiir <psd> --check` | 无（stdout 诊断 + 退出码） |
-| 只验证图层层级（v1 结构） | `python scripts/check_psd_structure.py <psd\|dir>` | 无 |
+| 只验证图层层级 | `python scripts/check_psd_structure.py <psd\|dir>` | 无 |
 | 多份 PSD 批量 | `psd2ui batch <psd...> --out artifacts/batch` | 每文档一个子目录 + 汇总 |
 | 生成 FGUI 语义层 IR | `psd2ui uiir <psd> --out artifacts/uiir [--assets]` | `uiir.json`（+ 资源） |
 | 组件库索引 | `psd2ui library <目录，默认 art/library>` | `index.json` |
 | FGUI 工程反向还原 PSD | `psd2ui reverse <fairy-project> --out <dir> --all` | `<out>/07-reverse/` |
-
-默认分类模式 `auto` 只看结构；`--mode suffix` 是 v1 遗留词表，只用于旧基线。
 
 ## 配方
 
@@ -62,11 +60,11 @@ uv run --project pyproject psd2ui build fgui --src art/screens/<name>.psd
 - 看 `manifest.json` 的节点状态确定是哪个节点（`run.json` 只有遥测，别当判据）；上游产物已在时只重跑该节点，不要在整条链路上盲试：
 
 ```bash
-uv run --project pyproject psd2ui parse    art/screens/<name>.psd --out artifacts/<name>
-uv run --project pyproject psd2ui classify --out artifacts/<name> --mode auto
-uv run --project pyproject psd2ui assets   --out artifacts/<name>
-uv run --project pyproject psd2ui fgui     --out artifacts/<name> --project fguiproject
+uv run --project pyproject psd2ui uiir art/screens/<name>.psd --out artifacts/<name> --assets
+uv run --project pyproject psd2ui fgui --out artifacts/<name> --project fguiproject
 ```
+
+- **两节点**：`uiir` 直读 PSD，写 `uiir.json` + 切图；`fgui` 只读 `uiir.json`，不回读 PSD。
 
 - 诊断里的 `doc_key` / 产物名与 PSD 文件名不是一回事。中文文件名会报 `NAME_NOT_IDENTIFIER`，模型不替用户音译；要改就在 `ui_project.json` 的 `names` 里显式给 ASCII 名，先问用户。
 
@@ -91,9 +89,9 @@ python3 pyproject/scripts/check_determinism.py artifacts/<name> --full # 再比�
 - **清单只有一个写者**：各阶段只写自己的 `<out>/<NN-stage>/stage.json`，聚合只由 `manifest.aggregate()` 写，哈希从磁盘重算。
 - **解析不分类**：`parse/` 只说「有什么」，组件类型只在 `classify/`；生成器只吃分类产物，不回读解析结果补信息。
 - **资源合并只认结构等价**（九宫格角区/边区逐字节相等且 border 相同），禁止相似度 + 颜色容差。
-- **隐藏层两链不同**：`uiir` 链保留带 `@状态`/`@page:`/`#keep` 的隐藏层；`build` 链整棵丢弃。
-- **确定性口径**：同输入、同参数、同 `--project-root` 的两次运行必须逐字节一致；换引擎或换 `--project-root` 才会改变产物。
-- **产物目录**：`--variant` 会覆盖规范产物（仍写 `fguiproject/` 的固定位置），实验后要重建不带变体的那一份；`clean` 只删显式列出的目录，无通配符、无默认值，要么全删要么不删。
+- **隐藏层**：只有带 `@状态`/`@page:`/`#keep` 的隐藏层（及其祖先组）会留在产物里，其余隐藏子树整棵丢弃并在 `diagnostics` 留痕。
+- **确定性口径**：同输入、同参数、同 `--project-root` 的两次运行必须逐字节一致；换 `--project-root` 才会改变产物。
+- **产物目录**：`clean` 只删显式列出的目录，无通配符、无默认值，要么全删要么不删。
 - **本机通常没有 Photoshop**：逐层渲染记 `RENDER_FALLBACK`，整屏真值用 PSD 内置合并图，不需要 Photoshop。
 
 ## 交付时怎么报
