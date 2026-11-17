@@ -116,6 +116,28 @@ def test_a_type_layer_is_reported_as_text(tmp_path: Path) -> None:
     assert built.text_regions
 
 
+def test_a_type_layer_may_outgrow_its_box_around_its_anchor() -> None:
+    """A caption wider than its box is the design, not a defect.
+
+    The editor writes a ``singleLine`` caption in a box a few pixels wide and lets
+    the type overflow it symmetrically; it shrink-fits others, and a substituted
+    face changes the ink's size either way -- so the declared box and the ink box
+    never agree.  What does stay checkable is the anchor the type hangs off.
+    """
+    declared = check.Node(
+        "title", "type", (100, 100, 140, 140), text=True, anchor=("center", "middle")
+    )
+    wider = check.Node("title", "type", (90, 105, 150, 145), text=True)
+    problems: list[check.Problem] = []
+    check._compare(declared, wider, "", problems)
+    assert problems == []
+
+    moved = check.Node("title", "type", (140, 105, 200, 145), text=True)
+    shifted: list[check.Problem] = []
+    check._compare(declared, moved, "", shifted)
+    assert shifted, "a caption that left its box must still be reported"
+
+
 def test_a_difference_inside_a_region_is_explained() -> None:
     left = np.zeros((20, 20, 3), dtype=int)
     right = left.copy()

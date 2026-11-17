@@ -29,7 +29,7 @@ from psd2ui.fgui_read import plan as plan_module
 #: and psd-tools round ink boxes differently, and one pixel is not a defect.
 SLACK = 1
 
-#: How far a text layer's ink may sit outside the box the design declares.  A PSD
+#: How far a text layer's ink may sit from where the design anchors it.  A PSD
 #: type layer carries the ink extent, not a declared box, so the two are never
 #: equal -- but a text that landed in the wrong place (measured: 226px off, from
 #: reading one reply's box format as another's) is nowhere near this close.
@@ -71,9 +71,11 @@ class Node:
     box: tuple[int, int, int, int] | None = None
     visible: bool = True
     children: tuple[Node, ...] = ()
-    #: A type layer's box is its ink, so it is checked by containment rather than
-    #: by equality with the declared box.
+    #: A type layer's box is its ink, so it is checked by the anchor it hangs off
+    #: rather than by equality with the declared box.
     text: bool = False
+    #: Where inside the declared box the ink is anchored, as ``(align, valign)``.
+    anchor: tuple[str, str] = ("left", "top")
 
     @property
     def is_group(self) -> bool:
@@ -107,6 +109,7 @@ def tree_of(layers: tuple[plan_module.Layer, ...]) -> Node:
                     ),
                     visible=layer.visible,
                     text=True,
+                    anchor=(layer.style.align, layer.style.valign),
                 )
             )
         else:
@@ -203,24 +206,38 @@ def _box_ok(expected: Node, actual: Node) -> bool:
 
     Two rules, because two kinds of box exist.  A picture or a group has a box
     that the plan computed exactly, so it is compared exactly.  A type layer's box
-    is its ink, which no PSD stores as a declared box, so it is required to sit
-    inside the declared box plus a few pixels of ink overshoot -- enough to accept
-    a different string on a substituted face, far too little to accept a layer
-    that landed somewhere else.
+    is its ink, which no PSD stores as a declared box -- the two are never equal,
+    and the ink legitimately outgrows the box (a ``singleLine`` caption, the
+    editor's shrink-to-fit, a substituted face).  What the design does fix is
+    where the ink hangs: a centred caption stays centred on its box, a
+    left-aligned one starts at its left edge.
     """
     assert expected.box is not None and actual.box is not None
     if not expected.text:
         return _close(expected.box, actual.box)
+    return _text_anchor_ok(expected, actual)
+
+
+def _text_anchor_ok(expected: Node, actual: Node) -> bool:
+    assert expected.box is not None and actual.box is not None
     left, top, right, bottom = expected.box
     x0, y0, x1, y1 = actual.box
+    if x1 <= x0 or y1 <= y0:
+        return False
+    align, valign = expected.anchor
     return (
-        x1 > x0
-        and y1 > y0
-        and x0 >= left - TEXT_INK_SLACK
-        and y0 >= top - TEXT_INK_SLACK
-        and x1 <= right + TEXT_INK_SLACK
-        and y1 <= bottom + TEXT_INK_SLACK
+        abs(_anchor(align, x0, x1) - _anchor(align, left, right)) <= TEXT_INK_SLACK
+        and abs(_anchor(valign, y0, y1) - _anchor(valign, top, bottom)) <= TEXT_INK_SLACK
     )
+
+
+def _anchor(edge: str, start: int, end: int) -> float:
+    """The coordinate *edge* names, on the axis *start*/*end* describe."""
+    if edge == "center":
+        return (start + end) / 2
+    if edge in ("right", "bottom"):
+        return end
+    return start
 
 
 def _close(left: tuple[int, int, int, int], right: tuple[int, int, int, int]) -> bool:
