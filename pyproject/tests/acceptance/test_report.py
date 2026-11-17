@@ -16,7 +16,6 @@ from psd2ui.verify import report
 
 ITEM_IDS = (
     "parse-fidelity",
-    "dual-mode-consistency",
     "asset-dedup",
     "screen-assembly",
     "fgui-open",

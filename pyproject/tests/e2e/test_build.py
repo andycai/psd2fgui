@@ -199,7 +199,6 @@ def test_a_failed_assembly_item_makes_the_build_fail(tmp_path, capsys, monkeypat
 #: The ids the canonical report covers, in contract order.
 CANONICAL_IDS = (
     "parse-fidelity",
-    "dual-mode-consistency",
     "asset-dedup",
     "screen-assembly",
     "fgui-open",

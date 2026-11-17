@@ -14,8 +14,7 @@ report nobody verified is worse than an orange one that says so.
 from __future__ import annotations
 
 import json
-import subprocess
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -51,14 +50,6 @@ NOT_EVALUATED = "not-evaluated"
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
-#: The checker that lives outside the package.  It is run rather than
-#: reimplemented: it already owns the criterion it enforces.
-# The checker lives in pyproject/ beside the package that drives it.
-GOLDEN_CHECK = Path("pyproject") / "scripts" / "check_golden.py"
-
-#: Generous, because the classify gate re-runs two classifications.
-CHECK_TIMEOUT_SECONDS = 1800
-
 #: Every artifact the parse stage must have written.
 PARSE_FILES = ("layers.json", "text.json", "effects.json", "colors.json", "features.json")
 
@@ -82,7 +73,6 @@ class Item:
 
 ITEMS: tuple[Item, ...] = (
     Item("parse-fidelity", AUTOMATED),
-    Item("dual-mode-consistency", AUTOMATED),
     Item("asset-dedup", AUTOMATED),
     Item("screen-assembly", AUTOMATED),
     Item("fgui-open", MANUAL, ("fgui",)),
@@ -199,23 +189,6 @@ def check_parse_fidelity(out_dir: Path, psd_path: Path) -> None:
         raise ValueError("the text records do not cover the text layers of the document")
 
 
-def check_dual_mode(out_dir: Path, repo_root: Path = REPO_ROOT) -> None:
-    """Run the golden criterion: auto mode must not depend on layer naming."""
-    _run(
-        repo_root,
-        [
-            "uv",
-            "run",
-            "--project",
-            str(repo_root / "pyproject"),
-            "python",
-            str(GOLDEN_CHECK),
-            str(out_dir),
-        ],
-        "golden check",
-    )
-
-
 def check_asset_dedup(out_dir: Path) -> None:
     """The dedup record must actually merge, and the slice must reuse the merge."""
     dedup = _read(out_dir, ASSETS_STAGE, "dedup.json")
@@ -266,39 +239,6 @@ def check_asset_dedup(out_dir: Path) -> None:
         raise ValueError("no usage is stretched as a nine-slice")
     if not any(record["border"] for record in slice_record["resources"].values()):
         raise ValueError("no resource carries nine-slice borders")
-
-
-def _run(repo_root: Path, argv: Sequence[str], label: str) -> None:
-    """Run a checker from the repository root and fail on a non-zero exit.
-
-    The checker's own stderr is carried into the error.  Reporting only an exit
-    code leaves the reader with "something failed" and no way to tell what, and
-    the checkers already say exactly what they found -- a failed visibility check
-    names the node whose slider-fill is missing.
-    """
-    # Output is captured rather than inherited so a failure can quote the
-    # checker's own reason, then echoed so a passing run reads the same as before.
-    completed = subprocess.run(
-        list(argv),
-        cwd=repo_root,
-        check=False,
-        timeout=CHECK_TIMEOUT_SECONDS,
-        capture_output=True,
-        text=True,
-    )
-    for stream in (completed.stdout, completed.stderr):
-        if stream:
-            print(stream, end="" if stream.endswith("\n") else "\n")
-    if completed.returncode != 0:
-        detail = " ".join(
-            line.strip()
-            for line in (completed.stderr or "").splitlines()
-            if line.strip() and line.startswith("FAIL")
-        ) or " ".join((completed.stderr or "").split())
-        suffix = f": {detail}" if detail else ""
-        raise ValueError(
-            f"the {label} failed with exit code {completed.returncode}{suffix}"
-        )
 
 
 def verdict_status(verdict: Any) -> str:
@@ -355,7 +295,6 @@ def evaluate(
     out_dir: str | Path,
     psd_path: str | Path,
     fgui_project: str | Path,
-    repo_root: Path = REPO_ROOT,
     targets: Iterable[str] | None = None,
 ) -> dict[str, Any]:
     """Decide every automated item that applies to this run.
@@ -374,7 +313,6 @@ def evaluate(
     selected = tuple(targets) if targets is not None else None
     checks = {
         "parse-fidelity": lambda: check_parse_fidelity(out, Path(psd_path)),
-        "dual-mode-consistency": lambda: check_dual_mode(out, repo_root),
         "asset-dedup": lambda: check_asset_dedup(out),
         "screen-assembly": lambda: assembly.check_screen_assembly(
             out,

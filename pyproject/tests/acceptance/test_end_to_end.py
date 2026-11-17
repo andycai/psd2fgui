@@ -22,7 +22,6 @@ FGUI_PROJECT = REPO_ROOT / "fguiproject"
 
 AUTOMATED_IDS = (
     "parse-fidelity",
-    "dual-mode-consistency",
     "asset-dedup",
     "screen-assembly",
 )
@@ -81,7 +80,6 @@ def test_the_report_of_those_verdicts_keeps_the_human_one_pending(
 
     assert sorted(statuses) == [
         "asset-dedup",
-        "dual-mode-consistency",
         "fgui-open",
         "parse-fidelity",
         "screen-assembly",

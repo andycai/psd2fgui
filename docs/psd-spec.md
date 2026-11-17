@@ -245,7 +245,7 @@ value    := 1*( 字母 / 数字 / "," / "_" / "-" / "." )
 
 ## 5. Legacy 后缀标注体系
 
-> **状态：遗留。** 仅 `psd2ui build --mode suffix` 消费（测试基线 `scripts/check_golden.py` 用它）。uiir 链**不识别、不映射、不迁移**这些后缀——在 uiir 链里 `X.btn` 就是一个叫 `X.btn` 的普通名字（v2 决策：不兼容旧 TAG）。新 PSD 一律按第 3 节标记 + 结构表达语义，不再使用后缀。
+> **状态：遗留。** 仅 `psd2ui build --mode suffix` 消费。uiir 链**不识别、不映射、不迁移**这些后缀——在 uiir 链里 `X.btn` 就是一个叫 `X.btn` 的普通名字（v2 决策：不兼容旧 TAG）。新 PSD 一律按第 3 节标记 + 结构表达语义，不再使用后缀。
 
 词表（`pyproject/src/psd2ui/rules/component_rules.json`）：
 

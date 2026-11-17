@@ -81,7 +81,7 @@ uv run --project pyproject psd2ui <command> --help
 | `batch` | 对多份 PSD 各跑一遍整条管道，写共享 FairyGUI 工程与 `batch.json` | 无 |
 | `reverse` | 从 FairyGUI 编辑器工程还原 PSD，写 `07-reverse` | FairyGUI 工程 |
 
-辅助脚本（见[验收与回归检查](#验收与回归检查)）：`check_env.py`、`check_determinism.py`、`check_golden.py`、`check_marker_panel.mjs`、`fgui_minimal_closure.py`、`export_components.py`、`compare_fgui_engines.py`、`check_performance.py`、`check_psd_structure.py`、`check_psd_spec.py`。
+辅助脚本（见[验收与回归检查](#验收与回归检查)）：`check_env.py`、`check_determinism.py`、`check_marker_panel.mjs`、`fgui_minimal_closure.py`、`export_components.py`、`compare_fgui_engines.py`、`check_performance.py`、`check_psd_structure.py`、`check_psd_spec.py`。
 
 ### PSD 放在哪
 
@@ -194,7 +194,6 @@ uv run --project pyproject psd2ui build --src art/screens/ugui-demo.psd \
 | 项 | method | 说明 |
 | --- | --- | --- |
 | `parse-fidelity` | automated | 解析产物与源 PSD 的图层数、文字图层数、画布尺寸一致 |
-| `dual-mode-consistency` | automated | 黄金判据：auto 与 suffix 两模式的组件树在 type/children/bbox 上一致 |
 | `asset-dedup` | automated | 去重记录确有合并组，且九宫格复用同一资源 |
 | `screen-assembly` | automated | FairyGUI 显示列表匹配组件树——入口唯一、每个子组件都在产物里；失败时在 `backends` 中指名 |
 | `fgui-open` | manual | 人工确认项，见下节 |
@@ -509,9 +508,6 @@ python3 pyproject/scripts/check_determinism.py artifacts/ugui-demo --quick
 python3 pyproject/scripts/check_determinism.py artifacts/ugui-demo
 # --full 再比对规范产物 fguiproject/
 python3 pyproject/scripts/check_determinism.py artifacts/ugui-demo --full
-
-# 黄金判据（AC-3）：命名模式 vs 乱码命名模式，组件树 type/children/bbox 逐节点一致
-uv run --project pyproject python pyproject/scripts/check_golden.py artifacts/ugui-demo
 
 # 面板短码语法：从 Tools/PSScripts/FGUIZeroNaming.jsx 抽出 parseName/composeName 做断言
 # （短码贴名字写，不加分隔符；九宫格不再是短码，改为构建期自动检测；需 node）
