@@ -80,6 +80,18 @@ class Group:
 Layer = Picture | TextLayer | Group
 
 
+class _Blank:
+    """Marker for an element whose artwork the source itself leaves empty.
+
+    It gets no layer, and it is counted as a placeholder rather than as a gap --
+    the product matches the editor here, so calling it incomplete would make a
+    faithful restore look broken.
+    """
+
+
+BLANK = _Blank()
+
+
 @dataclass
 class Plan:
     """A whole document: its canvas and its top-level layers."""
@@ -161,7 +173,9 @@ def _layers(
     out: list[Layer] = []
     for node in placed:
         layer = _layer(reading, node, text_mode, names, text_findings)
-        if layer is not None:
+        if isinstance(layer, _Blank):
+            names.record_placeholder(node)
+        elif layer is not None:
             out.append(layer)
         elif not node.children and _unsupported(node):
             names.record_undrawn(node)
@@ -174,7 +188,7 @@ def _layer(
     text_mode: str,
     names: _Namer,
     text_findings: text.TextFindings | None,
-) -> Layer | None:
+) -> Layer | _Blank | None:
     name = names.take(node)
     opacity = _opacity(node.node.attrs.get("alpha"))
 
@@ -223,15 +237,8 @@ def _layer(
     if node.resource is not None and node.tag in flatten.PICTURE_TAGS:
         picture = raster(reading, node)
         if picture is None:
-            return None
-        return Picture(
-            name=name,
-            image=picture.image,
-            left=picture.left,
-            top=picture.top,
-            visible=node.visible,
-            opacity=opacity,
-        )
+            return BLANK if _unseen(node) else None
+        return _picture(node, name, opacity, picture.image, picture.left, picture.top)
 
     if node.children:
         children = _layers(reading, node.children, text_mode, names, text_findings)
@@ -252,18 +259,45 @@ def _unsupported(node: flatten.Placed) -> bool:
     return node.tag not in ("text", "richtext", "image", "movieclip", "jta", "component")
 
 
-def _graph(node: flatten.Placed, name: str, opacity: int) -> Layer | None:
+def _graph(node: flatten.Placed, name: str, opacity: int) -> Layer | _Blank | None:
     """Rasterise an editor-drawn shape, or report it as unsupported."""
     if node.rect.width <= 0 or node.rect.height <= 0:
-        return None
+        return BLANK
     image = graph.render(node.node, (node.rect.width, node.rect.height))
     if image is None:
         return None
+    return _picture(node, name, opacity, image, node.rect.x, node.rect.y)
+
+
+def _unseen(node: flatten.Placed) -> bool:
+    """Whether an enclosing clip hides *node* completely.
+
+    A list scrolled past its last visible row still places every item, and a
+    component with ``overflow="hidden"`` still holds what hangs outside it.
+    Those elements exist and show nothing -- the same as in the editor, which
+    clips them too -- so counting them as gaps overstates what is missing.
+    """
+    return node.clip is not None and node.rect.intersect(node.clip) is None
+
+
+def _picture(
+    node: flatten.Placed, name: str, opacity: int, image: Image.Image, left: int, top: int
+) -> Picture | _Blank:
+    """One bitmap layer, holding the ink of *image* and nothing else.
+
+    A picture's declared rect may include a transparent margin, and PhotoCraft
+    trims that margin when it rasterises a placed picture -- so a plan that kept
+    it would make the two writers place the same ink at different coordinates.
+    Deciding it here keeps them identical and lets ``check`` compare a box.
+    """
+    ink = image.getbbox()
+    if ink is None:
+        return BLANK
     return Picture(
         name=name,
-        image=image,
-        left=node.rect.x,
-        top=node.rect.y,
+        image=image if ink == (0, 0, image.width, image.height) else image.crop(ink),
+        left=left + ink[0],
+        top=top + ink[1],
         visible=node.visible,
         opacity=opacity,
     )
@@ -448,10 +482,15 @@ class _Namer:
         A placeholder is counted apart: the source shows nothing there either,
         so the product is faithful and only a real gap makes a run incomplete.
         """
-        table = self.placeholder_counts if node.placeholder else self.undrawn_counts
-        table[node.tag] = table.get(node.tag, 0) + 1
-        if not node.placeholder:
-            self.undrawn_regions.append(node.rect)
+        if node.placeholder:
+            self.record_placeholder(node)
+            return
+        self.undrawn_counts[node.tag] = self.undrawn_counts.get(node.tag, 0) + 1
+        self.undrawn_regions.append(node.rect)
+
+    def record_placeholder(self, node: flatten.Placed) -> None:
+        """Record an element the source itself leaves blank."""
+        self.placeholder_counts[node.tag] = self.placeholder_counts.get(node.tag, 0) + 1
 
     def _unique(self, name: str) -> str:
         return name

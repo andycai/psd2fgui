@@ -8,8 +8,10 @@ behind its labels.
 
 What is drawn, and what is deliberately not:
 
-* ``rect`` with an optional corner radius, ``ellipse``, and ``polygon`` given
-  either explicit ``points`` or a regular ``sides``/``distances`` pair;
+* ``rect`` with an optional corner radius, an ellipse (which the editor spells
+  ``eclipse``, and both spellings are accepted), and a polygon given either
+  explicit ``points`` or a regular ``sides``/``distances`` pair -- the editor
+  writes the second as ``regular_polygon``;
 * fill and stroke, each optional -- the editor marks "no fill" by omitting the
   colour rather than by a flag;
 * **not** rotation, skew or a pivot offset.  Those change where the ink goes, and
@@ -25,8 +27,10 @@ from PIL import Image, ImageDraw
 
 from psd2ui.fgui_read import model
 
-#: The graph kinds the editor writes.
-KINDS = frozenset({"rect", "ellipse", "polygon"})
+#: The graph kinds the editor writes.  It spells the ellipse ``eclipse`` -- the
+#: misspelling is what every project carries, and a renderer that only knew
+#: ``ellipse`` dropped every rounded plate without a word.
+KINDS = frozenset({"rect", "eclipse", "polygon", "regular_polygon"})
 
 #: Attributes that move or reshape the ink in a way this renderer does not do.
 UNSUPPORTED = ("rotation", "skew", "pivot", "anchor")
@@ -57,7 +61,7 @@ def render(node: model.DisplayObject, size: tuple[int, int]) -> Image.Image | No
             box, radius=radius, fill=fill, outline=outline[0] if outline else None,
             width=outline[1] if outline else 0,
         )
-    elif kind == "ellipse":
+    elif kind in ("eclipse", "ellipse"):
         box = _inset(box=(0, 0, width - 1, height - 1), width=outline[1] if outline else 0)
         draw.ellipse(
             box, fill=fill, outline=outline[0] if outline else None,

@@ -208,14 +208,14 @@ def test_a_screen_with_flow_lists_is_restored(tmp_path: Path) -> None:
     ``Basics/Demo_List.xml`` holds four lists: the editor's plain column, a row, a
     ``flow_hz`` and a ``flow_vt``.  The two flow ones are the shape a bag grid is
     built from, so a walk that lays out only rows and columns leaves the content
-    of the screen out.  What is still reported is the two loaders whose url names
-    nothing the project holds -- a gap in the sample project, not in the walk.
+    of the screen out.  Nothing is left to report: the two loaders the walk does
+    not write fall below the list's own box, which clips them in the editor too.
     """
     recorded = Path(schema.SAMPLE_PROJECT_ROOT)
     code = reverse.run_reverse(
         project=recorded, out_dir=tmp_path, screens=("Basics/Demo_List.xml",)
     )
-    assert code == reverse.EXIT_FAILED
+    assert code == reverse.EXIT_OK
 
     product = tmp_path / reverse.STAGE / "Basics" / "Demo_List.psd"
     assert product.is_file()
@@ -223,7 +223,8 @@ def test_a_screen_with_flow_lists_is_restored(tmp_path: Path) -> None:
     payload = json.loads(
         (tmp_path / reverse.STAGE / "report.json").read_text(encoding="utf-8")
     )
-    assert payload["incomplete"] == ["Basics/Demo_List.xml"]
+    assert payload["incomplete"] == []
     component = payload["components"][0]
     assert "list" not in component["plan"]["undrawn"], component["plan"]["undrawn"]
-    assert set(component["plan"]["undrawn"]) == {"loader"}
+    assert component["plan"]["undrawn"] == {}
+    assert component["plan"]["placeholders"]["loader"] == 2
