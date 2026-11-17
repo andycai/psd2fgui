@@ -76,13 +76,16 @@ def test_every_package_gets_its_own_product(tmp_path: Path) -> None:
         "the fixture is only meaningful while two packages share a name"
     )
     assert _size(stage / "Popup" / "Screen.psd") == (640, 400)
-    # A loader names a picture by url at runtime, so a component holding one
-    # restores without it and the run says which: exit 1 is that report, not a
-    # failure to write the products above.  Every product is still written.
-    assert code == 1
+    # This project's only holes are loaders with no url, which the editor fills
+    # at run time: nothing is lost by drawing nothing, so the run is a success
+    # and the placeholders are still counted in the report.
+    assert code == reverse.EXIT_OK
     payload = json.loads((stage / "report.json").read_text(encoding="utf-8"))
     assert payload["restored"] == len(products)
-    assert payload["incomplete"], "a loader gap must be named, not swallowed"
+    assert payload["incomplete"] == []
+    assert any(
+        component["plan"]["placeholders"] for component in payload["components"]
+    ), "a runtime-filled loader must be counted, not swallowed"
 
 
 def test_the_report_states_the_run(restored: Path) -> None:
@@ -202,9 +205,10 @@ def _size(path: Path) -> tuple[int, int]:
 def test_a_screen_with_lists_is_restored_and_reported_incomplete(tmp_path: Path) -> None:
     """The official sample project, one real screen.
 
-    ``Basics/Main.xml`` holds lists and loaders, which this slice does not draw.
-    The product is still written -- a screen with a hole is worth more than no
-    screen -- but the run must say so, and the exit code must not claim success.
+    ``Basics/Main.xml`` holds an editor ``<group>``, which draws no art of its
+    own and is still not reproduced.  The product is written -- a screen with a
+    hole is worth more than no screen -- but the run must say so, and the exit
+    code must not claim success.
     """
     recorded = Path(schema.SAMPLE_PROJECT_ROOT)
     code = reverse.run_reverse(
@@ -222,4 +226,7 @@ def test_a_screen_with_lists_is_restored_and_reported_incomplete(tmp_path: Path)
     assert payload["incomplete"] == ["Basics/Main.xml"]
     component = payload["components"][0]
     assert component["plan"]["undrawn"], "the gap has to be named, not counted only"
-    assert any("list" in reason or "loader" in reason for reason in component["plan"]["undrawn"])
+    # The lists and the runtime-filled loaders are now drawn or accounted for as
+    # placeholders; what is left is the group element.
+    assert "list" not in component["plan"]["undrawn"]
+    assert component["plan"]["placeholders"]["loader"] > 0

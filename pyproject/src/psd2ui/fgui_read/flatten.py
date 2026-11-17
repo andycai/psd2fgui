@@ -21,23 +21,24 @@ writer loads it.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from PIL import Image
 
 from psd2ui.fgui_read import model, reader
 
-#: Display tags that draw a picture from a package resource.
-PICTURE_TAGS = frozenset({"image", "movieclip", "jta"})
+#: Display tags that draw a bitmap: the editor's own picture elements, plus a
+#: loader, whose ``url`` names the resource it shows.
+PICTURE_TAGS = frozenset({"image", "movieclip", "jta", "loader"})
 
-#: Display tags this walk can place but no writer draws, with the reason recorded
-#: once.  They are still walked so their count is reportable.  What *can* be
-#: drawn belongs to :mod:`psd2ui.fgui_read.plan`, which is the module that knows
-#: whether text is a picture or a type layer.
-UNDRAWN_TAGS: dict[str, str] = {
-    "list": "列表与 item 模板属于后续切片",
-    "loader": "动态加载图属于后续切片",
-}
+#: The template objects an ``<item>`` fills in, by the names the editor gives
+#: them: the row's picture and the words beside it.
+ITEM_PICTURE = "icon"
+ITEM_CAPTION = "title"
+
+#: List layouts this walk can lay out.  ``pagination`` and the flow layouts wrap
+#: by a rule that needs the rendered size of every item, so they stay undrawn.
+LINEAR_LIST_LAYOUTS = frozenset({"", "column", "row"})
 
 
 class LayoutError(Exception):
@@ -92,6 +93,10 @@ class Placed:
     #: carries its caption here (``<Button title="Popup Menu"/>``), and that
     #: caption is what the screen shows.
     override: str | None = None
+    #: True when the source itself shows nothing here -- a loader with no url, a
+    #: list with no items.  Such an element draws no layer and nothing is lost,
+    #: which is a different report line from an element this walk cannot draw.
+    placeholder: bool = False
     children: tuple[Placed, ...] = ()
 
     @property
@@ -220,6 +225,8 @@ def _place_node(
     children: tuple[Placed, ...] = ()
     component: model.Component | None = None
     resource: model.Resource | None = None
+    owner_id = package.id
+    placeholder = False
 
     if node.tag == "component":
         component = _resolve_component(node, home, findings)
@@ -238,19 +245,33 @@ def _place_node(
                 controllers=_controller_map(component),
                 overrides=_overrides(node),
             )
+    elif node.tag == "loader":
+        target = _loader_picture(reading, node, findings)
+        if target is not None:
+            owner, resource = target
+            owner_id = owner.id
+        else:
+            # A loader with no url is filled at run time, so the source shows
+            # nothing here either; a url that leads nowhere is a real gap.
+            placeholder = not node.attrs.get("url")
+    elif node.tag == "list":
+        children = _place_items(reading, node, home, rect, scale, clip, findings)
+        # A list with no items shows nothing; one whose items we failed to draw
+        # is a gap.
+        placeholder = not children and not node.items
     elif node.tag in PICTURE_TAGS:
         resource = _resolve_resource(node, home, findings)
-
 
     return Placed(
         node=node,
         rect=rect,
-        package_id=package.id,
+        package_id=owner_id,
         resource=resource,
         component=component,
         visible=visible,
         clip=clip,
         override=override,
+        placeholder=placeholder,
         children=children,
     )
 
@@ -285,6 +306,10 @@ def _node_size(
     """A placement's own size, else the size of what it draws, else zero."""
     if node.size is not None:
         return (node.size[0] * scale, node.size[1] * scale)
+    if node.tag == "loader":
+        found = _url_resource(reading, node.attrs.get("url"))
+        size = _picture_size(reading, *found) if found is not None else None
+        return ((size[0] * scale, size[1] * scale) if size else (0.0, 0.0))
     if node.tag == "component":
         component = _lookup_component(package, node.src) if node.src else None
         if component is not None:
@@ -307,6 +332,163 @@ def _picture_size(
             return picture.size
     except OSError:
         return None
+
+
+def _url_resource(
+    reading: reader.Reading, url: str | None
+) -> tuple[model.Package, model.Resource] | None:
+    """The resource a ``ui://<package><resource>`` url names.
+
+    The url carries its own package id, which is why it is the one reference in
+    the format that survives being read out of the package it sits in.
+    """
+    if not url:
+        return None
+    known = frozenset(package.id for package in reading.project.packages)
+    split = reader.parse_ui_url(url, known)
+    if split is None:
+        return None
+    package_id, resource_id = split
+    for package in reading.project.packages:
+        if package.id != package_id:
+            continue
+        resource = _lookup(package, resource_id)
+        return (package, resource) if resource is not None else None
+    return None
+
+
+def _loader_picture(
+    reading: reader.Reading, node: model.DisplayObject, findings: Findings
+) -> tuple[model.Package, model.Resource] | None:
+    """The picture a loader shows: the resource its ``url`` names.
+
+    A loader with no url is filled at run time, so there is nothing to draw and
+    nothing is missing -- it is a placeholder, and counted as one.  A url that
+    names something this walk cannot turn into a bitmap (a component, say) is a
+    different case and is counted as the gap it is.
+    """
+    url = node.attrs.get("url")
+    if not url:
+        # Nothing to draw and nothing lost: the plan counts it as a placeholder.
+        return None
+    found = _url_resource(reading, url)
+    if found is None:
+        findings._bump(findings.undrawn, f"loader: url 指不到资源 {url}")
+        return None
+    if found[1].kind not in ("image", "movieclip"):
+        findings._bump(findings.undrawn, f"loader: url 指向 {found[1].kind}")
+        return None
+    return found
+
+
+def _place_items(
+    reading: reader.Reading,
+    node: model.DisplayObject,
+    package: model.Package,
+    rect: Rect,
+    scale: float,
+    clip: Rect | None,
+    findings: Findings,
+) -> tuple[Placed, ...]:
+    """One placed template per ``<item>``, stacked the way the list lays them out.
+
+    A list draws the template ``defaultItem`` names once per item, with the
+    item's own picture in the template's ``icon`` and its words in ``title`` --
+    what the editor's item renderer does at run time, and therefore what a still
+    image of the screen has to show to look like the game.
+    """
+    if not node.items:
+        # An empty list shows nothing; the plan counts it as a placeholder.
+        return ()
+    found = _url_resource(reading, node.attrs.get("defaultItem"))
+    if found is None:
+        findings._bump(findings.undrawn, "list: 没有 defaultItem，不知道每行画什么")
+        return ()
+    template_package, resource = found
+    template = _lookup_component(template_package, resource.id)
+    if template is None:
+        findings._bump(findings.missing_component, resource.id)
+        return ()
+    layout = node.attrs.get("layout", "")
+    if layout not in LINEAR_LIST_LAYOUTS:
+        findings._bump(findings.undrawn, f"list: layout={layout} 需要逐项排版")
+        return ()
+    step_x, step_y = _list_step(node, template, layout)
+    inner = clip
+    if node.attrs.get("overflow") in ("hidden", "scroll"):
+        inner = rect if clip is None else (clip.intersect(rect) or rect)
+    placed: list[Placed] = []
+    for index, item in enumerate(node.items):
+        origin = (rect.x + step_x * index, rect.y + step_y * index)
+        display = _filled(
+            template.display, item.attrs.get("icon"), item.attrs.get("title")
+        )
+        placed.append(
+            Placed(
+                node=model.DisplayObject(
+                    tag="component", id=f"{node.id}item{index}", name=f"item{index + 1}"
+                ),
+                rect=Rect(
+                    round(origin[0]),
+                    round(origin[1]),
+                    round(template.size[0] * scale),
+                    round(template.size[1] * scale),
+                ),
+                package_id=template_package.id,
+                component=template,
+                clip=inner,
+                children=_place_list(
+                    reading,
+                    display,
+                    template_package,
+                    origin=origin,
+                    scale=scale,
+                    clip=inner,
+                    findings=findings,
+                    controllers=_controller_map(template),
+                ),
+            )
+        )
+    return tuple(placed)
+
+
+def _list_step(
+    node: model.DisplayObject, template: model.Component, layout: str
+) -> tuple[float, float]:
+    """How far each item sits from the previous one, in the list's own pixels."""
+    if layout == "row":
+        return (_gap(node, "columnGap") + template.size[0], 0.0)
+    return (0.0, _gap(node, "lineGap") + template.size[1])
+
+
+def _gap(node: model.DisplayObject, name: str) -> float:
+    try:
+        return float(node.attrs.get(name, "0"))
+    except ValueError:
+        return 0.0
+
+
+def _filled(
+    display: tuple[model.DisplayObject, ...], icon: str | None, caption: str | None
+) -> tuple[model.DisplayObject, ...]:
+    """The template's display list with one item's picture and words filled in."""
+    out: list[model.DisplayObject] = []
+    for child in display:
+        filled = child
+        if icon and child.tag == "loader" and child.name == ITEM_PICTURE:
+            filled = replace(filled, attrs={**child.attrs, "url": icon})
+        elif (
+            caption is not None
+            and child.tag in ("text", "richtext")
+            and child.name == ITEM_CAPTION
+        ):
+            filled = replace(filled, attrs={**child.attrs, "text": caption})
+        if filled.children:
+            filled = replace(
+                filled, children=_filled(filled.children, icon, caption)
+            )
+        out.append(filled)
+    return tuple(out)
 
 
 def _component_scale(

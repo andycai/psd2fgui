@@ -30,15 +30,6 @@ PAGE_STATES: dict[str, str] = {
     "4": "disabled",
 }
 
-#: Elements a plan cannot draw, with the reason recorded once.  Kept here rather
-#: than in the walk because whether something is drawable depends on the writer:
-#: text is a picture on one path and a type layer on the other, and a list is
-#: undrawable on both.
-UNDRAWN: dict[str, str] = {
-    "list": "列表与 item 模板属于后续切片",
-    "loader": "动态加载图属于后续切片",
-}
-
 #: Page *names* the editor uses, for a controller that names its pages instead of
 #: numbering them.
 PAGE_NAME_STATES: dict[str, str] = {
@@ -99,6 +90,10 @@ class Plan:
     states: dict[str, int] = field(default_factory=dict)
     #: Elements that produced no layer, counted by reason.
     undrawn: dict[str, int] = field(default_factory=dict)
+    #: Elements the source itself leaves empty, counted by display tag.  They
+    #: produce no layer and lose nothing, so they are reported apart from the
+    #: gaps instead of making a faithful restore look incomplete.
+    placeholders: dict[str, int] = field(default_factory=dict)
     #: Where those elements sit, so a pixel comparison can tell "an element this
     #: slice does not draw" from "a drawn element that came out wrong".
     undrawn_regions: list[flatten.Rect] = field(default_factory=list)
@@ -113,6 +108,7 @@ class Plan:
             "layers": _count(self.layers),
             "states": dict(sorted(self.states.items())),
             "undrawn": dict(sorted(self.undrawn.items())),
+            "placeholders": dict(sorted(self.placeholders.items())),
         }
 
 
@@ -149,6 +145,7 @@ def build(
         layers=layers,
         states=names.states,
         undrawn=names.undrawn_counts,
+        placeholders=names.placeholder_counts,
         undrawn_regions=names.undrawn_regions,
         text_regions=names.text_regions,
     )
@@ -427,6 +424,7 @@ class _Namer:
     def __init__(self) -> None:
         self.states: dict[str, int] = {}
         self.undrawn_counts: dict[str, int] = {}
+        self.placeholder_counts: dict[str, int] = {}
         self.undrawn_regions: list[flatten.Rect] = []
         self.text_regions: list[flatten.Rect] = []
 
@@ -439,11 +437,19 @@ class _Namer:
         return base
 
     def record_undrawn(self, node: flatten.Placed) -> None:
-        """Record an element that produced no layer, with where it sits."""
-        reason = UNDRAWN.get(node.tag)
-        key = f"{node.tag}: {reason}" if reason else node.tag
-        self.undrawn_counts[key] = self.undrawn_counts.get(key, 0) + 1
-        self.undrawn_regions.append(node.rect)
+        """Record an element that produced no layer, with where it sits.
+
+        The key is the display tag: *why* an element drew nothing -- a loader
+        with no url, a list with no template -- is the walk's finding, recorded
+        once there.  A second reason string here would be a copy that drifts.
+
+        A placeholder is counted apart: the source shows nothing there either,
+        so the product is faithful and only a real gap makes a run incomplete.
+        """
+        table = self.placeholder_counts if node.placeholder else self.undrawn_counts
+        table[node.tag] = table.get(node.tag, 0) + 1
+        if not node.placeholder:
+            self.undrawn_regions.append(node.rect)
 
     def _unique(self, name: str) -> str:
         return name
