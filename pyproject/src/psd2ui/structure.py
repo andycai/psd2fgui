@@ -55,7 +55,6 @@ WARNING_CODES = frozenset(
     {
         # A package with nothing to export is a file that was saved too early.
         "LAYOUT_PACKAGE_EMPTY",
-        "LIBRARY_STATE_MISSING",
         "LIBRARY_NO_COMPONENT",
         "LIBRARY_SLOT_EMPTY",
     }
@@ -266,13 +265,6 @@ def check_library_file(path: Path) -> tuple[FileResult, list[str]]:
             )
         if entry.size[0] <= 0 or entry.size[1] <= 0:
             add("LIBRARY_COMPONENT_EMPTY", "组件没有像素，导出后是空文件", entry.id)
-        missing = entry.missing_states
-        if missing:
-            add(
-                "LIBRARY_STATE_MISSING",
-                "组件缺少状态层：" + "、".join("@" + name for name in missing),
-                entry.id,
-            )
     return FileResult(path, issues), [entry.id for entry in entries]
 
 

@@ -55,9 +55,10 @@ KIT_SUFFIXES = (".psd", ".psb")
 #: Marker that names the slot a layer fills on a component instance.
 SLOT_MARKER = "slot"
 
-#: The states a component of the button family is expected to carry.  Only used
-#: to report a gap; a component with fewer is still usable.
-BUTTON_STATES = ("up", "over", "down", "selected", "disabled")
+#: The marker vocabulary's states, in the order the index lists them.  Order only:
+#: a component may carry any subset, and one that draws only ``@up`` is a button
+#: whose appearance never changes, not an unfinished one.
+STATE_ORDER = ("up", "over", "down", "selected", "disabled")
 
 
 
@@ -120,18 +121,6 @@ class ComponentEntry:
         if self.shape_hash:
             record["shape_hash"] = self.shape_hash
         return record
-
-    @property
-    def missing_states(self) -> tuple[str, ...]:
-        """Button states this component does not carry, in the documented order.
-
-        A component that declares no ``@state`` layer at all is a still picture,
-        not a broken button, so nothing is reported for it.
-        """
-        if not self.states:
-            return ()
-        return tuple(state for state in BUTTON_STATES if state not in self.states)
-
 
 @dataclass(frozen=True)
 class LibraryIndex:
@@ -626,7 +615,7 @@ def _states_of(layers: Sequence[Layer]) -> tuple[str, ...]:
         parsed = markers.parse(str(child.name or ""))
         found.update(parsed.states)
         found.update(parsed.pages)
-    known = [state for state in BUTTON_STATES if state in found]
+    known = [state for state in STATE_ORDER if state in found]
     return tuple(known) + tuple(sorted(found - set(known)))
 
 

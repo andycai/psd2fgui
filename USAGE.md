@@ -214,7 +214,7 @@ uv run --project pyproject psd2ui clean \
 
 **声明。** kit 的包名由路径给出：`art/library/<包名>/` 目录下的每份 PSD/PSB 都归这个包，`art/library/<包名>.psd` 一份文件一个包。库文档的**顶层组或智能对象各是一个组件**，组件 id = 图层名去掉标记后的 base；顶层只有一个组、且它的直接子层全是组时，那个组是透明容器。状态层与 `#slot` 在组件内部声明，判定规则见 [`docs/psd-spec.md`](docs/psd-spec.md) §7.4.1。
 
-**建索引。** 索引回答两件不打开每份 kit 也能回答的问题：这个组件 id 存在吗、属于哪个包；哪些组件还缺状态层。库目录是约定的位置（给一个只放 kit PSD 的目录，`art/library` 是默认值；不存在就先建目录并把 kit 放进去——放在 `library/` 之外的 PSD 会被报成「不在约定目录下」）：
+**建索引。** 索引回答两件不打开每份 kit 也能回答的问题：这个组件 id 存在吗、属于哪个包。它还记下每个组件带了哪些状态层（`states`），可查不可判——状态层每一态都是可选的，只画 `@up` 的按钮不是残缺件，检查器不会因此报错。库目录是约定的位置（给一个只放 kit PSD 的目录，`art/library` 是默认值；不存在就先建目录并把 kit 放进去——放在 `library/` 之外的 PSD 会被报成「不在约定目录下」）：
 
 ```bash
 uv run --project pyproject psd2ui library art/library                      # 扫描目录，写 art/library/index.json

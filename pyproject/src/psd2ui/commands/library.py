@@ -36,7 +36,7 @@ def register(subparsers: argparse._SubParsersAction) -> None:
         description=(
             "Scan every PSD under a directory and write index.json: one entry per "
             "component with its package, file, states, slots and size. "
-            "Prints the components that are missing state layers or slots."
+            "Prints how many components each package holds."
         ),
     )
     parser.add_argument(
@@ -103,7 +103,7 @@ def run_library(
     screens: list[str] | None = None,
     min_references: int | None = None,
 ) -> int:
-    """Scan the library, write the index and print what is missing."""
+    """Scan the library, write the index and print what it found."""
     index = library.scan(root, project_root=project_root)
 
     if not library.library_psds(Path(root)):
@@ -122,18 +122,6 @@ def run_library(
     for package, ids in index.by_package().items():
         print(f"  {package}: {len(ids)} components")
 
-    missing = {
-        entry.id: entry.missing_states
-        for entry in index.components.values()
-        if entry.missing_states
-    }
-    if missing:
-        print(f"  {len(missing)} of {len(index.components)} are missing state layers:")
-        for component_id, states in sorted(missing.items()):
-            print(f"    {component_id}: " + "、".join("@" + state for state in states))
-    else:
-        print("  every component with state layers carries all five")
-
     if screens:
         _report_references(index, screens, min_references)
 
@@ -149,8 +137,8 @@ def _report_references(
 ) -> None:
     """Count how often each component id is referenced across the given screens.
 
-    The count is what decides whether a component's missing states are worth
-    filling now or later: an id used by two screens is used in two places.
+    The count is the whole answer to "is this id used anywhere": an id used by two
+    screens is used in two places, and one used by none is a candidate for removal.
     """
     import json
 

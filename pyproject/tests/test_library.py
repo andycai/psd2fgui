@@ -220,24 +220,6 @@ def test_a_duplicate_id_inside_one_kit_is_reported():
     assert any("id 重复" in note for note in problems)
 
 
-def test_missing_button_states_are_reported_for_a_stateful_component():
-    partial = library.ComponentEntry(
-        id="btn",
-        package="Common",
-        file="Kit.psd",
-        states=("up", "down"),
-        slots=(),
-        size=(10, 10),
-    )
-    still = library.ComponentEntry(
-        id="pic", package="Common", file="Kit.psd", states=(), slots=(), size=(10, 10)
-    )
-
-    assert partial.missing_states == ("over", "selected", "disabled")
-    # A component with no state layers at all is a picture, not a broken button.
-    assert still.missing_states == ()
-
-
 # --- packages: the path decides ----------------------------------------------
 
 
@@ -440,9 +422,9 @@ def test_component_id_is_the_source_file_name_without_extension():
     assert library.component_id("art/library/Common/btn_a.psd") == "btn_a"
 
 
-def test_the_state_order_used_for_reporting_is_the_marker_language_one():
-    assert library.BUTTON_STATES == ("up", "over", "down", "selected", "disabled")
-    assert set(library.BUTTON_STATES) <= markers.STATES
+def test_the_state_order_is_the_marker_language_one():
+    assert library.STATE_ORDER == ("up", "over", "down", "selected", "disabled")
+    assert set(library.STATE_ORDER) == markers.STATES
 
 
 def test_a_kit_with_exactly_one_component_does_not_mistake_it_for_the_root():

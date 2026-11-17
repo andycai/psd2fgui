@@ -102,7 +102,7 @@ def _index(layers, root):
     )
 
 
-def test_the_summary_lists_the_states_a_component_is_missing(tmp_path, monkeypatch, capsys):
+def test_the_summary_counts_components_per_package(tmp_path, monkeypatch, capsys):
     root = tmp_path / "art" / "library"
     kit = root / "Common" / "UICommon.psd"
     kit.parent.mkdir(parents=True)
@@ -113,30 +113,14 @@ def test_the_summary_lists_the_states_a_component_is_missing(tmp_path, monkeypat
     library_command.run_library(root, check=True)
 
     out = capsys.readouterr().out
-    assert "missing state layers" in out
-    assert "@over" in out and "@selected" in out and "@disabled" in out
-
-
-def test_a_complete_component_is_not_listed_as_missing(tmp_path, monkeypatch, capsys):
-    root = tmp_path / "art" / "library"
-    kit = root / "Common" / "UICommon.psd"
-    kit.parent.mkdir(parents=True)
-    kit.write_bytes(b"")
-    layers = [
-        _group(
-            "Kit",
-            [_group("btn", [Fake("@" + name) for name in ("up", "over", "down", "selected", "disabled")])],
-        )
-    ]
-    monkeypatch.setattr(library_command.library, "scan", lambda *a, **k: _index(layers, root))
-
-    library_command.run_library(root, check=True)
-
-    assert "carries all five" in capsys.readouterr().out
+    assert "Common: 1 components" in out
+    # One @up layer is a whole button: nothing to report about the states it lacks.
+    assert "missing" not in out
+    assert "@over" not in out
 
 
 def test_references_are_counted_from_the_given_ir(tmp_path, monkeypatch, capsys):
-    """The count decides which missing states are worth filling first."""
+    """The count says which ids are used, and one used by nothing is dead weight."""
     root = tmp_path / "art" / "library"
     kit = root / "Common" / "UICommon.psd"
     kit.parent.mkdir(parents=True)
@@ -183,15 +167,14 @@ def test_library_mode_accepts_a_container_kit(checker, tmp_path):
     assert not result.failed(strict=False)
 
 
-def test_library_mode_reports_a_missing_state_as_a_warning(checker, tmp_path):
+def test_a_button_that_draws_only_its_up_state_is_complete(checker, tmp_path):
+    """State layers are optional one by one; a still-looking button is a design."""
     layers = [_group("UICommon", [_group("btn_a", [Fake("@up")])])]
 
     result, _ = _check_library(checker, tmp_path, layers)
 
-    codes = {issue.code for issue in result.issues}
-    assert "LIBRARY_STATE_MISSING" in codes
-    assert not result.failed(strict=False)
-    assert result.failed(strict=True)
+    assert result.issues == []
+    assert not result.failed(strict=True)
 
 
 def test_library_mode_rejects_an_id_that_is_not_a_file_name(checker, tmp_path):
@@ -247,7 +230,6 @@ def test_the_library_codes_are_in_the_published_table(checker):
         "LIBRARY_ID_DUPLICATE",
         "LIBRARY_COMPONENT_EMPTY",
         "LIBRARY_ID_ACROSS_FILES",
-        "LIBRARY_STATE_MISSING",
         "LIBRARY_NO_COMPONENT",
     ):
         assert code in checker.ERROR_CODES | checker.WARNING_CODES, code
