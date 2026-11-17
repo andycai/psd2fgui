@@ -108,7 +108,8 @@ RULES: dict[str, Rule] = {
         "§2.4.2", "把被链接的 PSD 放回可解析的位置（相对链接相对所在 PSD 的目录），或在 Photoshop 里重新链接"
     ),
     "LINK_DEPTH": Rule("§2.4.3", "把链接嵌套压到 3 层以内：中间层改为栅格化副本"),
-    "LINK_CYCLE": Rule("§2.4.4", "断开链接环：让被链接的文档不再链接回本文件"),    "SO_UNREADABLE": Rule(
+    "LINK_CYCLE": Rule("§2.4.4", "断开链接环：让被链接的文档不再链接回本文件"),
+    "SO_UNREADABLE": Rule(
         "§2.4.5", "该智能对象的链接读不出来（alias 链接不支持）：在 Photoshop 里重新链接后另存"
     ),
     "SO_OWNER_CONFLICT": Rule(
@@ -131,7 +132,9 @@ RULES: dict[str, Rule] = {
     ),
     # --- markers (§3) -----------------------------------------------------
     "MARKER_CONFLICT": Rule(
-        "§3.2", "同一层只留一个类型标记（#btn/#list/… 互斥，#btn 与 #toggle 例外）"
+        "§3.2",
+        "同一层只留一个类型标记（#btn/#list/… 互斥，#btn 与 #toggle 例外）；"
+        "#comp 与 #group 对同一层给了相反答案，也只能留一个",
     ),
     "MARKER_DUPLICATE": Rule("§3.2", "同一个标记写了两次、只认第一个：删掉重复的那个"),
     "UNKNOWN_MARKER": Rule("§3.1", "疑似拼错的标记：改成正确的小写 code，或删掉它（名字会原样保留）"),
