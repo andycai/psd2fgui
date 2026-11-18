@@ -373,7 +373,7 @@ def _picture(
     it would make the two writers place the same ink at different coordinates.
     Deciding it here keeps them identical and lets ``check`` compare a box.
     """
-    image = _tinted(node, image)
+    image = _flipped(node, _tinted(node, image))
     image, left, top = _turned(node, image, left, top)
     ink = image.getbbox()
     if ink is None:
@@ -386,6 +386,18 @@ def _picture(
         visible=node.visible,
         opacity=opacity,
     )
+
+
+def _flipped(node: flatten.Placed, image: Image.Image) -> Image.Image:
+    """The art mirrored, as ``flip`` asks: ``hz``, ``vt`` or ``both``."""
+    flip = node.node.attrs.get("flip")
+    if flip == "hz":
+        return image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    if flip == "vt":
+        return image.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+    if flip == "both":
+        return image.transpose(Image.Transpose.ROTATE_180)
+    return image
 
 
 def _turned(
@@ -464,8 +476,38 @@ def raster(reading: reader.Reading, node: flatten.Placed) -> _Raster | None:
             picture = opened.convert("RGBA")
     except (OSError, reader.ReadingError):
         return None
-    drawn = _stretch(picture, resource, node.rect)
+    drawn = _fitted(node, picture) or _stretch(picture, resource, node.rect)
     return _clip(drawn, node)
+
+
+def _fitted(node: flatten.Placed, picture: Image.Image) -> _Raster | None:
+    """*picture* inside the element's box keeping its own ratio, or ``None``.
+
+    ``aspect="true"`` means the editor never stretches the art: it scales it down
+    until it fits and aligns it inside the box, which is what a logo in a square
+    button or a banner in a fixed frame relies on.
+    """
+    if node.node.attrs.get("aspect") != "true":
+        return None
+    rect = node.rect
+    if rect.width <= 0 or rect.height <= 0:
+        return None
+    factor = min(rect.width / picture.width, rect.height / picture.height)
+    size = (max(1, round(picture.width * factor)), max(1, round(picture.height * factor)))
+    return _Raster(
+        picture.resize(size, Image.Resampling.LANCZOS),
+        rect.x + _aligned(node.node.attrs.get("align"), rect.width - size[0]),
+        rect.y + _aligned(node.node.attrs.get("vAlign"), rect.height - size[1]),
+    )
+
+
+def _aligned(edge: str | None, gap: float) -> int:
+    """How far inside a box of the given slack an aligned thing starts."""
+    if edge in ("center", "middle"):
+        return round(gap / 2)
+    if edge in ("right", "bottom"):
+        return round(gap)
+    return 0
 
 
 def _stretch(

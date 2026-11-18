@@ -321,3 +321,41 @@ def test_a_rotated_picture_turns_about_its_pivot(tmp_path: Path) -> None:
     assert (width, height) == (10, 20)
     assert drawn.image.getpixel((5, 5)) == RED
     assert drawn.image.getpixel((5, 15)) == (0, 0, 255, 255)
+
+
+def test_a_flipped_picture_is_mirrored(tmp_path: Path) -> None:
+    """``flip`` mirrors the art; the editor writes it on 205 images here.
+
+    Measured on the Plant project: ``flip="hz"`` 144 times, ``"vt"`` 42,
+    ``"both"`` 19 -- arrows and speech bubbles drawn once and turned around.
+    """
+    art = Image.new("RGBA", (20, 10), (0, 0, 255, 255))
+    art.paste(RED, (0, 0, 10, 10))
+    _project(
+        tmp_path,
+        '<image name="mirror" xy="0,0" size="20,10" src="rpic" flip="hz"/>',
+        art,
+    )
+    drawn = _plan(tmp_path).layers[0]
+    assert isinstance(drawn, plan.Picture)
+    assert drawn.image.getpixel((5, 5)) == (0, 0, 255, 255)
+    assert drawn.image.getpixel((15, 5)) == RED
+
+
+def test_a_picture_that_keeps_its_aspect_is_not_stretched(tmp_path: Path) -> None:
+    """``aspect="true"`` fits the art inside the box instead of filling it.
+
+    Measured on the Plant project: 1493 elements ask for it -- a 20x10 logo in a
+    square button sits letterboxed in the editor and must not be squashed.
+    """
+    art = Image.new("RGBA", (20, 10), RED)
+    _project(
+        tmp_path,
+        '<image name="logo" xy="0,0" size="20,20" src="rpic" aspect="true" '
+        'align="center" vAlign="middle"/>',
+        art,
+    )
+    drawn = _plan(tmp_path).layers[0]
+    assert isinstance(drawn, plan.Picture)
+    assert drawn.image.size == (20, 10)
+    assert (drawn.left, drawn.top) == (0, 5)

@@ -48,6 +48,10 @@ FLOW_LIST_LAYOUTS = frozenset({"flow_hz", "flow_vt"})
 #: Attributes that change how an element is laid out and that no writer here
 #: applies.  Counted rather than ignored: a product that drops a rotation without
 #: saying so reads as a faithful restore of a shape in the wrong place.
+#: Tags whose own artwork can be fitted inside its box keeping its ratio, which
+#: is what ``aspect`` asks for.  Elsewhere it would mean scaling a whole subtree.
+FITTED_TAGS = frozenset({"image", "movieclip", "jta", "loader"})
+
 #: Tags whose own artwork can be turned about its pivot by the plan.  A rotation
 #: on anything else -- a placed component, a text, an editor group -- would have
 #: to turn a whole subtree, which no writer here does.
@@ -56,10 +60,8 @@ TURNED_TAGS = frozenset({"image", "movieclip", "jta", "loader", "graph"})
 UNAPPLIED_ATTRIBUTES = (
     "skew",
     "anchor",
-    "flip",
     "fillMethod",
     "filter",
-    "aspect",
 )
 
 
@@ -247,6 +249,8 @@ def _place_node(
             findings._bump(findings.unsupported_attribute, name)
     if node.tag not in TURNED_TAGS and node.attrs.get("rotation") not in (None, "0"):
         findings._bump(findings.unsupported_attribute, "rotation")
+    if node.tag not in FITTED_TAGS and node.attrs.get("aspect") not in (None, "false"):
+        findings._bump(findings.unsupported_attribute, "aspect")
 
     visible = _visible_on_selected_page(node, controllers, findings)
     override = (overrides or {}).get(node.name) if node.tag in ("text", "richtext") else None
