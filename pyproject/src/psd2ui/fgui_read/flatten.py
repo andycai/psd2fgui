@@ -272,14 +272,10 @@ def _place_node(
                 overrides=_overrides(node),
             )
     elif node.tag == "loader":
-        target = _loader_picture(reading, node, findings)
-        if target is not None:
-            owner, resource = target
-            owner_id = owner.id
-        else:
-            # A loader with no url is filled at run time, so the source shows
-            # nothing here either; a url that leads nowhere is a real gap.
-            placeholder = not node.attrs.get("url")
+        loading = _load(reading, node, home, rect, scale, clip, findings)
+        owner_id = loading.package.id
+        resource, component, children = loading.resource, loading.component, loading.children
+        placeholder = loading.placeholder
     elif node.tag == "list":
         children = _place_items(reading, node, home, rect, scale, clip, findings)
         # A list with no items shows nothing; one whose items we failed to draw
@@ -338,8 +334,13 @@ def _node_size(
         return (node.size[0] * scale, node.size[1] * scale)
     if node.tag == "loader":
         found = _url_resource(reading, node.attrs.get("url"))
-        size = _picture_size(reading, *found) if found is not None else None
-        return ((size[0] * scale, size[1] * scale) if size else (0.0, 0.0))
+        if found is not None:
+            template = _lookup_component(found[0], found[1].id)
+            if template is not None:
+                return (template.size[0] * scale, template.size[1] * scale)
+            size = _picture_size(reading, *found)
+            return ((size[0] * scale, size[1] * scale) if size else (0.0, 0.0))
+        return (0.0, 0.0)
     if node.tag == "component":
         component = _lookup_component(package, node.src) if node.src else None
         if component is not None:
@@ -367,23 +368,43 @@ def _picture_size(
 def _url_resource(
     reading: reader.Reading, url: str | None
 ) -> tuple[model.Package, model.Resource] | None:
-    """The resource a ``ui://<package><resource>`` url names.
+    """The resource a ``ui://`` url names.
 
-    The url carries its own package id, which is why it is the one reference in
-    the format that survives being read out of the package it sits in.
+    Two forms exist and both are in use.  ``ui://<package id><resource id>``
+    carries ids and is the usual one; ``ui://<package name>/<resource name>``
+    carries names -- measured on the Plant project, 13 of them, and the component
+    holding ``ui://Items/herotype1`` is placed 184 times, so reading only the id
+    form reported a broken reference for every placement.
     """
     if not url:
         return None
     known = frozenset(package.id for package in reading.project.packages)
     split = reader.parse_ui_url(url, known)
-    if split is None:
+    if split is not None:
+        package_id, resource_id = split
+        for package in reading.project.packages:
+            if package.id == package_id:
+                resource = _lookup(package, resource_id)
+                return (package, resource) if resource is not None else None
         return None
-    package_id, resource_id = split
+    return _named_url_resource(reading, url)
+
+
+def _named_url_resource(
+    reading: reader.Reading, url: str
+) -> tuple[model.Package, model.Resource] | None:
+    """The package and resource a ``ui://<package name>/<resource name>`` url names."""
+    body = url.split("://", 1)[-1]
+    package_name, _, resource_name = body.partition("/")
+    if not package_name or not resource_name:
+        return None
     for package in reading.project.packages:
-        if package.id != package_id:
+        if package_name not in (package.name, package.dir):
             continue
-        resource = _lookup(package, resource_id)
-        return (package, resource) if resource is not None else None
+        for resource in package.resources:
+            stem = resource.name.rsplit(".", 1)[0]
+            if stem == resource_name:
+                return (package, resource)
     return None
 
 
@@ -394,8 +415,8 @@ def _loader_picture(
 
     A loader with no url is filled at run time, so there is nothing to draw and
     nothing is missing -- it is a placeholder, and counted as one.  A url that
-    names something this walk cannot turn into a bitmap (a component, say) is a
-    different case and is counted as the gap it is.
+    names something this walk cannot draw at all (a font, say) is a different case
+    and is counted as the gap it is.
     """
     url = node.attrs.get("url")
     if not url:
@@ -405,10 +426,61 @@ def _loader_picture(
     if found is None:
         findings._bump(findings.undrawn, f"loader: url 指不到资源 {url}")
         return None
-    if found[1].kind not in ("image", "movieclip"):
+    if found[1].kind not in ("image", "movieclip", "component"):
         findings._bump(findings.undrawn, f"loader: url 指向 {found[1].kind}")
         return None
     return found
+
+
+@dataclass(frozen=True)
+class _Loading:
+    """What a loader holds: a picture, a component's layers, or nothing."""
+
+    package: model.Package
+    resource: model.Resource | None = None
+    component: model.Component | None = None
+    children: tuple[Placed, ...] = ()
+    placeholder: bool = False
+
+
+def _load(
+    reading: reader.Reading,
+    node: model.DisplayObject,
+    package: model.Package,
+    rect: Rect,
+    scale: float,
+    clip: Rect | None,
+    findings: Findings,
+) -> _Loading:
+    """A loader as the thing it shows, placed at *rect*.
+
+    A loader may hold an image or a whole component -- 87 of the Plant project's
+    loaders name one -- so the component's display tree is placed the way a list
+    places its template.  With no url there is nothing to show and nothing lost,
+    which the plan counts as a placeholder rather than a gap.
+    """
+    found = _loader_picture(reading, node, findings)
+    if found is None:
+        return _Loading(package=package, placeholder=not node.attrs.get("url"))
+    owner, resource = found
+    template = _lookup_component(owner, resource.id)
+    if template is None:
+        return _Loading(package=owner, resource=resource)
+    return _Loading(
+        package=owner,
+        resource=resource,
+        component=template,
+        children=_place_list(
+            reading,
+            template.display,
+            owner,
+            origin=(rect.x, rect.y),
+            scale=scale,
+            clip=clip,
+            findings=findings,
+            controllers=_controller_map(template),
+        ),
+    )
 
 
 def _place_items(

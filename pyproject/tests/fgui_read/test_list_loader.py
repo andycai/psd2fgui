@@ -89,6 +89,58 @@ def test_a_loader_draws_the_picture_its_url_names(tmp_path: Path) -> None:
     assert drawn.image.convert("RGBA").getpixel((10, 10)) == RED
 
 
+def test_a_loader_url_may_name_a_package_and_a_resource(tmp_path: Path) -> None:
+    """The editor writes ``ui://<package name>/<resource name>`` as well as ids.
+
+    Measured on the Plant project: ``<loader url="ui://Items/herotype1">`` names the
+    package whose directory is ``Items`` and the resource ``herotype1.png`` -- 13
+    such urls, and the component holding one is placed 184 times.  Reading only the
+    id form left every one of them reported as a broken reference.
+    """
+    _project(tmp_path)
+    _screen(
+        tmp_path,
+        '<loader id="l1" name="图" xy="0,0" size="20,20" url="ui://pkg/red"/>',
+    )
+    built = _built(tmp_path)
+    drawn = _layer(built, "图")
+    assert isinstance(drawn, plan.Picture)
+    assert drawn.image.convert("RGBA").getpixel((10, 10)) == RED
+    assert built.undrawn == {}
+
+
+def test_a_loader_pointing_at_a_component_draws_it(tmp_path: Path) -> None:
+    """A loader may hold a component, which is then the picture it shows.
+
+    Measured: 87 loaders in the Plant project name a component rather than an
+    image.  Drawing nothing loses the whole template, so the loader takes the
+    component's own size and places its display tree at its own origin.
+    """
+    _project(tmp_path)
+    _screen(
+        tmp_path,
+        '<loader id="lc" name="模板" xy="0,10" size="100,30" '
+        'url="ui://pkgpkpkpritem"/>',
+    )
+    built = _built(tmp_path)
+    assert built.undrawn == {}
+    drawn = _layer(built, "模板")
+    assert isinstance(drawn, plan.Group)
+    picture = drawn.children[0]
+    assert isinstance(picture, plan.Picture)
+    assert (picture.left, picture.top) == (0, 10)
+    assert picture.image.convert("RGBA").getpixel((50, 15)) == BLUE
+
+
+def _screen(root: Path, element: str) -> None:
+    """Replace the fixture's screen with one holding a single *element*."""
+    (root / "assets" / "pkg" / "A.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?><component size="100,100">'
+        f"<displayList>{element}</displayList></component>",
+        encoding="utf-8",
+    )
+
+
 def test_a_loader_with_no_url_is_counted_as_a_placeholder(tmp_path: Path) -> None:
     """A loader is filled at run time; with no url there is nothing to draw.
 
