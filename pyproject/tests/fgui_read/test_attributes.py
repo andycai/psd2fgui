@@ -84,13 +84,18 @@ def test_a_shown_element_stays_shown(tmp_path: Path) -> None:
 
 
 def test_a_look_this_writer_does_not_apply_is_counted(tmp_path: Path) -> None:
+    """``filter`` and ``aspect`` move or reshape the art; nothing here applies them.
+
+    ``color`` and ``grayed`` used to be counted alongside them, and are not any
+    more: the plan multiplies the picture by a tint and desaturates a greyed one.
+    """
     _project(
         tmp_path,
         '<image id="i" name="图" src="rpic" xy="0,0" size="10,10" '
         'color="#66ff00" grayed="true" filter="glow" aspect="width"/>',
     )
     _, findings = _plan(tmp_path)
-    assert set(findings.unsupported_attribute) == {"color", "grayed", "filter", "aspect"}
+    assert set(findings.unsupported_attribute) == {"filter", "aspect"}
 
 
 def test_a_text_colour_is_not_mistaken_for_a_missing_look(tmp_path: Path) -> None:

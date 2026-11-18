@@ -17,7 +17,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 from psd2ui.fgui_read import flatten, graph, model, reader, text
 
@@ -372,6 +372,7 @@ def _picture(
     it would make the two writers place the same ink at different coordinates.
     Deciding it here keeps them identical and lets ``check`` compare a box.
     """
+    image = _tinted(node, image)
     ink = image.getbbox()
     if ink is None:
         return BLANK
@@ -383,6 +384,28 @@ def _picture(
         visible=node.visible,
         opacity=opacity,
     )
+
+
+def _tinted(node: flatten.Placed, image: Image.Image) -> Image.Image:
+    """The art as the editor shows it, with ``color`` and ``grayed`` applied.
+
+    Both are multiply-style recolourings of the picture itself rather than a layer
+    property: a greyed icon is desaturated at publish time, and a tinted frame is
+    the same art in another rarity's colour.
+    """
+    attrs = node.node.attrs
+    if attrs.get("grayed") == "true":
+        grey = ImageOps.grayscale(image)
+        image = Image.merge("RGBA", (grey, grey, grey, image.getchannel("A")))
+    tint = graph._colour(attrs.get("color"))
+    if tint is not None and tint != (255, 255, 255, 255):
+        bands = image.split()
+        tinted = [
+            band.point(lambda value, factor=factor / 255: round(value * factor))
+            for band, factor in zip(bands[:3], tint[:3], strict=False)
+        ]
+        image = Image.merge("RGBA", (*tinted, bands[3]))
+    return image
 
 
 @dataclass(frozen=True)

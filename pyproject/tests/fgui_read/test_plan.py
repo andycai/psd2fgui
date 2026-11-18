@@ -266,3 +266,34 @@ def test_a_bitmap_font_draws_the_glyphs_its_descriptor_names(tmp_path: Path) -> 
     assert isinstance(drawn, plan.Picture)
     assert drawn.image.getpixel((5, 10)) == RED
     assert drawn.image.getpixel((12, 10)) == RED
+
+
+def test_a_tinted_picture_is_multiplied_by_its_colour(tmp_path: Path) -> None:
+    """``color`` on an image tints the art; ignoring it draws the wrong picture.
+
+    Measured on the Plant project: 4094 elements carry ``color`` and 4138 carry
+    ``grayed`` -- a disabled icon, a rarity-tinted frame -- so a reader that
+    drops them restores a screenshot of the wrong state.
+    """
+    _project(
+        tmp_path,
+        '<image name="tint" xy="0,0" size="10,10" src="rpic" color="#00ff00"/>',
+        Image.new("RGBA", (10, 10), (255, 255, 255, 255)),
+    )
+    drawn = _plan(tmp_path).layers[0]
+    assert isinstance(drawn, plan.Picture)
+    assert drawn.image.getpixel((5, 5)) == (0, 255, 0, 255)
+
+
+def test_a_grayed_picture_loses_its_colour(tmp_path: Path) -> None:
+    _project(
+        tmp_path,
+        '<image name="off" xy="0,0" size="10,10" src="rpic" grayed="true"/>',
+        Image.new("RGBA", (10, 10), RED),
+    )
+    drawn = _plan(tmp_path).layers[0]
+    assert isinstance(drawn, plan.Picture)
+    pixel = drawn.image.getpixel((5, 5))
+    assert isinstance(pixel, tuple)
+    red, green, blue, alpha = pixel
+    assert red == green == blue and alpha == 255

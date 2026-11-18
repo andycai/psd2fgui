@@ -45,9 +45,9 @@ LINEAR_LIST_LAYOUTS = frozenset({"column", "row"})
 #: list runs out of room, which is how the editor's own bag grids are built.
 FLOW_LIST_LAYOUTS = frozenset({"flow_hz", "flow_vt"})
 
-#: Attributes that change how an element looks and that no writer here applies.
-#: Counted rather than ignored: a product that drops a tint without saying so
-#: reads as a faithful restore of a picture that does not look like the design.
+#: Attributes that change how an element is laid out and that no writer here
+#: applies.  Counted rather than ignored: a product that drops a rotation without
+#: saying so reads as a faithful restore of a shape in the wrong place.
 UNAPPLIED_ATTRIBUTES = (
     "rotation",
     "pivot",
@@ -55,14 +55,9 @@ UNAPPLIED_ATTRIBUTES = (
     "anchor",
     "flip",
     "fillMethod",
-    "grayed",
     "filter",
     "aspect",
 )
-
-#: The same, for tags where ``color`` is *not* already used: on text it is the
-#: glyph colour and the text writer applies it.
-UNAPPLIED_COLOUR_TAGS = frozenset({"image", "movieclip", "jta", "loader", "graph"})
 
 
 class LayoutError(Exception):
@@ -243,8 +238,6 @@ def _place_node(
     for name in UNAPPLIED_ATTRIBUTES:
         if node.attrs.get(name) not in (None, "0", "false"):
             findings._bump(findings.unsupported_attribute, name)
-    if node.tag in UNAPPLIED_COLOUR_TAGS and node.attrs.get("color"):
-        findings._bump(findings.unsupported_attribute, "color")
 
     visible = _visible_on_selected_page(node, controllers, findings)
     override = (overrides or {}).get(node.name) if node.tag in ("text", "richtext") else None
