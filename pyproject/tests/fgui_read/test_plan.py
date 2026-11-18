@@ -297,3 +297,27 @@ def test_a_grayed_picture_loses_its_colour(tmp_path: Path) -> None:
     assert isinstance(pixel, tuple)
     red, green, blue, alpha = pixel
     assert red == green == blue and alpha == 255
+
+
+def test_a_rotated_picture_turns_about_its_pivot(tmp_path: Path) -> None:
+    """``rotation`` is the only attribute that changes an element's orientation.
+
+    Measured on the Plant project: 3888 elements carry ``rotation`` -- ribbons,
+    arrows, the tilted plates behind a reward -- so a reader that ignores it
+    restores every one of them flat, in the wrong place.
+    """
+    art = Image.new("RGBA", (20, 10), (0, 0, 255, 255))
+    art.paste(RED, (0, 0, 10, 10))
+    _project(
+        tmp_path,
+        '<image name="tilted" xy="0,0" size="20,10" src="rpic" '
+        'rotation="90" pivot="0,0"/>',
+        art,
+    )
+    drawn = _plan(tmp_path).layers[0]
+    assert isinstance(drawn, plan.Picture)
+    # A clockwise quarter turn lays the left half on top, so the red half is up.
+    width, height = drawn.image.size
+    assert (width, height) == (10, 20)
+    assert drawn.image.getpixel((5, 5)) == RED
+    assert drawn.image.getpixel((5, 15)) == (0, 0, 255, 255)

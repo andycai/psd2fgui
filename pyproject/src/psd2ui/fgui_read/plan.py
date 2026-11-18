@@ -13,7 +13,8 @@ order a display list is written in and the order both writers append in.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+import math
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -373,6 +374,7 @@ def _picture(
     Deciding it here keeps them identical and lets ``check`` compare a box.
     """
     image = _tinted(node, image)
+    image, left, top = _turned(node, image, left, top)
     ink = image.getbbox()
     if ink is None:
         return BLANK
@@ -384,6 +386,41 @@ def _picture(
         visible=node.visible,
         opacity=opacity,
     )
+
+
+def _turned(
+    node: flatten.Placed, image: Image.Image, left: int, top: int
+) -> tuple[Image.Image, int, int]:
+    """*image* turned about the element's pivot, and where its box now sits.
+
+    A rotated element keeps the rect the editor declares; the picture is what
+    turns.  Baking the turn into the pixels keeps both writers identical, and the
+    already-turned art needs no support from either one.
+    """
+    angle = node.rotation
+    if not angle:
+        return image, left, top
+    turned = image.rotate(
+        -angle, resample=Image.Resampling.BICUBIC, expand=True
+    )
+    # PIL turned the picture about its own centre and kept that centre in the
+    # middle of the larger box; the element turns about its pivot instead, so the
+    # pivot's new place in the box says how far the box has to move.
+    pivot_x = image.width * node.pivot[0] - image.width / 2
+    pivot_y = image.height * node.pivot[1] - image.height / 2
+    radians = math.radians(angle)
+    turned_x = pivot_x * math.cos(radians) - pivot_y * math.sin(radians)
+    turned_y = pivot_x * math.sin(radians) + pivot_y * math.cos(radians)
+    return (
+        turned,
+        round(left + image.width * node.pivot[0] - (turned.width / 2 + turned_x)),
+        round(top + image.height * node.pivot[1] - (turned.height / 2 + turned_y)),
+    )
+
+
+def _scaled(factor: float) -> Callable[[float], float]:
+    """A band lookup table entry that multiplies a channel by *factor*."""
+    return lambda value: value * factor / 255
 
 
 def _tinted(node: flatten.Placed, image: Image.Image) -> Image.Image:
@@ -401,7 +438,7 @@ def _tinted(node: flatten.Placed, image: Image.Image) -> Image.Image:
     if tint is not None and tint != (255, 255, 255, 255):
         bands = image.split()
         tinted = [
-            band.point(lambda value, factor=factor / 255: round(value * factor))
+            band.point(_scaled(factor))
             for band, factor in zip(bands[:3], tint[:3], strict=False)
         ]
         image = Image.merge("RGBA", (*tinted, bands[3]))

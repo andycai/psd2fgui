@@ -48,9 +48,12 @@ FLOW_LIST_LAYOUTS = frozenset({"flow_hz", "flow_vt"})
 #: Attributes that change how an element is laid out and that no writer here
 #: applies.  Counted rather than ignored: a product that drops a rotation without
 #: saying so reads as a faithful restore of a shape in the wrong place.
+#: Tags whose own artwork can be turned about its pivot by the plan.  A rotation
+#: on anything else -- a placed component, a text, an editor group -- would have
+#: to turn a whole subtree, which no writer here does.
+TURNED_TAGS = frozenset({"image", "movieclip", "jta", "loader", "graph"})
+
 UNAPPLIED_ATTRIBUTES = (
-    "rotation",
-    "pivot",
     "skew",
     "anchor",
     "flip",
@@ -116,6 +119,10 @@ class Placed:
     #: list with no items.  Such an element draws no layer and nothing is lost,
     #: which is a different report line from an element this walk cannot draw.
     placeholder: bool = False
+    #: The element's turn in degrees, clockwise, and the point it turns about as
+    #: a fraction of its size.  Both are drawn, not merely counted.
+    rotation: float = 0.0
+    pivot: tuple[float, float] = (0.0, 0.0)
     children: tuple[Placed, ...] = ()
 
     @property
@@ -238,6 +245,8 @@ def _place_node(
     for name in UNAPPLIED_ATTRIBUTES:
         if node.attrs.get(name) not in (None, "0", "false"):
             findings._bump(findings.unsupported_attribute, name)
+    if node.tag not in TURNED_TAGS and node.attrs.get("rotation") not in (None, "0"):
+        findings._bump(findings.unsupported_attribute, "rotation")
 
     visible = _visible_on_selected_page(node, controllers, findings)
     override = (overrides or {}).get(node.name) if node.tag in ("text", "richtext") else None
@@ -291,8 +300,31 @@ def _place_node(
         clip=clip,
         override=override,
         placeholder=placeholder,
+        rotation=_rotation(node),
+        pivot=_pivot(node),
         children=children,
     )
+
+
+def _rotation(node: model.DisplayObject) -> float:
+    """The element's turn in degrees, clockwise, as the editor measures it."""
+    value = node.attrs.get("rotation")
+    try:
+        return float(value) if value else 0.0
+    except ValueError:
+        return 0.0
+
+
+def _pivot(node: model.DisplayObject) -> tuple[float, float]:
+    """The point an element turns about, as a fraction of its size."""
+    value = node.attrs.get("pivot")
+    if not value:
+        return (0.0, 0.0)
+    try:
+        x, y = (float(part) for part in value.split(","))
+    except ValueError:
+        return (0.0, 0.0)
+    return (x, y)
 
 
 #: Instance attributes that carry a caption into the component they place.
