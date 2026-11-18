@@ -94,6 +94,63 @@ class FontResolution:
 
 
 @dataclass(frozen=True)
+class BitmapGlyph:
+    """One character of a bitmap font: the picture, and where it sits."""
+
+    path: Path
+    xoffset: int = 0
+    yoffset: int = 0
+    advance: int = 0
+
+
+@dataclass(frozen=True)
+class BitmapFace:
+    """A font made of pictures -- ``.fnt`` plus one image per character.
+
+    FairyGUI's own bitmap-font format is a line per character naming an image
+    resource, so the face is a table of codepoint to picture rather than an
+    outline face; nothing about it can be handed to a type layer.
+    """
+
+    name: str
+    size: int
+    glyphs: Mapping[int, BitmapGlyph]
+    #: True when the glyph pictures are single-colour art the text can tint, as
+    #: the descriptor's ``colored=false`` says.
+    tintable: bool = True
+
+
+def parse_bitmap_font(
+    source: str, images: Mapping[str, Path], *, name: str
+) -> BitmapFace:
+    """Read a ``.fnt`` descriptor into a face, *images* keyed by resource id."""
+    size = 0
+    tintable = True
+    glyphs: dict[int, BitmapGlyph] = {}
+    for line in source.splitlines():
+        fields = dict(
+            field.split("=", 1) for field in line.split() if "=" in field
+        )
+        if line.startswith("info"):
+            size = _int(fields.get("size"), 0)
+            tintable = fields.get("colored") != "true"
+            continue
+        if not line.startswith("char"):
+            continue
+        path = images.get(fields.get("img", ""))
+        codepoint = _int(fields.get("id"), -1)
+        if path is None or codepoint < 0:
+            continue
+        glyphs[codepoint] = BitmapGlyph(
+            path=path,
+            xoffset=_int(fields.get("xoffset"), 0),
+            yoffset=_int(fields.get("yoffset"), 0),
+            advance=_int(fields.get("xadvance"), 0),
+        )
+    return BitmapFace(name=name, size=size or 1, glyphs=glyphs, tintable=tintable)
+
+
+@dataclass(frozen=True)
 class TextStyle:
     """Everything needed to draw one text object."""
 
@@ -118,6 +175,8 @@ class TextStyle:
     #: the type wraps inside it) or ``both``/``true``/``ellipsis`` (a free width,
     #: so it stays on one line).
     wraps: bool = True
+    #: Set when the font is a bitmap font: the glyphs to draw instead of outlines.
+    bitmap: BitmapFace | None = None
 
     @property
     def line_height(self) -> float:
@@ -146,6 +205,7 @@ def style_for(
     findings: TextFindings,
     *,
     override: str | None = None,
+    faces: Mapping[str, Path | BitmapFace] | None = None,
 ) -> TextStyle | None:
     """The style of *node*, or ``None`` when it carries no text to draw.
 
@@ -182,7 +242,22 @@ def style_for(
             default_size = size
 
     requested = attrs.get("font") or default_font or DEFAULT_FAMILY
-    font = resolve_font(requested, findings)
+    # The family name says nothing about the glyphs a text needs: a designer's
+    # Latin-named face is asked to draw Chinese all over a real project.
+    cjk = _looks_cjk(text)
+    shipped = (faces or {}).get(requested)
+    bitmap = shipped if isinstance(shipped, BitmapFace) else None
+    font = (
+        FontResolution(
+            path=shipped, index=0, family=shipped.stem, requested=requested
+        )
+        if isinstance(shipped, Path)
+        # A bitmap font has no outlines to hand a type layer; the raster path
+        # draws ``bitmap`` below, and the caller reports the substitution.
+        else resolve_font(
+            DEFAULT_FAMILY if bitmap else requested, findings, faces, cjk=cjk
+        )
+    )
     size = _int(attrs.get("fontSize"), default_size)
 
     return TextStyle(
@@ -207,45 +282,81 @@ def style_for(
         ),
         shadow_offset=_offset(attrs.get("shadowOffset")),
         wraps=attrs.get("autoSize", "none") not in POINT_TEXT_AUTO_SIZES,
+        bitmap=bitmap,
     )
 
 
-def resolve_font(family: str, findings: TextFindings | None = None) -> FontResolution:
-    """Find a face for *family*, substituting and reporting when it is absent."""
+def resolve_font(
+    family: str,
+    findings: TextFindings | None = None,
+    faces: Mapping[str, Path | BitmapFace] | None = None,
+    *,
+    cjk: bool = False,
+) -> FontResolution:
+    """Find a face for *family*, substituting and reporting when it is absent.
+
+    A ``ui://`` family is a resource url, and the resource is a font the project
+    ships more often than not -- ``ui://tm43o3dy9mq2ed9`` is a TTF under
+    ``assets/Font/TTF`` in the measured project, named 479 times.  Only a url that
+    names a real bitmap font has no outlines to draw, and that one is reported.
+    """
     requested = family
-    bitmap = family.startswith("ui://")
-    if bitmap:
+    if family.startswith("ui://"):
+        face = (faces or {}).get(family)
+        if isinstance(face, Path):
+            return FontResolution(
+                path=face, index=0, family=face.stem, requested=family
+            )
+        if isinstance(face, BitmapFace):
+            # A bitmap font is drawn by its own glyph pictures; the outline face
+            # here only fills in the style for a caller that asks for one.
+            return _resolve_in_catalogue(DEFAULT_FAMILY, family, None, cjk)
         if findings is not None:
             findings.bitmap_fonts[family] = findings.bitmap_fonts.get(family, 0) + 1
         requested = DEFAULT_FAMILY
 
+    return _resolve_in_catalogue(requested, family, findings, cjk)
+
+
+def _resolve_in_catalogue(
+    requested: str,
+    requested_by: str,
+    findings: TextFindings | None,
+    cjk: bool = False,
+) -> FontResolution:
+    """The first face in the catalogue that answers for *requested*."""
     catalogue = _catalogue()
-    for candidate in _candidates(requested):
+    for candidate in _candidates(requested, cjk):
         hit = catalogue.get(_key(candidate))
         if hit is not None:
             resolved = FontResolution(
-                path=hit[0], index=hit[1], family=candidate, requested=family
+                path=hit[0], index=hit[1], family=candidate, requested=requested_by
             )
-            if not bitmap and findings is not None and not resolved.exact:
-                findings.fallbacks[family] = resolved.family
+            if findings is not None and not resolved.exact:
+                findings.fallbacks[requested_by] = resolved.family
             return resolved
 
     fallback = catalogue.get(_key(DEFAULT_FAMILY)) or next(iter(catalogue.values()))
     resolved = FontResolution(
-        path=fallback[0], index=fallback[1], family=DEFAULT_FAMILY, requested=family
+        path=fallback[0], index=fallback[1], family=DEFAULT_FAMILY, requested=requested_by
     )
     if findings is not None:
-        findings.fallbacks[family] = DEFAULT_FAMILY
+        findings.fallbacks[requested_by] = DEFAULT_FAMILY
     return resolved
 
 
-def _candidates(family: str) -> list[str]:
-    """The family, then its known substitute, then a CJK-capable face."""
+def _candidates(family: str, cjk: bool = False) -> list[str]:
+    """The family, then its known substitute, then a CJK-capable face.
+
+    *cjk* says the text itself needs CJK glyphs, which a Latin default cannot
+    draw -- the family name is no guide, since the editor lets a designer name a
+    face anything.
+    """
     out = [family]
     substitute = CJK_SUBSTITUTES.get(_key(family))
     if substitute:
         out.append(substitute)
-    if _looks_cjk(family) or substitute:
+    if cjk or _looks_cjk(family) or substitute:
         out.extend(CJK_FAMILIES)
     out.append(DEFAULT_FAMILY)
     return out
@@ -308,6 +419,9 @@ def render(style: TextStyle, size: tuple[int, int]) -> Image.Image:
     """
     width, height = size
     image = Image.new("RGBA", (max(1, width), max(1, height)), (0, 0, 0, 0))
+    if style.bitmap is not None:
+        _paint_bitmap(image, style, style.bitmap)
+        return image
     face = face_for(style)
     lines = _layout(style, face, width)
 
@@ -493,3 +607,68 @@ def _offset(value: str | None) -> tuple[int, int]:
     if len(parts) != 2:
         return (0, 0)
     return (_int(parts[0], 0), _int(parts[1], 0))
+
+
+def _paint_bitmap(image: Image.Image, style: TextStyle, bitmap: BitmapFace) -> None:
+    """Draw bitmap-font text: one glyph picture after another, at the box's align.
+
+    The editor advances by the character's ``xadvance``, or by the glyph's own
+    width when the descriptor leaves it at zero -- digits and short labels are
+    what bitmap fonts are used for, so a second line is drawn downwards at the
+    font's design size rather than wrapped.
+    """
+    scale = style.size / bitmap.size
+    lines = style.text.split("\n")
+    line_height = bitmap.size * scale
+    top = 0.0
+    if style.valign == "middle":
+        top = (image.height - line_height * len(lines)) / 2
+    elif style.valign == "bottom":
+        top = image.height - line_height * len(lines)
+    for index, line in enumerate(lines):
+        advances = [_glyph_advance(glyph, scale) for glyph in _glyphs(bitmap, line)]
+        width = sum(advances)
+        left = 0.0
+        if style.align == "center":
+            left = (image.width - width) / 2
+        elif style.align == "right":
+            left = image.width - width
+        x = left
+        y = top + index * line_height
+        for glyph, advance in zip(_glyphs(bitmap, line), advances, strict=True):
+            with Image.open(glyph.path) as glyph_image:
+                picture = glyph_image.convert("RGBA")
+                drawn = picture.resize(
+                    (
+                        max(1, round(picture.width * scale)),
+                        max(1, round(picture.height * scale)),
+                    )
+                )
+                if bitmap.tintable and style.color != (255, 255, 255, 255):
+                    drawn = _tinted(drawn, style.color)
+                image.alpha_composite(
+                    drawn,
+                    (
+                        round(x + glyph.xoffset * scale),
+                        round(y + glyph.yoffset * scale),
+                    ),
+                )
+            x += advance
+
+
+def _glyphs(bitmap: BitmapFace, line: str) -> list[BitmapGlyph]:
+    return [bitmap.glyphs[ord(character)] for character in line if ord(character) in bitmap.glyphs]
+
+
+def _glyph_advance(glyph: BitmapGlyph, scale: float) -> float:
+    if glyph.advance:
+        return glyph.advance * scale
+    with Image.open(glyph.path) as picture:
+        return picture.width * scale
+
+
+def _tinted(picture: Image.Image, colour: tuple[int, int, int, int]) -> Image.Image:
+    """Recolour a glyph that the font marks as tintable, keeping its shape."""
+    solid = Image.new("RGBA", picture.size, colour)
+    solid.putalpha(picture.getchannel("A"))
+    return solid

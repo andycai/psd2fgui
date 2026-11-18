@@ -13,7 +13,9 @@ order a display list is written in and the order both writers append in.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from PIL import Image
 
@@ -151,7 +153,8 @@ def build(
     walk = flatten.Findings() if findings is None else findings
     placed = flatten.flatten(reading, component, walk)
     names = _Namer()
-    layers = _layers(reading, placed, text_mode, names, text_findings)
+    faces = _faces(reading)
+    layers = _layers(reading, placed, text_mode, names, text_findings, faces)
     return Plan(
         size=component.size,
         layers=layers,
@@ -163,16 +166,84 @@ def build(
     )
 
 
+#: Suffixes of a font file the project can hand to the drawing libraries as-is.
+FONT_SUFFIXES = (".ttf", ".otf", ".ttc")
+
+#: Suffix of FairyGUI's own bitmap-font descriptor: one image per character.
+BITMAP_SUFFIX = ".fnt"
+
+
+def _faces(reading: reader.Reading) -> dict[str, Path | text.BitmapFace]:
+    """The font faces the project ships, keyed by every url its text may use.
+
+    A ``ui://`` font url names a resource, and in a real project that resource is
+    usually a TTF under the package's own ``TTF`` folder; when it is a ``.fnt``
+    descriptor the face is a table of glyph pictures instead.  Both url spellings
+    the editor writes are keyed here so a text object resolves whichever one it
+    carries.
+    """
+    faces: dict[str, Path | text.BitmapFace] = {}
+    for package in reading.project.packages:
+        for resource in package.resources:
+            if resource.kind != "font":
+                continue
+            lower = resource.name.lower()
+            path = reading.resource_file(package, resource)
+            stem = resource.name.rsplit(".", 1)[0]
+            face: Path | text.BitmapFace = path
+            if lower.endswith(BITMAP_SUFFIX):
+                parsed = _bitmap_face(reading, package, path, stem)
+                if parsed is None:
+                    continue
+                face = parsed
+            elif not lower.endswith(FONT_SUFFIXES):
+                continue
+            faces[f"ui://{package.id}{resource.id}"] = face
+            faces[f"ui://{package.name}/{stem}"] = face
+    return faces
+
+
+def _bitmap_face(
+    reading: reader.Reading,
+    package: model.Package,
+    descriptor: Path,
+    name: str,
+) -> text.BitmapFace | None:
+    """The glyphs a ``.fnt`` descriptor names, resolved inside its own package.
+
+    The descriptor lists one line per character with the id of an image resource
+    (``char id=48 img=uo9eeuh``), so a face is only usable when those images come
+    back from the same package table.
+    """
+    try:
+        source = descriptor.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    images: dict[str, Path] = {}
+    for line in source.splitlines():
+        if not line.startswith("char"):
+            continue
+        for part in line.split():
+            if not part.startswith("img="):
+                continue
+            identifier = part.split("=", 1)[1]
+            resource = flatten._lookup(package, identifier)
+            if resource is not None and identifier not in images:
+                images[identifier] = reading.resource_file(package, resource)
+    return text.parse_bitmap_font(source, images, name=name)
+
+
 def _layers(
     reading: reader.Reading,
     placed: tuple[flatten.Placed, ...],
     text_mode: str,
     names: _Namer,
     text_findings: text.TextFindings | None,
+    faces: Mapping[str, Path | text.BitmapFace],
 ) -> tuple[Layer, ...]:
     out: list[Layer] = []
     for node in placed:
-        layer = _layer(reading, node, text_mode, names, text_findings)
+        layer = _layer(reading, node, text_mode, names, text_findings, faces)
         if isinstance(layer, _Blank):
             names.record_placeholder(node)
         elif layer is not None:
@@ -188,12 +259,13 @@ def _layer(
     text_mode: str,
     names: _Namer,
     text_findings: text.TextFindings | None,
+    faces: Mapping[str, Path | text.BitmapFace],
 ) -> Layer | _Blank | None:
     name = names.take(node)
     opacity = _opacity(node.node.attrs.get("alpha"))
 
     if node.component is not None and node.children:
-        children = _layers(reading, node.children, text_mode, names, text_findings)
+        children = _layers(reading, node.children, text_mode, names, text_findings, faces)
         if not children:
             return None
         return Group(
@@ -206,9 +278,19 @@ def _layer(
             reading.project.settings,
             text_findings if text_findings is not None else text.TextFindings(),
             override=node.override,
+            faces=faces,
         )
         if style is None:
             return None
+        if style.bitmap is not None and text_mode == "layers":
+            # The type-layer path has no glyph pictures to place, so the reader
+            # says what it drew instead of passing a substituted face off as the
+            # design's own.
+            key = style.font.requested
+            if text_findings is not None:
+                text_findings.bitmap_fonts[key] = (
+                    text_findings.bitmap_fonts.get(key, 0) + 1
+                )
         names.text_regions.append(node.rect)
         size = node.rect.width, node.rect.height
         if text_mode == "layers":
@@ -241,7 +323,7 @@ def _layer(
         return _picture(node, name, opacity, picture.image, picture.left, picture.top)
 
     if node.children:
-        children = _layers(reading, node.children, text_mode, names, text_findings)
+        children = _layers(reading, node.children, text_mode, names, text_findings, faces)
         if children:
             return Group(name=name, children=children, visible=node.visible, opacity=opacity)
     return None

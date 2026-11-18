@@ -13,6 +13,9 @@ silently:
 from __future__ import annotations
 
 import pytest
+from PIL import Image
+from pathlib import Path
+
 from psd2ui.fgui_read import model, text
 
 
@@ -69,6 +72,29 @@ def test_a_bitmap_font_is_counted_rather_than_drawn_as_boxes() -> None:
     style = text.style_for(node(text="A", font="ui://9leh0eyfwa8u2r"), {}, findings)
     assert style is not None
     assert findings.bitmap_fonts == {"ui://9leh0eyfwa8u2r": 1}
+
+
+def test_a_face_the_project_ships_is_used_as_it_is(tmp_path: Path) -> None:
+    """A ``ui://`` font url may name a TTF the project holds, not a bitmap font.
+
+    Measured on the Plant project: ``ui://tm43o3dy9mq2ed9`` is
+    ``assets/Font/TTF/HYZHENGYUAN-85S.TTF``, placed 479 times.  Treating every
+    ``ui://`` font as a bitmap font threw all of them onto the fallback face.
+    """
+    face = tmp_path / "MyFace.ttf"
+    face.write_bytes(b"")
+    findings = text.TextFindings()
+    style = text.style_for(
+        node(text="字", font="ui://tm43o3dy9mq2ed9"),
+        {},
+        findings,
+        faces={"ui://tm43o3dy9mq2ed9": face},
+    )
+    assert style is not None
+    assert style.font.path == face
+    assert style.font.family == "MyFace"
+    assert findings.bitmap_fonts == {}
+    assert findings.fallbacks == {}
 
 
 def test_markup_is_stripped_and_counted() -> None:
@@ -166,3 +192,57 @@ def test_the_font_catalogue_is_scanned_once(monkeypatch: pytest.MonkeyPatch) -> 
     first = text._catalogue()
     monkeypatch.setattr(text, "FONT_DIRS", ("/nonexistent",))
     assert text._catalogue() is first
+
+
+def test_a_bitmap_font_draws_its_own_glyph_images(tmp_path: Path) -> None:
+    """A real bitmap font has no outlines, but it does have its glyph pictures.
+
+    Measured on the Plant project: ``SevenSignFont.fnt`` maps every character to
+    an image resource in the same package (``char id=48 img=uo9eeuh``).  Substituting
+    a system face drew the wrong shapes -- the digits of a stylised counter -- so
+    the walk draws the glyphs the font itself names.
+    """
+    first = tmp_path / "0.png"
+    second = tmp_path / "1.png"
+    Image.new("RGBA", (10, 20), (255, 0, 0, 255)).save(first)
+    Image.new("RGBA", (6, 20), (0, 0, 255, 255)).save(second)
+    face = text.parse_bitmap_font(
+        "info size=20 resizable=true colored=true\n"
+        "char id=48 img=g0 xoffset=0 yoffset=0 xadvance=0\n"
+        "char id=49 img=g1 xoffset=0 yoffset=0 xadvance=0\n",
+        {"g0": first, "g1": second},
+        name="SevenSignFont",
+    )
+    findings = text.TextFindings()
+    style = text.style_for(
+        node(text="01", font="ui://pkg/xfnt", fontSize="20"),
+        {},
+        findings,
+        faces={"ui://pkg/xfnt": face},
+    )
+    assert style is not None and style.bitmap is face
+    assert findings.bitmap_fonts == {}
+    image = text.render(style, (40, 20))
+    assert image.getpixel((5, 10)) == (255, 0, 0, 255)
+    assert image.getpixel((12, 10)) == (0, 0, 255, 255)
+    pixel = image.getpixel((30, 10))
+    assert isinstance(pixel, tuple) and pixel[3] == 0
+
+
+def test_chinese_text_does_not_land_on_a_latin_face() -> None:
+    """An absent family whose *name* is Latin still has to draw Chinese glyphs.
+
+    Measured on the Plant project: ``Tensentype JiaLiZhunCuYuanF`` (a designer's
+    installed face, absent here) is asked for by texts that are entirely Chinese.
+    Falling through to the Latin default drew .notdef boxes -- a silent loss of
+    every character, not a substitution.
+    """
+    findings = text.TextFindings()
+    style = text.style_for(
+        node(text="你要买什么", font="Tensentype JiaLiZhunCuYuanF", fontSize="20"),
+        {},
+        findings,
+    )
+    assert style is not None
+    assert style.font.family in text.CJK_FAMILIES
+    assert findings.fallbacks == {"Tensentype JiaLiZhunCuYuanF": style.font.family}

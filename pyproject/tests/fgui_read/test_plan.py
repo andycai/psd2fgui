@@ -177,3 +177,92 @@ def test_a_regular_polygon_is_drawn(tmp_path: Path) -> None:
     assert isinstance(drawn, plan.Picture)
     middle = (drawn.image.width // 2, drawn.image.height * 3 // 4)
     assert drawn.image.getpixel(middle) == RED
+
+
+def test_a_text_url_uses_the_face_the_project_ships(tmp_path: Path) -> None:
+    """A ``ui://`` font url names a resource inside the project, not a system face.
+
+    The project ships the TTFs its texts ask for (``assets/Font/TTF/*.ttf`` in the
+    Plant project, and the font url is placed hundreds of times), so resolving the
+    url through the package table is what stands between the product and the real
+    face.
+    """
+    package = tmp_path / "assets" / "pkg"
+    (package / "TTF").mkdir(parents=True)
+    (package / "TTF" / "Face.ttf").write_bytes(b"")
+    (tmp_path / "p.fairy").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<projectDescription id="12345678" type="Unity" version="3.0"/>',
+        encoding="utf-8",
+    )
+    (package / "package.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<packageDescription id="pkgpkpkp"><resources>'
+        '<font id="rfnt" name="Face.ttf" path="/TTF/"/>'
+        '<component id="rscreen" name="A.xml" path="/"/>'
+        "</resources></packageDescription>",
+        encoding="utf-8",
+    )
+    (package / "A.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?><component size="100,100"><displayList>'
+        '<text id="t" name="标题" xy="0,0" size="100,40" text="你好" '
+        'font="ui://pkgpkpkprfnt" fontSize="20"/>'
+        "</displayList></component>",
+        encoding="utf-8",
+    )
+    built = _plan(tmp_path)
+    drawn = built.layers[0]
+    assert isinstance(drawn, plan.TextLayer)
+    assert drawn.style.font.path == package / "TTF" / "Face.ttf"
+    assert drawn.style.font.family == "Face"
+
+
+def test_a_bitmap_font_draws_the_glyphs_its_descriptor_names(tmp_path: Path) -> None:
+    """A ``.fnt`` font has no outlines; its glyph pictures are the type.
+
+    Measured on the Plant project: ``ui://krlr3b2cuo9eeuw`` is
+    ``SevenSignFont.fnt``, each character pointing at an image resource in the
+    same package.  The product drew a substituted face there instead -- the wrong
+    shapes for a stylised counter -- so the raster path draws the glyphs.
+    """
+    package = tmp_path / "assets" / "pkg"
+    (package / "F").mkdir(parents=True)
+    Image.new("RGBA", (10, 20), RED).save(package / "F" / "zero.png")
+    Image.new("RGBA", (6, 20), RED).save(package / "F" / "one.png")
+    (package / "F" / "Seven.fnt").write_text(
+        "info size=20 resizable=true colored=true\n"
+        "char id=48 img=g0 xoffset=0 yoffset=0 xadvance=0\n"
+        "char id=49 img=g1 xoffset=0 yoffset=0 xadvance=0\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "p.fairy").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<projectDescription id="12345678" type="Unity" version="3.0"/>',
+        encoding="utf-8",
+    )
+    (package / "package.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<packageDescription id="pkgpkpkp"><resources>'
+        '<image id="g0" name="zero.png" path="/F/"/>'
+        '<image id="g1" name="one.png" path="/F/"/>'
+        '<font id="rfnt" name="Seven.fnt" path="/F/"/>'
+        '<component id="rscreen" name="A.xml" path="/"/>'
+        "</resources></packageDescription>",
+        encoding="utf-8",
+    )
+    (package / "A.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?><component size="60,40"><displayList>'
+        '<text id="t" name="分数" xy="0,0" size="60,20" text="01" '
+        'font="ui://pkgpkpkprfnt" fontSize="20"/>'
+        "</displayList></component>",
+        encoding="utf-8",
+    )
+    reading = read_project(tmp_path)
+    component = next(
+        c for c in reading.project.packages[0].components if c.name == "A.xml"
+    )
+    built = plan.build(reading, component, text_mode="raster")
+    drawn = built.layers[0]
+    assert isinstance(drawn, plan.Picture)
+    assert drawn.image.getpixel((5, 10)) == RED
+    assert drawn.image.getpixel((12, 10)) == RED
